@@ -34,9 +34,9 @@ export class CourseVisual {
     if (id === this.currentId) return;
     this.currentId = id;
     setClass(this.element, 'is-empty', course === null);
-    setClass(this.capture, 'is-loaded', false);
 
     if (course === null) {
+      setClass(this.capture, 'is-loaded', false);
       this.element.style.removeProperty('--mk-scene');
       this.element.style.removeProperty('--mk-road');
       this.capture.removeAttribute('src');
