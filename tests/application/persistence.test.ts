@@ -23,7 +23,7 @@ describe('LocalStorageStateRepository', () => {
     const memory = new MemoryStorage();
     const repository = new LocalStorageStateRepository(asStorage(memory));
     const snapshot: Snapshot = {
-      settings: { mode: 'unique', remix: false, retro: true, excluded: ['x'], challenges: true, sound: true, announce: true },
+      settings: { mode: 'unique', remix: false, retro: true, excluded: ['x'], challenges: true, sound: true, announce: true, shake: false, wakeLock: false },
       draw: { counts: { a: 2, disparu: 1 }, used: ['a', 'disparu'], history: [{ id: 'a', num: 3 }], total: 3 },
     };
     repository.save(snapshot);
@@ -77,6 +77,6 @@ describe('bindPersistence', () => {
     actions.setCategoryEnabled('remix', false);
     actions.setMode('least');
     expect(saved).toHaveLength(2);
-    expect(saved.at(-1)?.settings).toEqual({ mode: 'least', remix: false, retro: true, excluded: [], challenges: false, sound: true, announce: true });
+    expect(saved.at(-1)?.settings).toEqual({ mode: 'least', remix: false, retro: true, excluded: [], challenges: false, sound: true, announce: true, shake: false, wakeLock: false });
   });
 });

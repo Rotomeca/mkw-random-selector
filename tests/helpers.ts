@@ -7,7 +7,11 @@ import type {
   Haptics,
   MotionPreference,
   Scheduler,
+  ScreenWakeLock,
+  ShakeDetector,
+  ShakePermission,
   SoundPlayer,
+  WakeLockResult,
 } from '../src/application/ports';
 import type { Course } from '../src/domain/Course';
 import type { Store } from '../src/application/Store';
@@ -73,6 +77,43 @@ export class FakeSound implements SoundPlayer {
   }
 }
 
+export class FakeShake implements ShakeDetector {
+  permission: ShakePermission = 'granted';
+  readonly starts: { askPermission: boolean }[] = [];
+  stops = 0;
+  private callback: (() => void) | null = null;
+
+  start(onShake: () => void, askPermission: boolean): Promise<ShakePermission> {
+    this.starts.push({ askPermission });
+    this.callback = onShake;
+    return Promise.resolve(this.permission);
+  }
+
+  stop(): void {
+    this.stops += 1;
+    this.callback = null;
+  }
+
+  shake(): void {
+    this.callback?.();
+  }
+}
+
+export class FakeWakeLock implements ScreenWakeLock {
+  result: WakeLockResult = 'acquired';
+  acquired = 0;
+  released = 0;
+
+  acquire(): Promise<WakeLockResult> {
+    this.acquired += 1;
+    return Promise.resolve(this.result);
+  }
+
+  release(): void {
+    this.released += 1;
+  }
+}
+
 export class FakeMotion implements MotionPreference {
   constructor(public reduced = false) {}
   prefersReducedMotion(): boolean {
@@ -107,20 +148,31 @@ export function createActions(
   scheduler: FakeScheduler;
   haptics: FakeHaptics;
   sound: FakeSound;
+  shake: FakeShake;
+  wakeLock: FakeWakeLock;
+  onShake: { count: number };
 } {
   const files = new FakeFileTransfer();
   const scheduler = new FakeScheduler();
   const haptics = new FakeHaptics();
   const sound = new FakeSound();
+  const shake = new FakeShake();
+  const wakeLock = new FakeWakeLock();
+  const onShake = { count: 0 };
   const actions = new AppActions(store, {
     courses,
     haptics,
     sound,
+    shake,
+    wakeLock,
+    onShake: () => {
+      onShake.count += 1;
+    },
     files,
     scheduler,
     now: () => FIXED_DATE,
     encode: encodeSnapshot,
     decode: decodeSnapshot,
   });
-  return { actions, files, scheduler, haptics, sound };
+  return { actions, files, scheduler, haptics, sound, shake, wakeLock, onShake };
 }

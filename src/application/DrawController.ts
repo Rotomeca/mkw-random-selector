@@ -49,6 +49,13 @@ export class DrawController {
     this.spin(plan, pool);
   }
 
+  /** Tirage déclenché par une secousse : ignoré si l'utilisateur est occupé ailleurs. */
+  drawFromShake(): void {
+    const { roulette, settingsOpen, pendingImport, selecting } = this.deps.store.state;
+    if (roulette.spinning || settingsOpen || pendingImport !== null || selecting) return;
+    this.draw();
+  }
+
   dispose(): void {
     this.deps.sound.stopRoulette();
     this.cancelPending();

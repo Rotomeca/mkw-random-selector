@@ -347,3 +347,14 @@ Critères d'acceptation :
 Critères d'acceptation :
 - L'annonce se ferme au toucher, avec Échap, seule au bout de 5 s, et par un nouveau tirage.
 - Désactivée dans les réglages, aucune annonce n'apparaît.
+
+### 13.7 Capacités de l'appareil
+
+- **Secouer pour tirer** (`DrawSettings.shake`, défaut faux). Port `ShakeDetector`, implémenté sur `devicemotion` : déclenchement si la norme de `accelerationIncludingGravity` varie de plus de 18 m/s² entre deux événements, au plus une fois toutes les 1 500 ms (`isShake`, fonction pure testée). La permission iOS (`DeviceMotionEvent.requestPermission()`) est demandée de façon synchrone dans le gestionnaire de l'interrupteur. Refus : l'interrupteur repasse à faux (« Accès aux mouvements refusé. ») ; pas de capteur : « Cet appareil ne détecte pas les secousses. ». La secousse est ignorée pendant la roulette, réglages ouverts, confirmation d'import ouverte et sélection d'exclusions. Au rechargement, l'écouteur est réattaché sans redemander la permission. Un nouveau tirage ferme l'annonce plein écran.
+- **Garder l'écran allumé** (`DrawSettings.wakeLock`, défaut faux). Port `ScreenWakeLock`, sur `navigator.wakeLock.request('screen')` ; redemandé au retour au premier plan (`visibilitychange`), relâché quand on coupe l'option. `acquire()` renvoie `acquired`, `unsupported` ou `failed` (écart avec le plan, qui prévoyait un booléen) pour distinguer les messages « Votre navigateur ne permet pas de garder l'écran allumé. » et « Impossible de garder l'écran allumé pour le moment. ».
+- **Raccourci d'icône** : le manifeste déclare « Tirer un circuit » (`/?action=tirer`, icône originale `public/icons/shortcut-tirer-96.png`, générée depuis `shortcut-tirer.svg` par `scripts/generate-icons.mjs`). Au démarrage, `?action=tirer` ou `#tirer` lance un tirage 500 ms après le premier rendu, puis l'adresse est nettoyée (`history.replaceState`) pour qu'un rechargement ne relance pas de tirage.
+
+Critères d'acceptation (à vérifier sur appareil) :
+- Secousse : tirage lancé, avec l'autorisation iOS demandée une seule fois.
+- Écran allumé plus de 2 minutes avec l'option active.
+- Le raccourci d'icône lance un tirage ; un rechargement n'en relance pas.

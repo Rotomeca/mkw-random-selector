@@ -54,6 +54,14 @@ export default defineConfig({
         start_url: '/',
         theme_color: '#6b4226',
         background_color: '#ffffff',
+        shortcuts: [
+          {
+            name: 'Tirer un circuit',
+            short_name: 'Tirer',
+            url: '/?action=tirer',
+            icons: [{ src: 'icons/shortcut-tirer-96.png', sizes: '96x96', type: 'image/png' }],
+          },
+        ],
         icons: [
           { src: `${iconDir}pwa-192.png`, sizes: '192x192', type: 'image/png' },
           { src: `${iconDir}pwa-512.png`, sizes: '512x512', type: 'image/png' },

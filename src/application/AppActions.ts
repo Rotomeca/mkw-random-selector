@@ -2,7 +2,7 @@ import type { Course } from '../domain/Course';
 import { isDrawMode, toggleExcluded, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { EMPTY_DRAW_STATE } from '../domain/DrawState';
 import type { AppState, Notice, Snapshot, View } from './AppState';
-import type { CancelTask, FileTransfer, Haptics, Scheduler, SoundPlayer } from './ports';
+import type { CancelTask, FileTransfer, Haptics, ScreenWakeLock, Scheduler, ShakeDetector, SoundPlayer } from './ports';
 import type { Store } from './Store';
 
 export interface AppActionsDeps {
@@ -10,6 +10,10 @@ export interface AppActionsDeps {
   readonly files: FileTransfer;
   readonly haptics: Haptics;
   readonly sound: SoundPlayer;
+  readonly shake: ShakeDetector;
+  readonly wakeLock: ScreenWakeLock;
+  /** Lancement d'un tirage par une secousse (le contrôleur décide s'il est possible). */
+  readonly onShake: () => void;
   readonly scheduler: Scheduler;
   readonly now: () => Date;
   /** Transforme l'état courant en contenu de fichier d'export. */
@@ -85,6 +89,61 @@ export class AppActions {
 
   closeAnnounce(): void {
     this.store.patch({ announcing: false });
+  }
+
+  /**
+   * Active ou coupe « secouer pour tirer ». La demande de permission iOS part dans le même appel
+   * synchrone que le geste : rien (ni `await`, ni changement d'état) ne doit la précéder.
+   */
+  setShakeEnabled(enabled: boolean): void {
+    if (!enabled) {
+      this.deps.shake.stop();
+      this.setFlag('shake', false);
+      return;
+    }
+    const permission = this.deps.shake.start(this.deps.onShake, true);
+    this.setFlag('shake', true);
+    void permission.then((result) => {
+      if (result === 'granted') return;
+      this.deps.shake.stop();
+      this.setFlag('shake', false);
+      this.flash(result === 'denied' ? 'shakeDenied' : 'shakeUnsupported');
+    });
+  }
+
+  /** Active ou coupe le maintien de l'écran allumé. */
+  async setWakeLockEnabled(enabled: boolean): Promise<void> {
+    if (!enabled) {
+      this.deps.wakeLock.release();
+      this.setFlag('wakeLock', false);
+      return;
+    }
+    this.setFlag('wakeLock', true);
+    const result = await this.deps.wakeLock.acquire();
+    if (result === 'acquired') {
+      this.flash('wakeLockOn');
+      return;
+    }
+    this.setFlag('wakeLock', false);
+    this.flash(result === 'unsupported' ? 'wakeLockUnsupported' : 'wakeLockFailed');
+  }
+
+  /** Au démarrage : réattache les capteurs déjà activés, sans redemander de permission ni afficher de message. */
+  restoreDeviceFeatures(): void {
+    const { shake, wakeLock } = this.store.state.settings;
+    if (shake) void this.deps.shake.start(this.deps.onShake, false);
+    if (wakeLock) void this.deps.wakeLock.acquire();
+  }
+
+  /** Retour au premier plan : le navigateur a relâché le verrou d'écran, on le redemande. */
+  resumeWakeLock(): void {
+    if (this.store.state.settings.wakeLock) void this.deps.wakeLock.acquire();
+  }
+
+  private setFlag(key: 'shake' | 'wakeLock', value: boolean): void {
+    this.store.update((state) =>
+      state.settings[key] === value ? state : { ...state, settings: { ...state.settings, [key]: value } },
+    );
   }
 
   setView(view: View): void {

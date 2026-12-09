@@ -3,7 +3,7 @@ import { DEFAULT_SNAPSHOT, type Snapshot } from '../../src/application/AppState'
 import { decodeSnapshot, encodeSnapshot } from '../../src/infrastructure/snapshotCodec';
 
 const snapshot: Snapshot = {
-  settings: { mode: 'least', remix: false, retro: true, excluded: ['x'], challenges: true, sound: true, announce: true },
+  settings: { mode: 'least', remix: false, retro: true, excluded: ['x'], challenges: true, sound: true, announce: true, shake: false, wakeLock: false },
   draw: { counts: { a: 2, disparu: 1 }, used: ['a'], history: [{ id: 'disparu', num: 3, challengeId: 'no-items' }, { id: 'a', num: 2 }], total: 3 },
 };
 

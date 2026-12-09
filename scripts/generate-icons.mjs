@@ -12,6 +12,9 @@ const path = (rel) => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 const officielOnly = process.argv.includes('--officiel-only');
 const logoPath = path('assets/logo-officiel.png');
 
+// Icône du raccourci « Tirer un circuit » : originale, toujours régénérée depuis son SVG.
+await sharp(await readFile(path('public/icons/shortcut-tirer.svg'))).resize(96, 96).png().toFile(path('public/icons/shortcut-tirer-96.png'));
+
 /** Logo large : placé en « contain » au centre d'un carré plein, avec `ratio` de la largeur utilisée. */
 async function squareIcon(logo, size, ratio, transparent) {
   const inner = Math.round(size * ratio);

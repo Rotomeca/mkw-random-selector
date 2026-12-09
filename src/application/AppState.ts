@@ -15,7 +15,12 @@ export type Notice =
   | 'excluded'
   | 'reinstated'
   | 'allReinstated'
-  | 'lastCourse';
+  | 'lastCourse'
+  | 'shakeDenied'
+  | 'shakeUnsupported'
+  | 'wakeLockOn'
+  | 'wakeLockUnsupported'
+  | 'wakeLockFailed';
 
 export interface RouletteState {
   readonly spinning: boolean;

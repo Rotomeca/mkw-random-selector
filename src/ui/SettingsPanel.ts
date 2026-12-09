@@ -29,6 +29,9 @@ export class SettingsPanel implements View<SettingsViewModel> {
   private readonly challengeSwitch = h('rds-switch', { name: 'defis' }, APP_LABELS.challengesSwitch);
   private readonly soundSwitch = h('rds-switch', { name: 'sons' }, APP_LABELS.soundSwitch);
   private readonly announceSwitch = h('rds-switch', { name: 'annonce' }, APP_LABELS.announceSwitch);
+  private readonly shakeSwitch = h('rds-switch', { name: 'secouer' });
+  private readonly shakeHelp = h('p', { class: 'helper mk-settings__muted mk-settings__wide-only' }, APP_LABELS.shakeWideHelp);
+  private readonly wakeSwitch = h('rds-switch', { name: 'ecran' }, APP_LABELS.wakeLockSwitch);
   private readonly selectSwitch = h('rds-switch', { name: 'exclure' }, APP_LABELS.selectLabel);
   private readonly excludedText = h('span', { class: 'helper mk-settings__muted' });
   private readonly excludedRow = h('div', { class: 'mk-settings__row' });
@@ -61,6 +64,9 @@ export class SettingsPanel implements View<SettingsViewModel> {
     setFlag(this.resetButton, 'disabled', model.busy);
     setFlag(this.importButton, 'disabled', model.busy);
     this.drawButton.render({ busy: model.busy, finishing: model.selecting });
+    setText(this.shakeSwitch, this.viewport.isWide() ? APP_LABELS.shakeSwitchWide : APP_LABELS.shakeSwitchMobile);
+    if (this.shakeSwitch.checked !== model.shake) this.shakeSwitch.checked = model.shake;
+    if (this.wakeSwitch.checked !== model.wakeLock) this.wakeSwitch.checked = model.wakeLock;
     if (this.announceSwitch.checked !== model.announce) this.announceSwitch.checked = model.announce;
     if (this.soundSwitch.checked !== model.sound) this.soundSwitch.checked = model.sound;
     if (this.challengeSwitch.checked !== model.challenges) this.challengeSwitch.checked = model.challenges;
@@ -93,6 +99,9 @@ export class SettingsPanel implements View<SettingsViewModel> {
     const resetExclusions = h('rds-tertiary-button', { size: 'sm', 'icon-before': 'refresh-cw' }, APP_LABELS.resetExclusions);
     resetExclusions.addEventListener('click', () => this.actions.resetExclusions());
     this.excludedRow.append(this.excludedText, resetExclusions);
+    // Le gestionnaire appelle directement l'action : la permission iOS exige le geste utilisateur.
+    this.shakeSwitch.addEventListener('change', () => this.actions.setShakeEnabled(this.shakeSwitch.checked));
+    this.wakeSwitch.addEventListener('change', () => void this.actions.setWakeLockEnabled(this.wakeSwitch.checked));
     this.announceSwitch.addEventListener('change', () => this.actions.setAnnounceEnabled(this.announceSwitch.checked));
     this.soundSwitch.addEventListener('change', () => this.actions.setSoundEnabled(this.soundSwitch.checked));
     this.challengeSwitch.addEventListener('change', () => this.actions.setChallengesEnabled(this.challengeSwitch.checked));
@@ -105,7 +114,7 @@ export class SettingsPanel implements View<SettingsViewModel> {
       h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
       h('div', { class: 'mk-settings__switches' }, ...this.switches.values(), this.selectSwitch, this.excludedRow),
       h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.challengesTitle), this.challengeSwitch),
-      h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.experienceTitle), this.soundSwitch, this.announceSwitch),
+      h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.experienceTitle), this.soundSwitch, this.announceSwitch, this.shakeSwitch, this.shakeHelp, this.wakeSwitch),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
       h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element)),
       h(
@@ -135,7 +144,10 @@ export class SettingsPanel implements View<SettingsViewModel> {
     this.element.addEventListener('close', () => {
       if (!this.viewport.isWide()) this.actions.closeSettings();
     });
-    this.viewport.onChange(() => this.syncDialog());
+    this.viewport.onChange(() => {
+      this.syncDialog();
+      setText(this.shakeSwitch, this.viewport.isWide() ? APP_LABELS.shakeSwitchWide : APP_LABELS.shakeSwitchMobile);
+    });
   }
 
   private syncDialog(): void {

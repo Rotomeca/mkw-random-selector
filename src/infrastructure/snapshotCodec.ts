@@ -15,6 +15,8 @@ export interface PersistedState {
   challenges?: boolean;
   sound?: boolean;
   announce?: boolean;
+  shake?: boolean;
+  wakeLock?: boolean;
   counts: Record<string, number>;
   used: string[];
   history: HistoryEntry[];
@@ -86,6 +88,8 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       challenges: readBoolean(raw['challenges'], DEFAULT_SETTINGS.challenges),
       sound: readBoolean(raw['sound'], DEFAULT_SETTINGS.sound),
       announce: readBoolean(raw['announce'], DEFAULT_SETTINGS.announce),
+      shake: readBoolean(raw['shake'], DEFAULT_SETTINGS.shake),
+      wakeLock: readBoolean(raw['wakeLock'], DEFAULT_SETTINGS.wakeLock),
     },
     draw: {
       counts: readCounts(raw['counts']),
@@ -106,6 +110,8 @@ export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedStat
     challenges: settings.challenges,
     sound: settings.sound,
     announce: settings.announce,
+    shake: settings.shake,
+    wakeLock: settings.wakeLock,
     counts: { ...draw.counts },
     used: [...draw.used],
     history: draw.history.map((entry) => ({ ...entry })),

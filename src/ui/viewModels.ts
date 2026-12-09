@@ -97,6 +97,8 @@ export interface SettingsViewModel {
   readonly challenges: boolean;
   readonly sound: boolean;
   readonly announce: boolean;
+  readonly shake: boolean;
+  readonly wakeLock: boolean;
   /** Nombre de circuits exclus, tous réglages confondus ; 0 masque la ligne. */
   readonly excludedLine: string | null;
 }
@@ -186,6 +188,8 @@ export class ViewModelFactory {
         challenges: state.settings.challenges,
         sound: state.settings.sound,
         announce: state.settings.announce,
+        shake: state.settings.shake,
+        wakeLock: state.settings.wakeLock,
         excludedLine: state.settings.excluded.length > 0 ? excludedLine(state.settings.excluded.length) : null,
       },
     };

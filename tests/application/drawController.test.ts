@@ -113,7 +113,7 @@ describe('DrawController', () => {
     actions.setCategoryEnabled('retro', false);
     controller.draw();
     actions.resetCounters();
-    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false, sound: true, announce: true });
+    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false, sound: true, announce: true, shake: false, wakeLock: false });
   });
 
   it('associe un défi au tirage quand l’option est active, et le garde dans l’historique', () => {
@@ -207,5 +207,26 @@ describe('DrawController', () => {
     finish(store, scheduler);
     actions.setAnnounceEnabled(false);
     expect(store.state.announcing).toBe(false);
+  });
+});
+
+describe('drawFromShake', () => {
+  it('lance un tirage quand rien ne l’en empêche', () => {
+    const { store, controller } = setup();
+    controller.drawFromShake();
+    expect(store.state.roulette.spinning).toBe(true);
+  });
+
+  it.each([
+    ['les réglages sont ouverts', { settingsOpen: true }],
+    ['une confirmation d’import est ouverte', { pendingImport: DEFAULT_SNAPSHOT }],
+    ['la sélection d’exclusions est active', { selecting: true }],
+    ['la roulette tourne', { roulette: { spinning: true, hitId: 'c0' } }],
+  ] as const)('est ignoré quand %s', (_label, patch) => {
+    const { store, controller } = setup();
+    store.patch(patch);
+    const before = store.state;
+    controller.drawFromShake();
+    expect(store.state).toBe(before);
   });
 });

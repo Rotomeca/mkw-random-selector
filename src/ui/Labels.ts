@@ -28,6 +28,10 @@ export const APP_LABELS = {
   announceClose: "C'est parti",
   announceHintTouch: "ou touchez l'écran",
   announceHintClick: "ou cliquez n'importe où",
+  shakeSwitchMobile: 'Secouer le téléphone pour tirer',
+  shakeSwitchWide: "Secouer l'appareil pour tirer",
+  shakeWideHelp: 'La secousse ne fonctionne que sur téléphone ou tablette.',
+  wakeLockSwitch: "Garder l'écran allumé",
   selectLabel: 'Choisir les circuits à exclure',
   resetExclusions: 'Tout réintégrer',
   finishSelection: 'Terminer la sélection',
@@ -132,6 +136,16 @@ export function noticeText(notice: Notice, detail: string | null): string {
       return 'Tous les circuits sont de nouveau en jeu.';
     case 'lastCourse':
       return 'Au moins un circuit doit rester en jeu.';
+    case 'shakeDenied':
+      return 'Accès aux mouvements refusé.';
+    case 'shakeUnsupported':
+      return 'Cet appareil ne détecte pas les secousses.';
+    case 'wakeLockOn':
+      return "L'écran restera allumé tant que l'application est ouverte.";
+    case 'wakeLockUnsupported':
+      return 'Votre navigateur ne permet pas de garder l’écran allumé.';
+    case 'wakeLockFailed':
+      return "Impossible de garder l'écran allumé pour le moment.";
     case 'invalidFile':
       return "Ce fichier n'est pas une sauvegarde valide du tirage.";
   }

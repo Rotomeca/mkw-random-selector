@@ -40,6 +40,27 @@ export interface SoundPlayer {
   preview(): void;
 }
 
+export type ShakePermission = 'granted' | 'denied' | 'unsupported';
+
+/** Détection des secousses (capteur de mouvement). */
+export interface ShakeDetector {
+  /**
+   * Commence à écouter. Avec `askPermission`, demande l'accès au capteur (iOS) : l'appel doit donc
+   * se faire de façon synchrone dans le geste de l'utilisateur, avant tout `await`.
+   */
+  start(onShake: () => void, askPermission: boolean): Promise<ShakePermission>;
+  stop(): void;
+}
+
+export type WakeLockResult = 'acquired' | 'unsupported' | 'failed';
+
+/** Garde l'écran allumé. */
+export interface ScreenWakeLock {
+  /** Sans effet (et `acquired`) si le verrou est déjà tenu. */
+  acquire(): Promise<WakeLockResult>;
+  release(): void;
+}
+
 export interface MotionPreference {
   prefersReducedMotion(): boolean;
 }

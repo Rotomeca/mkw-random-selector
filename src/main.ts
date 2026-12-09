@@ -15,7 +15,10 @@ import { Store } from './application/Store';
 import { Catalog } from './domain/Catalog';
 import { DrawService } from './domain/DrawService';
 import { StrategyRegistry } from './domain/strategies/StrategyRegistry';
+import { STARTUP_DRAW_DELAY_MS, wantsStartupDraw } from './application/startupAction';
 import { BrowserFileTransfer } from './infrastructure/BrowserFileTransfer';
+import { DeviceMotionShakeDetector } from './infrastructure/DeviceMotionShakeDetector';
+import { NavigatorWakeLock } from './infrastructure/NavigatorWakeLock';
 import { decodeSnapshot, encodeSnapshot } from './infrastructure/snapshotCodec';
 import { LocalStorageStateRepository } from './infrastructure/LocalStorageStateRepository';
 import { loadChallenges } from './infrastructure/loadChallenges';
@@ -40,17 +43,6 @@ function bootstrap(root: HTMLElement): void {
   const scheduler = new TimerScheduler();
   const haptics = new NavigatorHaptics();
   const sound = new WebAudioSoundPlayer(`${import.meta.env.BASE_URL}officiel/roulette.mp3`);
-  const actions = new AppActions(store, {
-    courses,
-    haptics,
-    sound,
-    files: new BrowserFileTransfer(),
-    scheduler,
-    now: () => new Date(),
-    encode: encodeSnapshot,
-    decode: decodeSnapshot,
-  });
-
   const controller = new DrawController({
     store,
     courses,
@@ -62,6 +54,20 @@ function bootstrap(root: HTMLElement): void {
     motion: new MediaQueryMotionPreference(),
   });
 
+  const actions = new AppActions(store, {
+    courses,
+    haptics,
+    sound,
+    files: new BrowserFileTransfer(),
+    scheduler,
+    now: () => new Date(),
+    encode: encodeSnapshot,
+    decode: decodeSnapshot,
+    shake: new DeviceMotionShakeDetector(),
+    wakeLock: new NavigatorWakeLock(),
+    onShake: () => controller.drawFromShake(),
+  });
+
   new App({
     store,
     actions,
@@ -69,6 +75,20 @@ function bootstrap(root: HTMLElement): void {
     viewModels: new ViewModelFactory(new Catalog(courses, loadLatestUpdate()), challenges),
     viewport: new WideViewport(),
   }).mount(root);
+
+  actions.restoreDeviceFeatures();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') actions.resumeWakeLock();
+  });
+  runStartupAction(controller, scheduler);
+}
+
+/** Raccourci d'icône : `?action=tirer` lance un tirage juste après le premier rendu, une seule fois. */
+function runStartupAction(controller: DrawController, scheduler: TimerScheduler): void {
+  if (!wantsStartupDraw(window.location.search, window.location.hash)) return;
+  // L'adresse est nettoyée tout de suite : un rechargement ne doit pas relancer de tirage.
+  window.history.replaceState(null, '', window.location.pathname);
+  scheduler.schedule(() => controller.draw(), STARTUP_DRAW_DELAY_MS);
 }
 
 const root = document.getElementById('app');
