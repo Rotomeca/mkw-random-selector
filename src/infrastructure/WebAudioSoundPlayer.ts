@@ -5,6 +5,8 @@ const TICK_DROP_HZ = 380;
 const FANFARE_NOTES_HZ: readonly number[] = [523.25, 659.25, 783.99, 1046.5];
 const FANFARE_STEP_S = 0.09;
 const FADE_OUT_S = 0.2;
+/** Durée de la fin du fichier jouée seule à l'arrivée quand la roulette est muette. */
+const ARRIVAL_TAIL_S = 1.5;
 
 type AudioContextConstructor = typeof AudioContext;
 
@@ -33,17 +35,13 @@ export class WebAudioSoundPlayer implements SoundPlayer {
     if (context.state === 'suspended') void context.resume().catch(() => undefined);
   }
 
-  startRoulette(): void {
+  /**
+   * Le « ting » de fin est à la fin du fichier : on démarre le fichier assez tard pour qu'il se
+   * termine avec la roulette (ou depuis son début si la roulette dure plus longtemps que lui).
+   */
+  startRoulette(durationMs: number): void {
     this.stopRoulette();
-    const context = this.context;
-    if (!context || !this.sample) return;
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    source.buffer = this.sample;
-    source.connect(gain);
-    gain.connect(context.destination);
-    source.start();
-    this.running = { source, gain };
+    this.playSample(Math.max(0, this.sampleDuration() - durationMs / 1000));
   }
 
   tick(progress: number): void {
@@ -65,7 +63,18 @@ export class WebAudioSoundPlayer implements SoundPlayer {
     running.source.stop(now + FADE_OUT_S);
   }
 
+  /** Le fichier se termine de lui-même sur son « ting » ; sans lui, petite fanfare synthétisée. */
   arrival(): void {
+    if (this.running) {
+      this.running = null;
+      return;
+    }
+    // Pas de roulette sonore (mouvement réduit) : on joue seulement la fin du fichier.
+    if (this.sample) {
+      this.playSample(Math.max(0, this.sampleDuration() - ARRIVAL_TAIL_S));
+      this.running = null;
+      return;
+    }
     const context = this.ensureContext();
     if (!context) return;
     FANFARE_NOTES_HZ.forEach((frequency, index) => {
@@ -77,6 +86,22 @@ export class WebAudioSoundPlayer implements SoundPlayer {
 
   preview(): void {
     this.tick(0.5);
+  }
+
+  private sampleDuration(): number {
+    return this.sample?.duration ?? 0;
+  }
+
+  private playSample(offsetS: number): void {
+    const context = this.context;
+    if (!context || !this.sample) return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = this.sample;
+    source.connect(gain);
+    gain.connect(context.destination);
+    source.start(0, offsetS);
+    this.running = { source, gain };
   }
 
   private ensureContext(): AudioContext | null {
@@ -94,11 +119,15 @@ export class WebAudioSoundPlayer implements SoundPlayer {
   private async loadSample(): Promise<void> {
     try {
       const response = await fetch(this.sampleUrl);
-      if (!response.ok) return;
+      if (!response.ok) {
+        console.info(`Son de roulette absent (${response.status}) : sons synthétisés.`);
+        return;
+      }
       const decoder = new OfflineAudioContext(2, 1, 44100);
       this.sample = await decoder.decodeAudioData(await response.arrayBuffer());
-    } catch {
+    } catch (error) {
       // Fichier absent ou illisible : on reste sur les sons synthétisés.
+      console.info('Son de roulette illisible : sons synthétisés.', error);
     }
   }
 

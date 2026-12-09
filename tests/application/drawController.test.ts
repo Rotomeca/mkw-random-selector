@@ -139,8 +139,7 @@ describe('DrawController', () => {
     scheduler.advance(10_000);
     expect(sound.count('start:ok')).toBe(1);
     expect(sound.count('tick')).toBeGreaterThanOrEqual(16);
-    expect(sound.count('stop')).toBe(1);
-    expect(sound.count('arrival')).toBe(1);
+        expect(sound.count('arrival')).toBe(1);
     expect(sound.calls.at(-1)).toBe('arrival');
   });
 

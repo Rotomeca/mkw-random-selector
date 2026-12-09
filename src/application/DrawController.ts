@@ -99,10 +99,7 @@ export class DrawController {
   private complete(plan: DrawPlan, animated: boolean): void {
     const { store, drawService, haptics, sound } = this.deps;
     if (animated) haptics.vibrate(RESULT_VIBRATION_PATTERN);
-    if (store.state.settings.sound) {
-      if (animated) sound.stopRoulette();
-      sound.arrival();
-    }
+    if (store.state.settings.sound) sound.arrival();
 
     store.update((state) => ({
       ...state,

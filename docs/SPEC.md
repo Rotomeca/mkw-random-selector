@@ -329,7 +329,7 @@ Critères d'acceptation :
 
 ### 13.5 Sons de la roulette
 
-- Aucun fichier audio Nintendo n'est livré par défaut. Le fichier optionnel `public/officiel/roulette.mp3` est joué pendant la roulette s'il est présent (chargé au démarrage, fondu de 200 ms à l'arrêt) ; sinon, sons synthétisés originaux : un clic par étape (triangle, `1100 − 380 × p` Hz) et un arpège do5, mi5, sol5, do6. L'arrivée joue toujours l'arpège.
+- Aucun fichier audio Nintendo n'est livré par défaut. Le fichier optionnel `public/officiel/roulette.mp3` est joué s'il est présent (chargé au démarrage) : son « ting » final est à la fin du fichier, qui est donc démarré en retard pour se terminer avec la roulette (à l'arrivée, aucun son supplémentaire ; avec mouvement réduit, seule la fin du fichier est jouée) ; sinon, sons synthétisés originaux : un clic par étape (triangle, `1100 − 380 × p` Hz) et un arpège do5, mi5, sol5, do6. Sans fichier, l'arrivée joue l'arpège.
 - Port `SoundPlayer` (`unlock`, `startRoulette`, `tick`, `stopRoulette`, `arrival`, `preview`), implémenté par `WebAudioSoundPlayer`. Le contexte audio est repris au premier geste (clic sur « Tirer » ou sur l'interrupteur).
 - Avec `prefers-reduced-motion`, seule l'arrivée est jouée. `DrawSettings.sound` (défaut vrai) : interrupteur « Sons de la roulette » (section « Expérience »), l'activer joue un clic de test.
 
