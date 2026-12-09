@@ -13,6 +13,7 @@ export interface PersistedState {
   remix: boolean;
   excluded?: string[];
   challenges?: boolean;
+  sound?: boolean;
   counts: Record<string, number>;
   used: string[];
   history: HistoryEntry[];
@@ -82,6 +83,7 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       remix: readBoolean(raw['remix'], DEFAULT_SETTINGS.remix),
       excluded: readUsed(raw['excluded']),
       challenges: readBoolean(raw['challenges'], DEFAULT_SETTINGS.challenges),
+      sound: readBoolean(raw['sound'], DEFAULT_SETTINGS.sound),
     },
     draw: {
       counts: readCounts(raw['counts']),
@@ -100,6 +102,7 @@ export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedStat
     remix: settings.remix,
     excluded: [...settings.excluded],
     challenges: settings.challenges,
+    sound: settings.sound,
     counts: { ...draw.counts },
     used: [...draw.used],
     history: draw.history.map((entry) => ({ ...entry })),

@@ -64,6 +64,16 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
         runtimeCaching: [
           {
+            urlPattern: ({ url }) => url.pathname.endsWith('/officiel/roulette.mp3'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'sons',
+              expiration: { maxEntries: 4 },
+              cacheableResponse: { statuses: [200] },
+              rangeRequests: true,
+            },
+          },
+          {
             urlPattern: ({ url }) => url.pathname.includes('/captures/'),
             handler: 'CacheFirst',
             options: {

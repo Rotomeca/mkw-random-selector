@@ -25,6 +25,21 @@ export interface FileTransfer {
   pick(): Promise<string | null>;
 }
 
+/** Sons de la roulette. Une implémentation peut ignorer ce qu'elle ne sait pas jouer. */
+export interface SoundPlayer {
+  /** À appeler dans un geste de l'utilisateur : les navigateurs interdisent le son avant. */
+  unlock(): void;
+  /** La roulette démarre et durera environ `durationMs`. */
+  startRoulette(durationMs: number): void;
+  /** Une étape de la roulette ; `progress` va de 0 (début) à 1 (arrêt). */
+  tick(progress: number): void;
+  stopRoulette(): void;
+  /** Le circuit est tiré. */
+  arrival(): void;
+  /** Court son de contrôle, joué quand on active les sons. */
+  preview(): void;
+}
+
 export interface MotionPreference {
   prefersReducedMotion(): boolean;
 }

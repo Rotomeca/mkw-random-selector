@@ -95,6 +95,7 @@ export interface SettingsViewModel {
   readonly busy: boolean;
   readonly selecting: boolean;
   readonly challenges: boolean;
+  readonly sound: boolean;
   /** Nombre de circuits exclus, tous réglages confondus ; 0 masque la ligne. */
   readonly excludedLine: string | null;
 }
@@ -170,6 +171,7 @@ export class ViewModelFactory {
         busy,
         selecting: state.selecting,
         challenges: state.settings.challenges,
+        sound: state.settings.sound,
         excludedLine: state.settings.excluded.length > 0 ? excludedLine(state.settings.excluded.length) : null,
       },
     };

@@ -22,6 +22,8 @@ export const APP_LABELS = {
   import: 'Importer des données',
   challengesTitle: 'Défis',
   challengesSwitch: 'Ajouter un défi à chaque tirage',
+  experienceTitle: 'Expérience',
+  soundSwitch: 'Sons de la roulette',
   selectLabel: 'Choisir les circuits à exclure',
   resetExclusions: 'Tout réintégrer',
   finishSelection: 'Terminer la sélection',

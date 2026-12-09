@@ -2,13 +2,14 @@ import type { Course } from '../domain/Course';
 import { isDrawMode, toggleExcluded, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { EMPTY_DRAW_STATE } from '../domain/DrawState';
 import type { AppState, Notice, Snapshot, View } from './AppState';
-import type { CancelTask, FileTransfer, Haptics, Scheduler } from './ports';
+import type { CancelTask, FileTransfer, Haptics, Scheduler, SoundPlayer } from './ports';
 import type { Store } from './Store';
 
 export interface AppActionsDeps {
   readonly courses: readonly Course[];
   readonly files: FileTransfer;
   readonly haptics: Haptics;
+  readonly sound: SoundPlayer;
   readonly scheduler: Scheduler;
   readonly now: () => Date;
   /** Transforme l'état courant en contenu de fichier d'export. */
@@ -59,6 +60,19 @@ export class AppActions {
         ? state
         : { ...state, settings: { ...state.settings, challenges: enabled }, notice: null },
     );
+  }
+
+  /** Active ou coupe les sons ; l'activer joue un court son de contrôle (geste de l'utilisateur). */
+  setSoundEnabled(enabled: boolean): void {
+    const { settings } = this.store.state;
+    if (settings.sound === enabled) return;
+    if (enabled) {
+      this.deps.sound.unlock();
+      this.deps.sound.preview();
+    } else {
+      this.deps.sound.stopRoulette();
+    }
+    this.store.update((state) => ({ ...state, settings: { ...state.settings, sound: enabled }, notice: null }));
   }
 
   setView(view: View): void {

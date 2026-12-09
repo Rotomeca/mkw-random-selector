@@ -326,3 +326,13 @@ Critères d'acceptation :
 
 Critères d'acceptation :
 - Au départ, 8 circuits portent « Nouveau » ; chacun perd sa pastille à son premier tirage.
+
+### 13.5 Sons de la roulette
+
+- Aucun fichier audio Nintendo n'est livré par défaut. Le fichier optionnel `public/officiel/roulette.mp3` est joué pendant la roulette s'il est présent (chargé au démarrage, fondu de 200 ms à l'arrêt) ; sinon, sons synthétisés originaux : un clic par étape (triangle, `1100 − 380 × p` Hz) et un arpège do5, mi5, sol5, do6. L'arrivée joue toujours l'arpège.
+- Port `SoundPlayer` (`unlock`, `startRoulette`, `tick`, `stopRoulette`, `arrival`, `preview`), implémenté par `WebAudioSoundPlayer`. Le contexte audio est repris au premier geste (clic sur « Tirer » ou sur l'interrupteur).
+- Avec `prefers-reduced-motion`, seule l'arrivée est jouée. `DrawSettings.sound` (défaut vrai) : interrupteur « Sons de la roulette » (section « Expérience »), l'activer joue un clic de test.
+
+Critères d'acceptation :
+- Sons activés : roulette sonore puis arrivée ; coupés : silence total.
+- Sans fichier `roulette.mp3`, l'application fonctionne avec les sons synthétisés.

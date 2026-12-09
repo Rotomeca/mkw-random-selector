@@ -1,0 +1,127 @@
+import type { SoundPlayer } from '../application/ports';
+
+const TICK_BASE_HZ = 1100;
+const TICK_DROP_HZ = 380;
+const FANFARE_NOTES_HZ: readonly number[] = [523.25, 659.25, 783.99, 1046.5];
+const FANFARE_STEP_S = 0.09;
+const FADE_OUT_S = 0.2;
+
+type AudioContextConstructor = typeof AudioContext;
+
+function audioContextConstructor(): AudioContextConstructor | null {
+  const legacy = (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext;
+  return window.AudioContext ?? legacy ?? null;
+}
+
+/**
+ * Sons de la roulette avec Web Audio. Si le fichier fourni (`officiel/roulette.mp3`, optionnel) se
+ * charge, il joue pendant la roulette ; sinon, sons originaux synthétisés (un clic par étape).
+ * Dans tous les cas, l'arrivée est une courte fanfare synthétisée.
+ */
+export class WebAudioSoundPlayer implements SoundPlayer {
+  private context: AudioContext | null = null;
+  private sample: AudioBuffer | null = null;
+  private running: { source: AudioBufferSourceNode; gain: GainNode } | null = null;
+
+  constructor(private readonly sampleUrl: string) {
+    void this.loadSample();
+  }
+
+  unlock(): void {
+    const context = this.ensureContext();
+    if (!context) return;
+    if (context.state === 'suspended') void context.resume().catch(() => undefined);
+  }
+
+  startRoulette(): void {
+    this.stopRoulette();
+    const context = this.context;
+    if (!context || !this.sample) return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = this.sample;
+    source.connect(gain);
+    gain.connect(context.destination);
+    source.start();
+    this.running = { source, gain };
+  }
+
+  tick(progress: number): void {
+    // Le fichier joue déjà : pas de clic synthétisé par-dessus.
+    if (this.running) return;
+    const context = this.ensureContext();
+    if (!context) return;
+    const now = context.currentTime;
+    this.beep(context, 'triangle', TICK_BASE_HZ - TICK_DROP_HZ * progress, now, 0.09, 0.004, 0.05, 0.06);
+  }
+
+  stopRoulette(): void {
+    const { running, context } = { running: this.running, context: this.context };
+    if (!running || !context) return;
+    this.running = null;
+    const now = context.currentTime;
+    running.gain.gain.setValueAtTime(running.gain.gain.value, now);
+    running.gain.gain.linearRampToValueAtTime(0, now + FADE_OUT_S);
+    running.source.stop(now + FADE_OUT_S);
+  }
+
+  arrival(): void {
+    const context = this.ensureContext();
+    if (!context) return;
+    FANFARE_NOTES_HZ.forEach((frequency, index) => {
+      const last = index === FANFARE_NOTES_HZ.length - 1;
+      const start = context.currentTime + index * FANFARE_STEP_S;
+      this.beep(context, last ? 'triangle' : 'sine', frequency, start, 0.12, 0.01, last ? 0.5 : 0.22, 0.55);
+    });
+  }
+
+  preview(): void {
+    this.tick(0.5);
+  }
+
+  private ensureContext(): AudioContext | null {
+    if (this.context) return this.context;
+    try {
+      const Context = audioContextConstructor();
+      this.context = Context ? new Context() : null;
+    } catch {
+      this.context = null;
+    }
+    return this.context;
+  }
+
+  /** Charge le fichier au démarrage ; un contexte hors ligne décode sans attendre de geste de l'utilisateur. */
+  private async loadSample(): Promise<void> {
+    try {
+      const response = await fetch(this.sampleUrl);
+      if (!response.ok) return;
+      const decoder = new OfflineAudioContext(2, 1, 44100);
+      this.sample = await decoder.decodeAudioData(await response.arrayBuffer());
+    } catch {
+      // Fichier absent ou illisible : on reste sur les sons synthétisés.
+    }
+  }
+
+  private beep(
+    context: AudioContext,
+    type: OscillatorType,
+    frequency: number,
+    start: number,
+    peak: number,
+    attack: number,
+    release: number,
+    stopAfter: number,
+  ): void {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(peak, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + release);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + stopAfter);
+  }
+}

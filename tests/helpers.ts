@@ -1,6 +1,14 @@
 import { AppActions } from '../src/application/AppActions';
 import type { AppState } from '../src/application/AppState';
-import type { CancelTask, DownloadResult, FileTransfer, Haptics, MotionPreference, Scheduler } from '../src/application/ports';
+import type {
+  CancelTask,
+  DownloadResult,
+  FileTransfer,
+  Haptics,
+  MotionPreference,
+  Scheduler,
+  SoundPlayer,
+} from '../src/application/ports';
 import type { Course } from '../src/domain/Course';
 import type { Store } from '../src/application/Store';
 import { decodeSnapshot, encodeSnapshot } from '../src/infrastructure/snapshotCodec';
@@ -40,6 +48,31 @@ export class FakeHaptics implements Haptics {
   }
 }
 
+export class FakeSound implements SoundPlayer {
+  readonly calls: string[] = [];
+  unlock(): void {
+    this.calls.push('unlock');
+  }
+  startRoulette(durationMs: number): void {
+    this.calls.push(`start:${durationMs > 0 ? 'ok' : 'zero'}`);
+  }
+  tick(): void {
+    this.calls.push('tick');
+  }
+  stopRoulette(): void {
+    this.calls.push('stop');
+  }
+  arrival(): void {
+    this.calls.push('arrival');
+  }
+  preview(): void {
+    this.calls.push('preview');
+  }
+  count(name: string): number {
+    return this.calls.filter((call) => call === name).length;
+  }
+}
+
 export class FakeMotion implements MotionPreference {
   constructor(public reduced = false) {}
   prefersReducedMotion(): boolean {
@@ -73,18 +106,21 @@ export function createActions(
   files: FakeFileTransfer;
   scheduler: FakeScheduler;
   haptics: FakeHaptics;
+  sound: FakeSound;
 } {
   const files = new FakeFileTransfer();
   const scheduler = new FakeScheduler();
   const haptics = new FakeHaptics();
+  const sound = new FakeSound();
   const actions = new AppActions(store, {
     courses,
     haptics,
+    sound,
     files,
     scheduler,
     now: () => FIXED_DATE,
     encode: encodeSnapshot,
     decode: decodeSnapshot,
   });
-  return { actions, files, scheduler, haptics };
+  return { actions, files, scheduler, haptics, sound };
 }

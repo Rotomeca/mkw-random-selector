@@ -18,6 +18,7 @@ function createSetup(reduced: boolean) {
   const scheduler = new FakeScheduler();
   const haptics = new FakeHaptics();
   const motion = new FakeMotion(reduced);
+  const { actions, sound } = createActions(store, courses);
   const random = seededRandom(11);
   const controller = new DrawController({
     store,
@@ -26,9 +27,10 @@ function createSetup(reduced: boolean) {
     random,
     scheduler,
     haptics,
+    sound,
     motion,
   });
-  return { store, scheduler, haptics, motion, controller, actions: createActions(store, courses).actions };
+  return { store, scheduler, haptics, sound, motion, controller, actions };
 }
 
 describe('DrawController', () => {
@@ -106,7 +108,7 @@ describe('DrawController', () => {
     actions.setCategoryEnabled('retro', false);
     controller.draw();
     actions.resetCounters();
-    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false });
+    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false, sound: true });
   });
 
   it('associe un défi au tirage quand l’option est active, et le garde dans l’historique', () => {
@@ -124,5 +126,41 @@ describe('DrawController', () => {
     scheduler.advance(10_000);
     expect(store.state.pickedChallengeId).toBeNull();
     expect(store.state.draw.history[0]?.challengeId).toBeUndefined();
+  });
+
+  it('joue un tic par étape, le son de roulette une fois et une seule arrivée', () => {
+    const { scheduler, controller, sound } = setup();
+    controller.draw();
+    scheduler.advance(10_000);
+    expect(sound.count('start:ok')).toBe(1);
+    expect(sound.count('tick')).toBeGreaterThanOrEqual(16);
+    expect(sound.count('stop')).toBe(1);
+    expect(sound.count('arrival')).toBe(1);
+    expect(sound.calls.at(-1)).toBe('arrival');
+  });
+
+  it('ne joue que l’arrivée avec prefers-reduced-motion', () => {
+    const { controller, sound } = setup(true);
+    controller.draw();
+    expect(sound.count('tick')).toBe(0);
+    expect(sound.count('start:ok')).toBe(0);
+    expect(sound.count('arrival')).toBe(1);
+  });
+
+  it('ne joue aucun son quand l’option est coupée', () => {
+    const { scheduler, controller, sound, actions } = setup();
+    actions.setSoundEnabled(false);
+    sound.calls.length = 0;
+    controller.draw();
+    scheduler.advance(10_000);
+    expect(sound.calls).toEqual([]);
+  });
+
+  it('un clic de test accompagne l’activation des sons', () => {
+    const { actions, sound, store } = setup();
+    actions.setSoundEnabled(false);
+    actions.setSoundEnabled(true);
+    expect(store.state.settings.sound).toBe(true);
+    expect(sound.calls).toContain('preview');
   });
 });

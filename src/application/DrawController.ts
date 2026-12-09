@@ -4,7 +4,7 @@ import { selectPool } from '../domain/DrawSettings';
 import { buildRoulette } from '../domain/RouletteSequence';
 import type { Random } from '../domain/Random';
 import type { AppState } from './AppState';
-import type { CancelTask, Haptics, MotionPreference, Scheduler } from './ports';
+import type { CancelTask, Haptics, MotionPreference, Scheduler, SoundPlayer } from './ports';
 import type { Store } from './Store';
 
 export interface DrawControllerDeps {
@@ -14,6 +14,7 @@ export interface DrawControllerDeps {
   readonly random: Random;
   readonly scheduler: Scheduler;
   readonly haptics: Haptics;
+  readonly sound: SoundPlayer;
   readonly motion: MotionPreference;
 }
 
@@ -33,6 +34,7 @@ export class DrawController {
     const { store, drawService, courses, motion } = this.deps;
     const { roulette, settings, draw, selecting } = store.state;
     if (roulette.spinning || selecting) return;
+    if (settings.sound) this.deps.sound.unlock();
 
     const pool = selectPool(courses, settings);
     const plan = drawService.plan(pool, draw, settings.mode, settings.challenges);
@@ -45,15 +47,18 @@ export class DrawController {
   }
 
   dispose(): void {
+    this.deps.sound.stopRoulette();
     this.cancelPending();
     this.cancelNotice?.();
   }
 
   private spin(plan: DrawPlan, pool: readonly Course[]): void {
-    const { store, random, scheduler, haptics } = this.deps;
+    const { store, random, scheduler, haptics, sound } = this.deps;
     const steps = buildRoulette({ candidates: plan.candidates, pool, target: plan.target, random });
     const first = steps[0];
-    if (!first) return;
+    const last = steps[steps.length - 1];
+    if (!first || !last) return;
+    const withSound = store.state.settings.sound;
 
     this.cancelPending();
     store.update((state) => ({
@@ -64,9 +69,12 @@ export class DrawController {
       roulette: { spinning: true, hitId: first.courseId },
     }));
 
+    if (withSound) sound.startRoulette(last.atMs + SETTLE_DELAY_MS);
+
     steps.forEach((step, index) => {
       this.pendingTasks.push(
         scheduler.schedule(() => {
+          if (withSound) sound.tick(index / Math.max(1, steps.length - 1));
           store.update((state) => ({ ...state, roulette: { spinning: true, hitId: step.courseId } }));
           if (step.vibrates) haptics.vibrate(STEP_VIBRATION_MS);
           if (index === steps.length - 1) {
@@ -78,8 +86,12 @@ export class DrawController {
   }
 
   private complete(plan: DrawPlan, animated: boolean): void {
-    const { store, drawService, haptics } = this.deps;
+    const { store, drawService, haptics, sound } = this.deps;
     if (animated) haptics.vibrate(RESULT_VIBRATION_PATTERN);
+    if (store.state.settings.sound) {
+      if (animated) sound.stopRoulette();
+      sound.arrival();
+    }
 
     store.update((state) => ({
       ...state,

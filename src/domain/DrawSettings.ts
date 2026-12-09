@@ -14,6 +14,8 @@ export interface DrawSettings {
   readonly excluded: readonly string[];
   /** Ajouter un défi aléatoire à chaque tirage. */
   readonly challenges: boolean;
+  /** Sons de la roulette. */
+  readonly sound: boolean;
 }
 
 /** Catégories activables par un interrupteur ; `base` est toujours active. */
@@ -21,7 +23,7 @@ export type ToggleableCategory = 'remix' | 'retro';
 
 export const TOGGLEABLE_CATEGORIES: readonly ToggleableCategory[] = ['remix', 'retro'];
 
-export const DEFAULT_SETTINGS: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [], challenges: false };
+export const DEFAULT_SETTINGS: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [], challenges: false, sound: true };
 
 export function isDrawMode(value: unknown): value is DrawMode {
   return DRAW_MODES.some((mode) => mode === value);

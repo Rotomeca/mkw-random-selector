@@ -22,6 +22,7 @@ import { loadChallenges } from './infrastructure/loadChallenges';
 import { loadCourses, loadLatestUpdate } from './infrastructure/loadCourses';
 import { MediaQueryMotionPreference } from './infrastructure/MediaQueryMotionPreference';
 import { NavigatorHaptics } from './infrastructure/NavigatorHaptics';
+import { WebAudioSoundPlayer } from './infrastructure/WebAudioSoundPlayer';
 import { TimerScheduler } from './infrastructure/TimerScheduler';
 import { App } from './ui/App';
 import { ViewModelFactory } from './ui/viewModels';
@@ -38,9 +39,11 @@ function bootstrap(root: HTMLElement): void {
 
   const scheduler = new TimerScheduler();
   const haptics = new NavigatorHaptics();
+  const sound = new WebAudioSoundPlayer(`${import.meta.env.BASE_URL}officiel/roulette.mp3`);
   const actions = new AppActions(store, {
     courses,
     haptics,
+    sound,
     files: new BrowserFileTransfer(),
     scheduler,
     now: () => new Date(),
@@ -55,6 +58,7 @@ function bootstrap(root: HTMLElement): void {
     random,
     scheduler,
     haptics,
+    sound,
     motion: new MediaQueryMotionPreference(),
   });
 
