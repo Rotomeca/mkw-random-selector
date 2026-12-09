@@ -37,13 +37,13 @@ Les maquettes sont au format « Design Component » d'un outil de maquettage (`<
 ## Commandes attendues
 
 ```
-npm run dev       # serveur de développement
-npm run build     # build de production (dist/)
-npm run preview   # prévisualisation du build
-npm run test      # tests Vitest
-npm run lint      # vérification TypeScript (tsc --noEmit) et ESLint
+pnpm dev          # serveur de développement
+pnpm build        # build de production (dist/)
+pnpm preview      # prévisualisation du build
+pnpm test         # tests Vitest
+pnpm lint         # vérification TypeScript (tsc --noEmit) et ESLint
 ```
 
 ## Définition de « terminé »
 
-Tous les critères d'acceptation de `docs/SPEC.md` (section 10) sont vérifiés, `npm run test` et `npm run build` passent sans erreur, et Lighthouse (mobile) donne une PWA installable.
+Tous les critères d'acceptation de `docs/SPEC.md` (section 10) sont vérifiés, `pnpm test` et `pnpm build` passent sans erreur, et Lighthouse (mobile) donne une PWA installable.
