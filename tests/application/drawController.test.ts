@@ -33,6 +33,11 @@ function createSetup(reduced: boolean) {
   return { store, scheduler, haptics, sound, motion, controller, actions };
 }
 
+/** Fait avancer le temps jusqu'à la fin de la roulette, sans dépasser la validation du tirage. */
+function finish(store: Store<AppState>, scheduler: FakeScheduler): void {
+  for (let elapsed = 0; store.state.roulette.spinning && elapsed < 20_000; elapsed += 50) scheduler.advance(50);
+}
+
 describe('DrawController', () => {
   it('lance la roulette, puis valide le tirage après la dernière étape', () => {
     const { store, scheduler, controller, haptics } = setup();
@@ -108,7 +113,7 @@ describe('DrawController', () => {
     actions.setCategoryEnabled('retro', false);
     controller.draw();
     actions.resetCounters();
-    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false, sound: true });
+    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false, sound: true, announce: true });
   });
 
   it('associe un défi au tirage quand l’option est active, et le garde dans l’historique', () => {
@@ -162,5 +167,45 @@ describe('DrawController', () => {
     actions.setSoundEnabled(true);
     expect(store.state.settings.sound).toBe(true);
     expect(sound.calls).toContain('preview');
+  });
+
+  it('ouvre l’annonce après le tirage et la ferme seule au bout de 5 secondes', () => {
+    const { store, scheduler, controller } = setup();
+    controller.draw();
+    finish(store, scheduler);
+    expect(store.state.announcing).toBe(true);
+    scheduler.advance(4_900);
+    expect(store.state.announcing).toBe(true);
+    scheduler.advance(200);
+    expect(store.state.announcing).toBe(false);
+  });
+
+  it('un nouveau tirage ferme l’annonce en cours', () => {
+    const { store, scheduler, controller } = setup();
+    controller.draw();
+    finish(store, scheduler);
+    expect(store.state.announcing).toBe(true);
+    controller.draw();
+    expect(store.state.announcing).toBe(false);
+  });
+
+  it('n’ouvre pas l’annonce quand l’option est coupée', () => {
+    const { store, scheduler, controller, actions } = setup();
+    actions.setAnnounceEnabled(false);
+    controller.draw();
+    finish(store, scheduler);
+    expect(store.state.announcing).toBe(false);
+  });
+
+  it('couper l’option ferme l’annonce ouverte, et la fermeture manuelle est immédiate', () => {
+    const { store, scheduler, controller, actions } = setup();
+    controller.draw();
+    finish(store, scheduler);
+    actions.closeAnnounce();
+    expect(store.state.announcing).toBe(false);
+    controller.draw();
+    finish(store, scheduler);
+    actions.setAnnounceEnabled(false);
+    expect(store.state.announcing).toBe(false);
   });
 });

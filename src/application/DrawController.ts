@@ -20,6 +20,7 @@ export interface DrawControllerDeps {
 
 const SETTLE_DELAY_MS = 380;
 const NOTICE_DURATION_MS = 4000;
+const ANNOUNCE_DURATION_MS = 5000;
 const STEP_VIBRATION_MS = 6;
 const RESULT_VIBRATION_PATTERN: readonly number[] = [20, 40, 60];
 
@@ -27,6 +28,7 @@ const RESULT_VIBRATION_PATTERN: readonly number[] = [20, 40, 60];
 export class DrawController {
   private pendingTasks: CancelTask[] = [];
   private cancelNotice: CancelTask | null = null;
+  private cancelAnnounce: CancelTask | null = null;
 
   constructor(private readonly deps: DrawControllerDeps) {}
 
@@ -35,6 +37,7 @@ export class DrawController {
     const { roulette, settings, draw, selecting } = store.state;
     if (roulette.spinning || selecting) return;
     if (settings.sound) this.deps.sound.unlock();
+    this.closeAnnounce();
 
     const pool = selectPool(courses, settings);
     const plan = drawService.plan(pool, draw, settings.mode, settings.challenges);
@@ -50,6 +53,7 @@ export class DrawController {
     this.deps.sound.stopRoulette();
     this.cancelPending();
     this.cancelNotice?.();
+    this.cancelAnnounce?.();
   }
 
   private spin(plan: DrawPlan, pool: readonly Course[]): void {
@@ -97,6 +101,7 @@ export class DrawController {
       ...state,
       draw: drawService.commit(state.draw, plan, state.settings.mode),
       roulette: { spinning: false, hitId: null },
+      announcing: state.settings.announce,
       pickedId: plan.target.id,
       pickedChallengeId: plan.challenge?.id ?? null,
       revealCount: state.revealCount + 1,
@@ -108,6 +113,17 @@ export class DrawController {
     this.cancelNotice = plan.startsNewCycle
       ? this.deps.scheduler.schedule(() => store.patch({ notice: null }), NOTICE_DURATION_MS)
       : null;
+
+    if (store.state.announcing) {
+      this.cancelAnnounce = this.deps.scheduler.schedule(() => store.patch({ announcing: false }), ANNOUNCE_DURATION_MS);
+    }
+  }
+
+  /** Ferme l'annonce plein écran en cours (nouveau tirage) et annule sa fermeture automatique. */
+  private closeAnnounce(): void {
+    this.cancelAnnounce?.();
+    this.cancelAnnounce = null;
+    this.deps.store.patch({ announcing: false });
   }
 
   private cancelPending(): void {

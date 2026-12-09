@@ -2,6 +2,7 @@ import type { AppActions } from '../application/AppActions';
 import type { AppState } from '../application/AppState';
 import type { DrawController } from '../application/DrawController';
 import type { Store } from '../application/Store';
+import { AnnounceOverlay } from './AnnounceOverlay';
 import { AppHeader } from './AppHeader';
 import { ConfirmDialog } from './ConfirmDialog';
 import { CourseGrid } from './CourseGrid';
@@ -35,6 +36,7 @@ export class App {
   private readonly footerButton: DrawButton;
   private readonly notice = new Notice();
   private readonly confirm: ConfirmDialog;
+  private readonly announce: AnnounceOverlay;
 
   constructor(private readonly deps: AppDeps) {
     const { actions, controller, viewport } = deps;
@@ -44,6 +46,7 @@ export class App {
     this.grid = new CourseGrid(actions);
     this.footerButton = new DrawButton(controller, actions);
     this.confirm = new ConfirmDialog(actions);
+    this.announce = new AnnounceOverlay(actions, () => this.visibleDrawButton());
 
     this.element.append(
       this.header.element,
@@ -54,6 +57,7 @@ export class App {
       h('footer', { class: 'mk-footer' }, this.footerButton.element),
       this.notice.element,
       this.confirm.element,
+      this.announce.element,
     );
   }
 
@@ -61,6 +65,11 @@ export class App {
     root.replaceChildren(this.element);
     this.render(this.deps.store.state);
     this.deps.store.subscribe((state) => this.render(state));
+  }
+
+  /** Le bouton « Tirer » affiché : celui du pied d'écran (mobile) ou du panneau de gauche (bureau). */
+  private visibleDrawButton(): HTMLElement | null {
+    return [this.footerButton.element, this.settings.drawButtonElement].find((button) => button.offsetParent !== null) ?? null;
   }
 
   private render(state: AppState): void {
@@ -75,5 +84,6 @@ export class App {
     this.footerButton.render({ busy: model.busy, finishing: model.finishing });
     this.notice.render(model.notice);
     this.confirm.render(model.confirmText);
+    this.announce.render(model.announce);
   }
 }

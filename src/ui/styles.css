@@ -142,6 +142,29 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
 .mk-settings__draw { display: none; }
 .mk-settings__draw rds-primary-button { display: block; }
 @keyframes mk-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+/* Annonce plein écran */
+.mk-announce { position: fixed; inset: 0; z-index: 40; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--mk-inverse-bg); color: var(--mk-inverse-text); }
+.mk-announce.is-playing { animation: mk-fade var(--ds-duration-long) var(--ds-ease-standard); }
+.mk-announce__scene { position: absolute; inset: 0; }
+.mk-announce.is-playing .mk-announce__scene { animation: mk-zoom 5s linear both; }
+.mk-announce__scene .mk-visual { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-announce__shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--mk-inverse-bg) 88%, transparent) 78%); }
+.mk-announce__text { position: relative; display: flex; flex-direction: column; gap: var(--ds-space-3); width: 100%; max-width: 75rem; margin: 0 auto; padding: var(--ds-space-6) var(--ds-space-6) var(--ds-space-12); }
+.mk-announce.is-playing .mk-announce__text { animation: mk-rise 520ms var(--ds-ease-emphasized-decelerate) both; }
+.mk-announce__kicker { text-transform: uppercase; letter-spacing: 0.08em; }
+.mk-announce__name { font-size: 2.75rem; line-height: 1.05; }
+.mk-announce__badges { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
+.mk-announce__actions { display: flex; align-items: center; gap: var(--ds-space-3); margin-top: var(--ds-space-2); }
+.mk-announce__hint { opacity: 0.85; }
+.mk-announce__hint-click { display: none; }
+@media (min-width: 900px) {
+  .mk-announce__name { font-size: clamp(3rem, 7vw, 5.5rem); }
+  .mk-announce__text { gap: var(--ds-space-4); padding-top: var(--ds-space-8); }
+  .mk-announce__hint-touch { display: none; }
+  .mk-announce__hint-click { display: inline; }
+}
+@keyframes mk-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes mk-rise { from { opacity: 0; transform: translateY(24px) scale(0.96); } to { opacity: 1; transform: none; } }
 @keyframes mk-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ───── Disposition bureau (≥ 900 px) : mêmes composants, autre mise en page ───── */
@@ -196,5 +219,5 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
   .mk-tile, .mk-visual__scene { transition: none; }
   .mk-tile.is-hit { transform: none; }
   .mk-result__stage.is-revealed, .mk-result__stage.is-spinning .mk-visual__scene,
-  .mk-result__stage.is-spinning .mk-visual__capture, .mk-settings[open], .mk-settings::backdrop, .mk-dialog[open] { animation: none; }
+  .mk-result__stage.is-spinning .mk-visual__capture, .mk-settings[open], .mk-settings::backdrop, .mk-dialog[open], .mk-announce.is-playing, .mk-announce.is-playing .mk-announce__scene, .mk-announce.is-playing .mk-announce__text { animation: none; }
 }

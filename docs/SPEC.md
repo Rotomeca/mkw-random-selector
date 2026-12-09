@@ -336,3 +336,14 @@ Critères d'acceptation :
 Critères d'acceptation :
 - Sons activés : roulette sonore puis arrivée ; coupés : silence total.
 - Sans fichier `roulette.mp3`, l'application fonctionne avec les sons synthétisés.
+
+### 13.6 Annonce en plein écran
+
+- Après chaque tirage, si `DrawSettings.announce` (défaut vrai) : calque `position: fixed; inset: 0` (`role="dialog"`, `aria-modal`) avec la scène ou la capture du circuit (zoom lent de 1,12 à 1 en 5 s), un dégradé sombre en bas, la surligne « Prochaine course », le nom en `.display` (2,75 rem sur mobile, `clamp(3rem, 7vw, 5.5rem)` sur bureau, entrée de 520 ms), les badges (coupe, « Nouveau », défi), le bouton « C'est parti » et la mention « ou touchez l'écran » (« ou cliquez n'importe où » sur bureau).
+- Fermeture : toucher ou clic n'importe où, bouton, touche Échap, automatiquement après 5 s (`DrawController`), ou nouveau tirage (bouton ou secousse). Le focus va sur « C'est parti », puis revient au bouton « Tirer » visible. Avec `prefers-reduced-motion`, aucune animation mais l'annonce reste affichée.
+- Plein écran natif : si `document.fullscreenEnabled` et que l'utilisateur vient d'agir (`navigator.userActivation.isActive`, ce qui exclut un tirage déclenché par une secousse), `requestFullscreen()` est appelé sur le calque à son ouverture ; `exitFullscreen()` à la fermeture. Écart avec le plan initial : l'appel se fait à l'ouverture de l'annonce, dans la fenêtre d'activation du clic, et non dans le gestionnaire du clic, car le calque n'existe pas encore à ce moment.
+- Interrupteur « Annonce en plein écran » (section « Expérience »).
+
+Critères d'acceptation :
+- L'annonce se ferme au toucher, avec Échap, seule au bout de 5 s, et par un nouveau tirage.
+- Désactivée dans les réglages, aucune annonce n'apparaît.

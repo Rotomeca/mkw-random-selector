@@ -35,6 +35,8 @@ export interface AppState extends Snapshot {
   /** Mode « choisir les circuits à exclure » : un clic sur une vignette bascule son exclusion. */
   readonly selecting: boolean;
   readonly roulette: RouletteState;
+  /** L'annonce plein écran du dernier tirage est affichée. */
+  readonly announcing: boolean;
   readonly pickedId: string | null;
   /** Défi du dernier tirage validé. */
   readonly pickedChallengeId: string | null;
@@ -56,6 +58,7 @@ export function createInitialState(snapshot: Snapshot): AppState {
     settingsOpen: false,
     selecting: false,
     roulette: { spinning: false, hitId: null },
+    announcing: false,
     pickedId: null,
     pickedChallengeId: null,
     revealCount: 0,

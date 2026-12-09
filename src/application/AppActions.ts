@@ -75,6 +75,18 @@ export class AppActions {
     this.store.update((state) => ({ ...state, settings: { ...state.settings, sound: enabled }, notice: null }));
   }
 
+  setAnnounceEnabled(enabled: boolean): void {
+    this.store.update((state) =>
+      state.settings.announce === enabled
+        ? state
+        : { ...state, settings: { ...state.settings, announce: enabled }, announcing: enabled && state.announcing, notice: null },
+    );
+  }
+
+  closeAnnounce(): void {
+    this.store.patch({ announcing: false });
+  }
+
   setView(view: View): void {
     this.store.update((state) =>
       state.view === view ? state : { ...state, view, selecting: view === 'circuits' ? state.selecting : false },
@@ -172,6 +184,7 @@ export class AppActions {
       draw: pendingImport.draw,
       pendingImport: null,
       selecting: false,
+      announcing: false,
       pickedId: null,
       pickedChallengeId: null,
     }));

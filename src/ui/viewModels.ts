@@ -96,8 +96,17 @@ export interface SettingsViewModel {
   readonly selecting: boolean;
   readonly challenges: boolean;
   readonly sound: boolean;
+  readonly announce: boolean;
   /** Nombre de circuits exclus, tous réglages confondus ; 0 masque la ligne. */
   readonly excludedLine: string | null;
+}
+
+export interface AnnounceViewModel {
+  readonly course: Course;
+  readonly name: string;
+  readonly cup: string;
+  readonly isNew: boolean;
+  readonly challenge: string | null;
 }
 
 export interface AppViewModel {
@@ -111,6 +120,8 @@ export interface AppViewModel {
   readonly grid: GridViewModel;
   readonly history: readonly HistoryItemViewModel[];
   readonly settings: SettingsViewModel;
+  /** Annonce plein écran ; `null` quand elle est fermée. */
+  readonly announce: AnnounceViewModel | null;
   /** Texte de la confirmation d'import ; `null` quand aucune confirmation n'est attendue. */
   readonly confirmText: string | null;
 }
@@ -141,14 +152,16 @@ export class ViewModelFactory {
     const { mode } = state.settings;
     const busy = state.roulette.spinning;
 
+    const stage = this.stage(state);
     return {
       view: state.view,
       busy,
       finishing: state.selecting,
       notice: state.notice === null ? null : noticeText(state.notice, this.noticeDetail(state)),
+      announce: this.announce(state, stage),
       confirmText: state.pendingImport ? importConfirmText(state.pendingImport.draw.total) : null,
       header: { summary: summaryLine(mode, stats, state.settings.challenges) },
-      stage: this.stage(state),
+      stage,
       grid: {
         poolLine: poolLine(pool.length, categoryPool.length - pool.length),
         selecting: state.selecting,
@@ -172,6 +185,7 @@ export class ViewModelFactory {
         selecting: state.selecting,
         challenges: state.settings.challenges,
         sound: state.settings.sound,
+        announce: state.settings.announce,
         excludedLine: state.settings.excluded.length > 0 ? excludedLine(state.settings.excluded.length) : null,
       },
     };
@@ -201,6 +215,17 @@ export class ViewModelFactory {
         : null,
       challenge,
       announcement: !spinning && course ? announcement(course, challenge) : '',
+    };
+  }
+
+  private announce(state: AppState, stage: StageViewModel): AnnounceViewModel | null {
+    if (!state.announcing || stage.course === null || stage.meta === null) return null;
+    return {
+      course: stage.course,
+      name: stage.name,
+      cup: stage.meta.cup,
+      isNew: stage.meta.isNew,
+      challenge: stage.challenge,
     };
   }
 
