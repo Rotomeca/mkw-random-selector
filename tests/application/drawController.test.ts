@@ -228,4 +228,17 @@ describe('drawFromShake', () => {
     controller.drawFromShake();
     expect(store.state).toBe(before);
   });
+
+  it('cale les étapes de la roulette sur la chronologie du son quand il en fournit une', () => {
+    const { store, scheduler, controller, sound } = setup();
+    sound.timeline = [100, 200, 300, 1000];
+    controller.draw();
+    scheduler.advance(150);
+    expect(sound.count('tick')).toBe(1);
+    scheduler.advance(850);
+    expect(sound.count('tick')).toBe(4);
+    expect(store.state.roulette.spinning).toBe(true);
+    scheduler.advance(400);
+    expect(store.state.roulette.spinning).toBe(false);
+  });
 });

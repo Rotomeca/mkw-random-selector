@@ -29,6 +29,11 @@ export interface FileTransfer {
 export interface SoundPlayer {
   /** À appeler dans un geste de l'utilisateur : les navigateurs interdisent le son avant. */
   unlock(): void;
+  /**
+   * Instants (ms) des étapes d'une roulette calée sur le son joué, si le son est disponible ;
+   * `null` sinon (la roulette garde alors son rythme habituel).
+   */
+  rouletteTimeline(): readonly number[] | null;
   /** La roulette démarre et durera environ `durationMs`. */
   startRoulette(durationMs: number): void;
   /** Une étape de la roulette ; `progress` va de 0 (début) à 1 (arrêt). */

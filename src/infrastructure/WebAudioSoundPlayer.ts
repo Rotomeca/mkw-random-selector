@@ -9,6 +9,16 @@ const FADE_OUT_S = 0.2;
 const ARRIVAL_LEAD_S = 0.15;
 /** Instant où le « ting » démarre dans `roulette.mp3` (mesuré : silence jusqu'à 5,88 s, attaque à 5,90 s). */
 const SAMPLE_TING_AT_S = 5.9;
+/**
+ * Instants (ms) des clics de `roulette.mp3`, mesurés : un clic toutes les 100 ms jusqu'à 3,1 s,
+ * puis toutes les 300 ms jusqu'à 5,4 s, puis le « ting » à 5,9 s (cible). Les étapes de la roulette
+ * suivent ces instants pour que chaque saut à l'écran tombe sur un clic.
+ */
+const SAMPLE_TIMELINE_MS: readonly number[] = [
+  ...Array.from({ length: 31 }, (_, index) => 100 + index * 100),
+  ...Array.from({ length: 8 }, (_, index) => 3300 + index * 300),
+  5900,
+];
 
 type AudioContextConstructor = typeof AudioContext;
 
@@ -35,6 +45,10 @@ export class WebAudioSoundPlayer implements SoundPlayer {
     const context = this.ensureContext();
     if (!context) return;
     if (context.state === 'suspended') void context.resume().catch(() => undefined);
+  }
+
+  rouletteTimeline(): readonly number[] | null {
+    return this.sample ? SAMPLE_TIMELINE_MS : null;
   }
 
   /**

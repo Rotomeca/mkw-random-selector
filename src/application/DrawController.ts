@@ -65,11 +65,12 @@ export class DrawController {
 
   private spin(plan: DrawPlan, pool: readonly Course[]): void {
     const { store, random, scheduler, haptics, sound } = this.deps;
-    const steps = buildRoulette({ candidates: plan.candidates, pool, target: plan.target, random });
+    const withSound = store.state.settings.sound;
+    const timeline = withSound ? sound.rouletteTimeline() ?? undefined : undefined;
+    const steps = buildRoulette({ candidates: plan.candidates, pool, target: plan.target, random, timeline });
     const first = steps[0];
     const last = steps[steps.length - 1];
     if (!first || !last) return;
-    const withSound = store.state.settings.sound;
 
     this.cancelPending();
     store.update((state) => ({

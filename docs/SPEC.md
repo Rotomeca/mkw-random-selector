@@ -362,3 +362,7 @@ Critères d'acceptation (à vérifier sur appareil) :
 ### 13.8 Parité bureau
 
 Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Panneau de gauche toujours visible : mode de tirage, bouton principal (« Tirer un circuit » ou « Terminer la sélection »), statistiques, puis les sections Circuits (interrupteurs, exclusion, « Tout réintégrer »), Défis, Expérience (sons, annonce, secousse, écran allumé) et Vos données. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, défi, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
+
+### 13.9 Roulette calée sur le son
+
+Quand `roulette.mp3` est chargé et les sons activés, la roulette suit le fichier : une étape par clic (un clic toutes les 100 ms jusqu'à 3,1 s, puis toutes les 300 ms jusqu'à 5,4 s), la cible apparaissant sur le « ting » à 5,9 s. Elle dure alors environ 6 secondes, au lieu de 3 secondes avec le rythme habituel, utilisé sans fichier, avec les sons coupés ou en mouvement réduit. Le tirage de la cible est inchangé : seule l'animation est calée (`RouletteInput.timeline`, `SoundPlayer.rouletteTimeline`).

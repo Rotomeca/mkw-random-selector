@@ -59,3 +59,22 @@ describe('buildRoulette', () => {
     expect(firstVibration / (steps.length - 1)).toBeGreaterThan(0.55);
   });
 });
+
+describe('roulette calée sur une chronologie', () => {
+  const pool = makeCourses(6);
+  const target = pool[2];
+  const timeline = [100, 200, 300, 600, 900, 1500];
+
+  it('suit exactement les instants imposés et finit sur la cible', () => {
+    if (!target) throw new Error('fixture');
+    const steps = buildRoulette({ candidates: pool, pool, target, random: seededRandom(3), timeline });
+    expect(steps.map((step) => step.atMs)).toEqual(timeline);
+    expect(steps.at(-1)?.courseId).toBe(target.id);
+  });
+
+  it('ne répète jamais deux fois le même circuit de suite', () => {
+    if (!target) throw new Error('fixture');
+    const steps = buildRoulette({ candidates: pool, pool, target, random: seededRandom(5), timeline });
+    steps.slice(1).forEach((step, index) => expect(step.courseId).not.toBe(steps[index]?.courseId));
+  });
+});

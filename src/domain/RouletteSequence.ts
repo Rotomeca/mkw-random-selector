@@ -14,6 +14,11 @@ export interface RouletteInput {
   readonly pool: readonly Course[];
   readonly target: Course;
   readonly random: Random;
+  /**
+   * Instants imposés des étapes (ms depuis le début, croissants), par exemple ceux des clics d'un
+   * fichier son : la roulette a alors autant d'étapes que d'instants, la dernière étant la cible.
+   */
+  readonly timeline?: readonly number[] | undefined;
 }
 
 const MIN_STEPS = 16;
@@ -49,11 +54,13 @@ function pickCourseIds(input: RouletteInput, count: number): string[] {
 
 /** Construit la roulette : 16 à 22 étapes qui ralentissent nettement vers la cible. */
 export function buildRoulette(input: RouletteInput): RouletteStep[] {
-  const count = randomInt(input.random, MIN_STEPS, MAX_STEPS);
+  const { timeline } = input;
+  const fixed = timeline !== undefined && timeline.length >= 2;
+  const count = fixed ? timeline.length : randomInt(input.random, MIN_STEPS, MAX_STEPS);
   let elapsed = 0;
   return pickCourseIds(input, count).map((courseId, index) => {
     const progress = index / (count - 1);
-    elapsed += stepDelay(progress);
+    elapsed = fixed ? (timeline[index] ?? elapsed) : elapsed + stepDelay(progress);
     return { courseId, atMs: elapsed, vibrates: progress > VIBRATION_THRESHOLD };
   });
 }

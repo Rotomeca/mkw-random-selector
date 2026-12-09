@@ -57,6 +57,10 @@ export class FakeSound implements SoundPlayer {
   unlock(): void {
     this.calls.push('unlock');
   }
+  timeline: readonly number[] | null = null;
+  rouletteTimeline(): readonly number[] | null {
+    return this.timeline;
+  }
   startRoulette(durationMs: number): void {
     this.calls.push(`start:${durationMs > 0 ? 'ok' : 'zero'}`);
   }
