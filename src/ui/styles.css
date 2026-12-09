@@ -188,9 +188,13 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
   .mk-settings[open] { animation: none; }
   .mk-settings__inner { padding: var(--ds-space-6); }
   .mk-settings__draw { display: block; }
-  .mk-settings__stats { order: 1; }
-  .mk-settings__actions { order: 0; }
-  .mk-settings__data { order: 2; }
+  /* Ordre du panneau : mode, bouton principal, statistiques, puis les sections de réglages. */
+  .mk-settings__group { order: 0; }
+  .mk-settings__actions { order: 1; }
+  .mk-settings__stats { order: 2; padding-top: 0; border-top: 0; }
+  .mk-settings__switches, .mk-settings__data { padding-top: var(--ds-space-4); border-top: 1px solid var(--ds-border-subtle); }
+  .mk-settings__switches { order: 3; }
+  .mk-settings__data { order: 4; }
 
   .mk-content { grid-area: content; display: flex; flex-direction: column; gap: var(--ds-space-8); overflow: visible; padding: 0; }
   .mk-app[data-view] .mk-grid, .mk-app[data-view] .mk-history { display: flex; flex-direction: column; gap: var(--ds-space-4); }
@@ -209,10 +213,9 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
   .mk-tile__count { top: var(--ds-space-2); right: var(--ds-space-2); padding: 2px var(--ds-space-2); }
   .mk-tile__done { top: var(--ds-space-2); left: var(--ds-space-2); padding: 4px; }
 
-  .mk-history__list { flex-direction: row; flex-wrap: wrap; gap: var(--ds-space-2); }
-  .mk-history__item { gap: var(--ds-space-2); padding: var(--ds-space-1) var(--ds-space-3); border: 0; border-radius: var(--ds-radius-full); background: var(--ds-background-surface-variant); }
-  .mk-history__item .mk-visual, .mk-history__cup { display: none; }
-  .mk-history__num { order: -1; }
+  .mk-history__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--ds-space-2) var(--ds-space-4); }
+  .mk-history__item { gap: var(--ds-space-3); padding: var(--ds-space-2); border: 0; border-radius: var(--ds-input-radius); background: var(--ds-background-surface-variant); }
+  .mk-history__item .mk-visual { width: 72px; }
   .mk-history__empty { margin: 0; text-align: start; }
   .mk-notice { bottom: var(--ds-space-6); left: auto; right: var(--ds-space-6); max-width: 24rem; }
 }

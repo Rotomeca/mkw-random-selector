@@ -112,9 +112,20 @@ export class SettingsPanel implements View<SettingsViewModel> {
       { class: 'mk-settings__inner' },
       h('div', { class: 'mk-settings__head' }, h('h2', { class: 'mk-settings__title' }, APP_LABELS.settingsTitle), closeButton),
       h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
-      h('div', { class: 'mk-settings__switches' }, ...this.switches.values(), this.selectSwitch, this.excludedRow),
-      h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.challengesTitle), this.challengeSwitch),
-      h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.experienceTitle), this.soundSwitch, this.announceSwitch, this.shakeSwitch, this.shakeHelp, this.wakeSwitch),
+      this.section(APP_LABELS.coursesTitle, ...this.switches.values(), this.selectSwitch, this.excludedRow),
+      this.section(
+        APP_LABELS.challengesTitle,
+        this.challengeSwitch,
+        h('p', { class: 'helper mk-settings__muted' }, APP_LABELS.challengesHelp),
+      ),
+      this.section(
+        APP_LABELS.experienceTitle,
+        this.soundSwitch,
+        this.announceSwitch,
+        this.shakeSwitch,
+        this.shakeHelp,
+        this.wakeSwitch,
+      ),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
       h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element)),
       h(
@@ -126,6 +137,11 @@ export class SettingsPanel implements View<SettingsViewModel> {
         this.resetButton,
       ),
     );
+  }
+
+  /** Section de réglages : un titre, puis ses contrôles. */
+  private section(title: string, ...controls: HTMLElement[]): HTMLElement {
+    return h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, title), ...controls);
   }
 
   private bindEvents(): void {

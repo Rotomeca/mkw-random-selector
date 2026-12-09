@@ -358,3 +358,7 @@ Critères d'acceptation (à vérifier sur appareil) :
 - Secousse : tirage lancé, avec l'autorisation iOS demandée une seule fois.
 - Écran allumé plus de 2 minutes avec l'option active.
 - Le raccourci d'icône lance un tirage ; un rechargement n'en relance pas.
+
+### 13.8 Parité bureau
+
+Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Panneau de gauche toujours visible : mode de tirage, bouton principal (« Tirer un circuit » ou « Terminer la sélection »), statistiques, puis les sections Circuits (interrupteurs, exclusion, « Tout réintégrer »), Défis, Expérience (sons, annonce, secousse, écran allumé) et Vos données. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, défi, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
