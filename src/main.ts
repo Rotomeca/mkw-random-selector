@@ -19,7 +19,7 @@ import { BrowserFileTransfer } from './infrastructure/BrowserFileTransfer';
 import { decodeSnapshot, encodeSnapshot } from './infrastructure/snapshotCodec';
 import { LocalStorageStateRepository } from './infrastructure/LocalStorageStateRepository';
 import { loadChallenges } from './infrastructure/loadChallenges';
-import { loadCourses } from './infrastructure/loadCourses';
+import { loadCourses, loadLatestUpdate } from './infrastructure/loadCourses';
 import { MediaQueryMotionPreference } from './infrastructure/MediaQueryMotionPreference';
 import { NavigatorHaptics } from './infrastructure/NavigatorHaptics';
 import { TimerScheduler } from './infrastructure/TimerScheduler';
@@ -62,7 +62,7 @@ function bootstrap(root: HTMLElement): void {
     store,
     actions,
     controller,
-    viewModels: new ViewModelFactory(new Catalog(courses), challenges),
+    viewModels: new ViewModelFactory(new Catalog(courses, loadLatestUpdate()), challenges),
     viewport: new WideViewport(),
   }).mount(root);
 }

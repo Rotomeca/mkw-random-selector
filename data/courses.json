@@ -1,5 +1,6 @@
 {
   "version": "1.9.0",
+  "latestUpdate": "1.9.0",
   "courses": [
     {
       "id": "mbc",
@@ -456,6 +457,7 @@
       "name": "Circuit Mario Bros. 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/mbc2.webp",
       "scene": {
         "sky1": "#6fbfee",
@@ -471,6 +473,7 @@
       "name": "Désert du soleil 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/dso2.webp",
       "scene": {
         "sky1": "#ff9f43",
@@ -486,6 +489,7 @@
       "name": "Souk Maskass 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/sma2.webp",
       "scene": {
         "sky1": "#f4a261",
@@ -501,6 +505,7 @@
       "name": "Stade Wario 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/swa2.webp",
       "scene": {
         "sky1": "#f6c94b",
@@ -516,6 +521,7 @@
       "name": "Bateau volant 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/bvo2.webp",
       "scene": {
         "sky1": "#5f9ed6",
@@ -531,6 +537,7 @@
       "name": "Alpes DK 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/adk2.webp",
       "scene": {
         "sky1": "#a9d4f2",
@@ -546,6 +553,7 @@
       "name": "Plage Koopa 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/pko2.webp",
       "scene": {
         "sky1": "#6fd0f3",
@@ -561,6 +569,7 @@
       "name": "Cité Fleur-de-sel 2",
       "cup": "Tracé alternatif",
       "category": "remix",
+      "addedIn": "1.9.0",
       "image": "captures/cfs2.webp",
       "scene": {
         "sky1": "#94d0d3",
@@ -576,6 +585,7 @@
       "name": "SNES Circuit Mario 1",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/smc1.webp",
       "scene": {
         "sky1": "#8fd4ff",
@@ -591,6 +601,7 @@
       "name": "SNES Circuit Mario 2",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/smc2.webp",
       "scene": {
         "sky1": "#8fd4ff",
@@ -606,6 +617,7 @@
       "name": "SNES Circuit Mario 3",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/smc3.webp",
       "scene": {
         "sky1": "#8fd4ff",
@@ -621,6 +633,7 @@
       "name": "SNES Île Choco 1",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/sic1.webp",
       "scene": {
         "sky1": "#d9a877",
@@ -636,6 +649,7 @@
       "name": "SNES Île Choco 2",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/sic2.webp",
       "scene": {
         "sky1": "#d9a877",
@@ -651,6 +665,7 @@
       "name": "SNES Vallée Fantôme 1",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/svf1.webp",
       "scene": {
         "sky1": "#22243a",
@@ -666,6 +681,7 @@
       "name": "SNES Vallée Fantôme 2",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/svf2.webp",
       "scene": {
         "sky1": "#22243a",
@@ -681,6 +697,7 @@
       "name": "SNES Vallée Fantôme 3",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/svf3.webp",
       "scene": {
         "sky1": "#22243a",
@@ -696,6 +713,7 @@
       "name": "SNES Lac Vanille 1",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/slv1.webp",
       "scene": {
         "sky1": "#bfe0ff",
@@ -711,6 +729,7 @@
       "name": "SNES Plage Koopa 1",
       "cup": "Rétro SNES",
       "category": "retro",
+      "addedIn": "1.8.0",
       "image": "captures/spk1.webp",
       "scene": {
         "sky1": "#5ec0ee",

@@ -4,7 +4,11 @@ import type { Course } from './Course';
 export class Catalog {
   private readonly index: ReadonlyMap<string, Course>;
 
-  constructor(readonly courses: readonly Course[]) {
+  constructor(
+    readonly courses: readonly Course[],
+    /** Version du jeu la plus récente : les circuits qu'elle a ajoutés sont « nouveaux » tant qu'ils n'ont pas été tirés. */
+    readonly latestUpdate: string | null = null,
+  ) {
     this.index = new Map(courses.map((course) => [course.id, course]));
   }
 

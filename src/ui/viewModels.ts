@@ -3,6 +3,7 @@ import type { Catalog } from '../domain/Catalog';
 import type { Challenge } from '../domain/Challenge';
 import type { Course } from '../domain/Course';
 import { selectCategoryPool, selectPool, TOGGLEABLE_CATEGORIES, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
+import { isFromLatestUpdate, isNew } from '../domain/isNew';
 import { countOf } from '../domain/DrawState';
 import { computeStats } from '../domain/DrawStats';
 import {
@@ -12,6 +13,7 @@ import {
   categoryBadge,
   challengeLabel,
   drawnTimesLabel,
+  newCoursesLine,
   excludedLine,
   poolLine,
   tileLabel,
@@ -33,7 +35,13 @@ export interface StageViewModel {
   readonly kicker: string;
   readonly name: string;
   /** Badges de coupe, de compteur et de catégorie ; `null` quand ils sont masqués. */
-  readonly meta: { readonly cup: string; readonly count: string; readonly category: string | null } | null;
+  readonly meta: {
+    readonly cup: string;
+    readonly count: string;
+    readonly category: string | null;
+    /** Premier tirage d'un circuit de la dernière mise à jour : remplace le badge de catégorie. */
+    readonly isNew: boolean;
+  } | null;
   /** Texte annoncé aux lecteurs d'écran une fois le tirage validé. */
   readonly announcement: string;
   /** Défi du tirage (« Défi : … ») ; `null` s'il n'y en a pas. */
@@ -48,6 +56,7 @@ export interface TileViewModel {
   readonly done: boolean;
   readonly out: boolean;
   readonly excluded: boolean;
+  readonly isNew: boolean;
   readonly selecting: boolean;
   /** Gestes impossibles pendant la roulette. */
   readonly locked: boolean;
@@ -57,6 +66,8 @@ export interface TileViewModel {
 export interface GridViewModel {
   readonly poolLine: string;
   readonly selecting: boolean;
+  /** « N nouveaux circuits à découvrir » ; `null` quand il n'y en a plus. */
+  readonly newLine: string | null;
   /** Astuce sur l'appui long, tant que rien n'est exclu. */
   readonly showTip: boolean;
   readonly tiles: readonly TileViewModel[];
@@ -123,6 +134,9 @@ export class ViewModelFactory {
     const categoryPool = selectCategoryPool(this.catalog.courses, state.settings);
     const pool = selectPool(this.catalog.courses, state.settings);
     const stats = computeStats(pool, state.draw);
+    const newCount = categoryPool.filter(
+      (course) => isNew(course, state.draw.counts, this.catalog.latestUpdate) && !state.settings.excluded.includes(course.id),
+    ).length;
     const { mode } = state.settings;
     const busy = state.roulette.spinning;
 
@@ -137,6 +151,7 @@ export class ViewModelFactory {
       grid: {
         poolLine: poolLine(pool.length, categoryPool.length - pool.length),
         selecting: state.selecting,
+        newLine: newCount > 0 ? newCoursesLine(newCount) : null,
         showTip: !state.selecting && state.settings.excluded.length === 0,
         tiles: this.tiles(state, categoryPool, stats.minCount),
       },
@@ -164,6 +179,8 @@ export class ViewModelFactory {
     const spinning = state.roulette.spinning;
     const course = this.catalog.find(spinning ? state.roulette.hitId : state.pickedId) ?? null;
     const showMeta = course !== null && !spinning;
+    const firstDrawOfNew =
+      showMeta && isFromLatestUpdate(course, this.catalog.latestUpdate) && countOf(state.draw, course.id) <= 1;
     const challengeEntry = this.challenges.get(state.pickedChallengeId ?? '');
     const challenge = showMeta && challengeEntry ? challengeLabel(challengeEntry.label) : null;
     return {
@@ -176,7 +193,8 @@ export class ViewModelFactory {
         ? {
             cup: course.cup,
             count: drawnTimesLabel(countOf(state.draw, course.id)),
-            category: categoryBadge(course.category),
+            category: firstDrawOfNew ? null : categoryBadge(course.category),
+            isNew: firstDrawOfNew,
           }
         : null,
       challenge,
@@ -210,6 +228,7 @@ export class ViewModelFactory {
         done: !excluded && mode === 'unique' && used.has(course.id),
         out: !excluded && mode === 'least' && count > minCount,
         excluded,
+        isNew: !excluded && isNew(course, state.draw.counts, this.catalog.latestUpdate),
         selecting: state.selecting,
         locked: state.roulette.spinning,
         label: tileLabel(course.name, excluded, state.selecting),

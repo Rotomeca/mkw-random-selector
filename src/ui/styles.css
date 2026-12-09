@@ -78,13 +78,15 @@ ul, ol { list-style: none; padding: 0; }
 }
 
 /* Grille */
-.mk-grid__pool { margin-bottom: var(--ds-space-2); color: var(--ds-text-muted); }
+.mk-grid__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-1) var(--ds-space-2); margin-bottom: var(--ds-space-2); }
+.mk-grid__pool { margin: 0; color: var(--ds-text-muted); }
 .mk-grid__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-2); }
 .mk-tile { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 2px solid transparent; border-radius: var(--ds-radius-xs); background: var(--ds-background-surface); transition: transform var(--ds-duration-instant) var(--ds-ease-standard), border-color var(--ds-duration-instant) var(--ds-ease-standard), opacity var(--ds-duration-long) var(--ds-ease-standard); }
 button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-align: left; cursor: default; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .mk-tile:focus-visible { outline: 3px solid var(--ds-focus-ring-color); outline-offset: 2px; }
 .mk-grid__item { display: flex; }
 .mk-tile .mk-visual { aspect-ratio: 16 / 10; }
+.mk-tile__new { position: absolute; left: 3px; bottom: 3px; padding: 0 6px; border-radius: var(--ds-radius-full); background: var(--ds-background-tone-success-bold); color: var(--ds-text-tone-success-bold); }
 .mk-tile__excluded { position: absolute; left: 4px; top: 4px; display: inline-flex; gap: 3px; align-items: center; padding: 1px 6px; border-radius: var(--ds-radius-full); background: var(--ds-background-tone-neutral-bold); color: var(--ds-text-tone-neutral-bold); z-index: 1; }
 .mk-grid__banner { display: flex; gap: var(--ds-space-2); align-items: flex-start; margin-bottom: var(--ds-space-3); padding: var(--ds-space-3); border-radius: var(--ds-input-radius); background: var(--ds-background-tone-brand); color: var(--ds-text-tone-brand); }
 .mk-grid__banner rds-icon { flex-shrink: 0; margin-top: 2px; }

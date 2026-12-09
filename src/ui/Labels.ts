@@ -28,6 +28,7 @@ export const APP_LABELS = {
   selectBanner: "Touchez un circuit pour l'exclure du tirage ou le réintégrer. Au moins un circuit reste toujours en jeu.",
   longPressTip: "Astuce : un appui long sur un circuit l'exclut du tirage.",
   excludedBadge: 'Exclu',
+  newBadge: 'Nouveau',
   confirmTitle: 'Remplacer vos données ?',
   confirmCancel: 'Annuler',
   confirmReplace: 'Remplacer',
@@ -143,4 +144,8 @@ export function excludedLine(count: number): string {
 export function tileLabel(name: string, excluded: boolean, selecting: boolean): string {
   const state = excluded ? `${name}, exclu` : name;
   return selecting ? state : `${state}. Appui long pour ${excluded ? 'réintégrer' : 'exclure'}`;
+}
+
+export function newCoursesLine(count: number): string {
+  return `${plural(count, 'nouveau circuit', 'nouveaux circuits')} à découvrir`;
 }

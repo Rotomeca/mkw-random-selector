@@ -317,3 +317,12 @@ Critères d'acceptation :
 Critères d'acceptation :
 - Défis activés : chaque tirage affiche un défi, qui reste visible dans l'historique après rechargement.
 - Défis désactivés : aucun défi, aucune mention.
+
+### 13.4 Badge « Nouveau »
+
+- `courses.json` : champ racine `latestUpdate` (« 1.9.0 ») et champ optionnel `addedIn` par circuit (« 1.9.0 » pour les 8 tracés alternatifs, « 1.8.0 » pour les 10 circuits rétro). Pour une prochaine mise à jour du jeu : ajouter les circuits avec leur `addedIn` et changer `latestUpdate`.
+- `isNew(course, counts, latestUpdate)` : vrai si `addedIn === latestUpdate` et que le circuit n'a jamais été tiré.
+- Interface : pastille « Nouveau » en bas à gauche de la vignette (masquée si le circuit est exclu) ; au premier tirage, badge « Nouveau » dans la carte du résultat à la place de « Mise à jour 1.9.0 » ; badge « N nouveaux circuits à découvrir » au-dessus de la grille tant que N > 0.
+
+Critères d'acceptation :
+- Au départ, 8 circuits portent « Nouveau » ; chacun perd sa pastille à son premier tirage.

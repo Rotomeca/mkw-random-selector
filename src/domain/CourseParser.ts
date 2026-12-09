@@ -45,7 +45,9 @@ function parseCourse(raw: unknown): Course | string {
   if (!isNonEmptyString(image)) return `image manquante (${id})`;
   const scene = parseScene(raw['scene']);
   if (!scene) return `scène invalide (${id})`;
-  return { id, name, cup, category, image, scene };
+  const addedIn = raw['addedIn'];
+  if (addedIn !== undefined && !isNonEmptyString(addedIn)) return `addedIn invalide (${id})`;
+  return addedIn === undefined ? { id, name, cup, category, image, scene } : { id, name, cup, category, addedIn, image, scene };
 }
 
 /**
@@ -73,4 +75,10 @@ export function parseCourses(raw: unknown, onInvalid: InvalidEntryReporter): Cou
     }
   });
   return courses;
+}
+
+/** Version du jeu la plus récente couverte par `courses.json` (`latestUpdate`), ou `null` si absente. */
+export function parseLatestUpdate(raw: unknown): string | null {
+  const value = isRecord(raw) ? raw['latestUpdate'] : undefined;
+  return isNonEmptyString(value) ? value : null;
 }

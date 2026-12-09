@@ -19,6 +19,8 @@ export interface Course {
   readonly name: string;
   readonly cup: string;
   readonly category: CourseCategory;
+  /** Version du jeu qui a ajouté le circuit (ex. « 1.9.0 »), si elle est connue. */
+  readonly addedIn?: string;
   readonly image: string;
   readonly scene: CourseScene;
 }

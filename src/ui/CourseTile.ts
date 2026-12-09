@@ -16,6 +16,7 @@ export class CourseTile implements View<TileViewModel> {
     { class: 'mk-tile__done' },
     h('rds-icon', { name: 'check', label: APP_LABELS.alreadyDrawn }),
   );
+  private readonly newBadge = h('span', { class: 'caption mk-tile__new' }, APP_LABELS.newBadge);
   private readonly excludedBadge = h(
     'span',
     { class: 'caption mk-tile__excluded' },
@@ -27,7 +28,7 @@ export class CourseTile implements View<TileViewModel> {
   private model: TileViewModel | null = null;
 
   constructor(private readonly onToggle: (courseId: string) => void) {
-    this.visual.element.append(this.count, this.done);
+    this.visual.element.append(this.count, this.done, this.newBadge);
     this.button.append(this.visual.element, this.excludedBadge, this.name, this.cup);
     this.element = h('li', { class: 'mk-grid__item' }, this.button);
 
@@ -50,6 +51,7 @@ export class CourseTile implements View<TileViewModel> {
     setText(this.count, model.count ?? '');
     setFlag(this.count, 'hidden', model.count === null);
     setFlag(this.done, 'hidden', !model.done);
+    setFlag(this.newBadge, 'hidden', !model.isNew);
     setFlag(this.excludedBadge, 'hidden', !model.excluded);
     this.button.setAttribute('aria-label', model.label);
     if (model.selecting) this.button.setAttribute('aria-pressed', String(model.excluded));

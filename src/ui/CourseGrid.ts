@@ -12,6 +12,7 @@ export class CourseGrid implements View<GridViewModel> {
   private readonly list = h('ul', { class: 'mk-grid__list' });
   private readonly tiles = new Map<string, CourseTile>();
   private readonly banner: HTMLElement;
+  private readonly newLine = h('rds-badge', { tone: 'success', size: 'sm', dot: true });
   private readonly tip = h('p', { class: 'caption mk-grid__tip' }, APP_LABELS.longPressTip);
 
   constructor(private readonly actions: AppActions) {
@@ -28,14 +29,16 @@ export class CourseGrid implements View<GridViewModel> {
       'section',
       { class: 'mk-grid', 'aria-label': APP_LABELS.gridLabel },
       this.banner,
-      h('div', { class: 'mk-grid__head' }, h('h2', { class: 'mk-section-title' }, APP_LABELS.gridTitle), this.poolLine),
+      h('div', { class: 'mk-grid__head' }, h('h2', { class: 'mk-section-title' }, APP_LABELS.gridTitle), this.poolLine, this.newLine),
       this.list,
       this.tip,
     );
   }
 
-  render({ poolLine, tiles, selecting, showTip }: GridViewModel): void {
+  render({ poolLine, tiles, selecting, showTip, newLine }: GridViewModel): void {
     setText(this.poolLine, poolLine);
+    setText(this.newLine, newLine ?? '');
+    setFlag(this.newLine, 'hidden', newLine === null);
     setFlag(this.banner, 'hidden', !selecting);
     setFlag(this.tip, 'hidden', !showTip);
 
