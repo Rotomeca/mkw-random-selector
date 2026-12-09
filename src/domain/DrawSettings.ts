@@ -10,6 +10,8 @@ export interface DrawSettings {
   readonly remix: boolean;
   /** Inclure les circuits rétro SNES. */
   readonly retro: boolean;
+  /** Circuits écartés à la main du tirage ; conservés même si leur catégorie est désactivée. */
+  readonly excluded: readonly string[];
 }
 
 /** Catégories activables par un interrupteur ; `base` est toujours active. */
@@ -17,13 +19,36 @@ export type ToggleableCategory = 'remix' | 'retro';
 
 export const TOGGLEABLE_CATEGORIES: readonly ToggleableCategory[] = ['remix', 'retro'];
 
-export const DEFAULT_SETTINGS: DrawSettings = { mode: 'pure', remix: true, retro: true };
+export const DEFAULT_SETTINGS: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [] };
 
 export function isDrawMode(value: unknown): value is DrawMode {
   return DRAW_MODES.some((mode) => mode === value);
 }
 
-/** Le pool : les circuits retenus par les interrupteurs de catégorie. */
-export function selectPool(courses: readonly Course[], settings: DrawSettings): Course[] {
+/** Les circuits que les interrupteurs de catégorie laissent affichés (exclusions manuelles comprises). */
+export function selectCategoryPool(courses: readonly Course[], settings: DrawSettings): Course[] {
   return courses.filter((course) => course.category === 'base' || settings[course.category]);
+}
+
+/** Le pool : les circuits en jeu, après les interrupteurs de catégorie puis les exclusions manuelles. */
+export function selectPool(courses: readonly Course[], settings: DrawSettings): Course[] {
+  const excluded = new Set(settings.excluded);
+  return selectCategoryPool(courses, settings).filter((course) => !excluded.has(course.id));
+}
+
+/**
+ * Bascule l'exclusion d'un circuit. Renvoie `null` si le circuit est inconnu ou si l'exclusion
+ * viderait le pool : au moins un circuit doit rester en jeu.
+ */
+export function toggleExcluded(
+  settings: DrawSettings,
+  courses: readonly Course[],
+  courseId: string,
+): DrawSettings | null {
+  if (!courses.some((course) => course.id === courseId)) return null;
+  if (settings.excluded.includes(courseId)) {
+    return { ...settings, excluded: settings.excluded.filter((id) => id !== courseId) };
+  }
+  const next = { ...settings, excluded: [...settings.excluded, courseId] };
+  return selectPool(courses, next).length > 0 ? next : null;
 }

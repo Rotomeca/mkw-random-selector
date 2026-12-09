@@ -35,7 +35,10 @@ function bootstrap(root: HTMLElement): void {
   bindPersistence(store, repository);
 
   const scheduler = new TimerScheduler();
+  const haptics = new NavigatorHaptics();
   const actions = new AppActions(store, {
+    courses,
+    haptics,
     files: new BrowserFileTransfer(),
     scheduler,
     now: () => new Date(),
@@ -49,7 +52,7 @@ function bootstrap(root: HTMLElement): void {
     drawService: new DrawService(StrategyRegistry.createDefault(), random),
     random,
     scheduler,
-    haptics: new NavigatorHaptics(),
+    haptics,
     motion: new MediaQueryMotionPreference(),
   });
 

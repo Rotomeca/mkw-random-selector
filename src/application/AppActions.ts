@@ -1,12 +1,14 @@
-import type { ToggleableCategory } from '../domain/DrawSettings';
-import { isDrawMode, type DrawMode } from '../domain/DrawSettings';
+import type { Course } from '../domain/Course';
+import { isDrawMode, toggleExcluded, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { EMPTY_DRAW_STATE } from '../domain/DrawState';
 import type { AppState, Notice, Snapshot, View } from './AppState';
-import type { FileTransfer, Scheduler, CancelTask } from './ports';
+import type { CancelTask, FileTransfer, Haptics, Scheduler } from './ports';
 import type { Store } from './Store';
 
 export interface AppActionsDeps {
+  readonly courses: readonly Course[];
   readonly files: FileTransfer;
+  readonly haptics: Haptics;
   readonly scheduler: Scheduler;
   readonly now: () => Date;
   /** Transforme l'état courant en contenu de fichier d'export. */
@@ -16,6 +18,7 @@ export interface AppActionsDeps {
 }
 
 const NOTICE_DURATION_MS = 4000;
+const EXCLUSION_VIBRATION_MS = 15;
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -51,7 +54,9 @@ export class AppActions {
   }
 
   setView(view: View): void {
-    this.store.patch({ view });
+    this.store.update((state) =>
+      state.view === view ? state : { ...state, view, selecting: view === 'circuits' ? state.selecting : false },
+    );
   }
 
   openSettings(): void {
@@ -69,6 +74,37 @@ export class AppActions {
         ? state
         : { ...state, draw: EMPTY_DRAW_STATE, pickedId: null, notice: null },
     );
+  }
+
+  /** Entre ou sort du mode de sélection des circuits à exclure ; sur mobile, ferme les réglages. */
+  setSelecting(selecting: boolean): void {
+    this.store.update((state) => {
+      if (state.selecting === selecting) return state;
+      if (selecting && state.roulette.spinning) return state;
+      return selecting
+        ? { ...state, selecting, settingsOpen: false, view: 'circuits', notice: null }
+        : { ...state, selecting };
+    });
+  }
+
+  /** Exclut un circuit du tirage ou le réintègre ; refuse d'exclure le dernier circuit en jeu. */
+  toggleExcluded(courseId: string): void {
+    const { settings, roulette } = this.store.state;
+    if (roulette.spinning) return;
+    const next = toggleExcluded(settings, this.deps.courses, courseId);
+    if (!next) {
+      if (this.deps.courses.some((course) => course.id === courseId)) this.flash('lastCourse');
+      return;
+    }
+    this.deps.haptics.vibrate(EXCLUSION_VIBRATION_MS);
+    this.store.update((state) => ({ ...state, settings: next }));
+    this.flash(next.excluded.includes(courseId) ? 'excluded' : 'reinstated', courseId);
+  }
+
+  resetExclusions(): void {
+    if (this.store.state.settings.excluded.length === 0) return;
+    this.store.update((state) => ({ ...state, settings: { ...state.settings, excluded: [] } }));
+    this.flash('allReinstated');
   }
 
   /** Enregistre l'état de tirage et les réglages dans un fichier JSON. */
@@ -113,6 +149,7 @@ export class AppActions {
       settings: pendingImport.settings,
       draw: pendingImport.draw,
       pendingImport: null,
+      selecting: false,
       pickedId: null,
     }));
     this.flash('imported');

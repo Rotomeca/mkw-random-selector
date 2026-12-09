@@ -28,7 +28,7 @@ function createSetup(reduced: boolean) {
     haptics,
     motion,
   });
-  return { store, scheduler, haptics, motion, controller, actions: createActions(store).actions };
+  return { store, scheduler, haptics, motion, controller, actions: createActions(store, courses).actions };
 }
 
 describe('DrawController', () => {
@@ -106,6 +106,6 @@ describe('DrawController', () => {
     actions.setCategoryEnabled('retro', false);
     controller.draw();
     actions.resetCounters();
-    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false });
+    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [] });
   });
 });

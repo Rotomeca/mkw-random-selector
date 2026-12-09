@@ -15,6 +15,7 @@ declare global {
     'rds-icon': HTMLElement;
     'rds-icon-button': HTMLElement;
     'rds-primary-button': HTMLElement;
+    'rds-secondary-button': HTMLElement;
     'rds-tertiary-button': HTMLElement;
   }
 }

@@ -1,5 +1,6 @@
+import type { AppActions } from '../application/AppActions';
 import { CourseTile } from './CourseTile';
-import { h, setText } from './dom';
+import { h, setFlag, setText } from './dom';
 import { APP_LABELS } from './Labels';
 import type { View } from './View';
 import type { GridViewModel } from './viewModels';
@@ -10,18 +11,33 @@ export class CourseGrid implements View<GridViewModel> {
   private readonly poolLine = h('p', { class: 'caption mk-grid__pool' });
   private readonly list = h('ul', { class: 'mk-grid__list' });
   private readonly tiles = new Map<string, CourseTile>();
+  private readonly banner: HTMLElement;
+  private readonly tip = h('p', { class: 'caption mk-grid__tip' }, APP_LABELS.longPressTip);
 
-  constructor() {
+  constructor(private readonly actions: AppActions) {
+    const finish = h('rds-secondary-button', { size: 'sm', 'icon-before': 'check', class: 'mk-grid__finish' }, APP_LABELS.finishSelection);
+    finish.addEventListener('click', () => actions.setSelecting(false));
+    this.banner = h(
+      'div',
+      { class: 'mk-grid__banner' },
+      h('rds-icon', { name: 'eye-off' }),
+      h('p', { class: 'helper' }, APP_LABELS.selectBanner),
+      finish,
+    );
     this.element = h(
       'section',
       { class: 'mk-grid', 'aria-label': APP_LABELS.gridLabel },
+      this.banner,
       h('div', { class: 'mk-grid__head' }, h('h2', { class: 'mk-section-title' }, APP_LABELS.gridTitle), this.poolLine),
       this.list,
+      this.tip,
     );
   }
 
-  render({ poolLine, tiles }: GridViewModel): void {
+  render({ poolLine, tiles, selecting, showTip }: GridViewModel): void {
     setText(this.poolLine, poolLine);
+    setFlag(this.banner, 'hidden', !selecting);
+    setFlag(this.tip, 'hidden', !showTip);
 
     const visibleIds = new Set(tiles.map((tile) => tile.course.id));
     for (const [id, tile] of this.tiles) {
@@ -43,7 +59,7 @@ export class CourseGrid implements View<GridViewModel> {
   private tileFor(id: string): CourseTile {
     const existing = this.tiles.get(id);
     if (existing) return existing;
-    const tile = new CourseTile();
+    const tile = new CourseTile((courseId) => this.actions.toggleExcluded(courseId));
     this.tiles.set(id, tile);
     return tile;
   }

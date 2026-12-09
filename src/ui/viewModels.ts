@@ -1,7 +1,7 @@
 import type { AppState, View } from '../application/AppState';
 import type { Catalog } from '../domain/Catalog';
 import type { Course } from '../domain/Course';
-import { selectPool, TOGGLEABLE_CATEGORIES, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
+import { selectCategoryPool, selectPool, TOGGLEABLE_CATEGORIES, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { countOf } from '../domain/DrawState';
 import { computeStats } from '../domain/DrawStats';
 import {
@@ -10,12 +10,14 @@ import {
   MODE_LABELS,
   categoryBadge,
   drawnTimesLabel,
+  excludedLine,
+  poolLine,
+  tileLabel,
   importConfirmText,
   noticeText,
   statLine,
   summaryLine,
   totalLine,
-  plural,
 } from './Labels';
 
 export interface HeaderViewModel {
@@ -41,10 +43,18 @@ export interface TileViewModel {
   readonly picked: boolean;
   readonly done: boolean;
   readonly out: boolean;
+  readonly excluded: boolean;
+  readonly selecting: boolean;
+  /** Gestes impossibles pendant la roulette. */
+  readonly locked: boolean;
+  readonly label: string;
 }
 
 export interface GridViewModel {
   readonly poolLine: string;
+  readonly selecting: boolean;
+  /** Astuce sur l'appui long, tant que rien n'est exclu. */
+  readonly showTip: boolean;
   readonly tiles: readonly TileViewModel[];
 }
 
@@ -67,11 +77,16 @@ export interface SettingsViewModel {
   readonly statLine: string;
   readonly totalLine: string;
   readonly busy: boolean;
+  readonly selecting: boolean;
+  /** Nombre de circuits exclus, tous réglages confondus ; 0 masque la ligne. */
+  readonly excludedLine: string | null;
 }
 
 export interface AppViewModel {
   readonly view: View;
   readonly busy: boolean;
+  /** Le bouton principal sert à terminer la sélection plutôt qu'à tirer. */
+  readonly finishing: boolean;
   readonly notice: string | null;
   readonly header: HeaderViewModel;
   readonly stage: StageViewModel;
@@ -87,6 +102,7 @@ export class ViewModelFactory {
   constructor(private readonly catalog: Catalog) {}
 
   create(state: AppState): AppViewModel {
+    const categoryPool = selectCategoryPool(this.catalog.courses, state.settings);
     const pool = selectPool(this.catalog.courses, state.settings);
     const stats = computeStats(pool, state.draw);
     const { mode } = state.settings;
@@ -95,11 +111,17 @@ export class ViewModelFactory {
     return {
       view: state.view,
       busy,
-      notice: state.notice === null ? null : noticeText(state.notice, state.noticeDetail),
+      finishing: state.selecting,
+      notice: state.notice === null ? null : noticeText(state.notice, this.noticeDetail(state)),
       confirmText: state.pendingImport ? importConfirmText(state.pendingImport.draw.total) : null,
       header: { summary: summaryLine(mode, stats) },
       stage: this.stage(state),
-      grid: { poolLine: `${plural(pool.length, 'circuit', 'circuits')} en jeu`, tiles: this.tiles(state, pool, stats.minCount) },
+      grid: {
+        poolLine: poolLine(pool.length, categoryPool.length - pool.length),
+        selecting: state.selecting,
+        showTip: !state.selecting && state.settings.excluded.length === 0,
+        tiles: this.tiles(state, categoryPool, stats.minCount),
+      },
       history: this.history(state),
       settings: {
         open: state.settingsOpen,
@@ -113,6 +135,8 @@ export class ViewModelFactory {
         statLine: statLine(mode, stats),
         totalLine: totalLine(state.draw.total),
         busy,
+        selecting: state.selecting,
+        excludedLine: state.settings.excluded.length > 0 ? excludedLine(state.settings.excluded.length) : null,
       },
     };
   }
@@ -138,10 +162,22 @@ export class ViewModelFactory {
     };
   }
 
-  private tiles(state: AppState, pool: readonly Course[], minCount: number): TileViewModel[] {
+  /** Le nom du circuit pour les messages d'exclusion, tel quel pour les autres. */
+  private noticeDetail(state: AppState): string | null {
+    const isCourseNotice = state.notice === 'excluded' || state.notice === 'reinstated';
+    return isCourseNotice ? (this.catalog.find(state.noticeDetail)?.name ?? null) : state.noticeDetail;
+  }
+
+  private tiles(
+    state: AppState,
+    categoryPool: readonly Course[],
+    minCount: number,
+  ): TileViewModel[] {
     const used = new Set(state.draw.used);
+    const excludedIds = new Set(state.settings.excluded);
     const { mode } = state.settings;
-    return pool.map((course) => {
+    return categoryPool.map((course) => {
+      const excluded = excludedIds.has(course.id);
       const count = countOf(state.draw, course.id);
       const hit = state.roulette.hitId === course.id;
       return {
@@ -149,8 +185,12 @@ export class ViewModelFactory {
         count: count > 0 ? `×${count}` : null,
         hit,
         picked: !hit && !state.roulette.spinning && state.pickedId === course.id,
-        done: mode === 'unique' && used.has(course.id),
-        out: mode === 'least' && count > minCount,
+        done: !excluded && mode === 'unique' && used.has(course.id),
+        out: !excluded && mode === 'least' && count > minCount,
+        excluded,
+        selecting: state.selecting,
+        locked: state.roulette.spinning,
+        label: tileLabel(course.name, excluded, state.selecting),
       };
     });
   }

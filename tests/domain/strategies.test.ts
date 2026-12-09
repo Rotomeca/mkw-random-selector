@@ -131,3 +131,19 @@ describe('DrawService', () => {
     expect(state.total).toBe(35);
   });
 });
+
+describe('exclusion en cours de cycle', () => {
+  it('« sans doublon » conserve used et ne tire que dans le pool restant', () => {
+    const courses = makeCourses(4);
+    const drawService = service();
+    let state: DrawState = EMPTY_DRAW_STATE;
+    const first = drawService.plan(courses, state, 'unique');
+    state = drawService.commit(state, first, 'unique');
+
+    const pool = courses.filter((course) => course.id !== 'c3');
+    const next = drawService.plan(pool, state, 'unique');
+    expect(state.used).toEqual([first.target.id]);
+    expect(pool).toContain(next.target);
+    expect(next.target.id).not.toBe(first.target.id);
+  });
+});

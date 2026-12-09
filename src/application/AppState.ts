@@ -6,7 +6,16 @@ export type View = 'circuits' | 'history';
 export const VIEWS: readonly View[] = ['circuits', 'history'];
 
 /** Message temporaire affiché à l'utilisateur ; le texte relève de l'interface. */
-export type Notice = 'newCycle' | 'exported' | 'exportFailed' | 'imported' | 'invalidFile';
+export type Notice =
+  | 'newCycle'
+  | 'exported'
+  | 'exportFailed'
+  | 'imported'
+  | 'invalidFile'
+  | 'excluded'
+  | 'reinstated'
+  | 'allReinstated'
+  | 'lastCourse';
 
 export interface RouletteState {
   readonly spinning: boolean;
@@ -23,6 +32,8 @@ export interface Snapshot {
 export interface AppState extends Snapshot {
   readonly view: View;
   readonly settingsOpen: boolean;
+  /** Mode « choisir les circuits à exclure » : un clic sur une vignette bascule son exclusion. */
+  readonly selecting: boolean;
   readonly roulette: RouletteState;
   readonly pickedId: string | null;
   /** Incrémenté à chaque tirage validé : relance l'animation d'entrée de la carte. */
@@ -41,6 +52,7 @@ export function createInitialState(snapshot: Snapshot): AppState {
     ...snapshot,
     view: 'circuits',
     settingsOpen: false,
+    selecting: false,
     roulette: { spinning: false, hitId: null },
     pickedId: null,
     revealCount: 0,

@@ -30,7 +30,7 @@ export class App {
   private readonly result = new ResultCard();
   private readonly settings: SettingsPanel;
   private readonly tabs: ViewTabs;
-  private readonly grid = new CourseGrid();
+  private readonly grid: CourseGrid;
   private readonly history = new HistoryList();
   private readonly footerButton: DrawButton;
   private readonly notice = new Notice();
@@ -41,7 +41,8 @@ export class App {
     this.header = new AppHeader(actions);
     this.settings = new SettingsPanel(actions, controller, viewport);
     this.tabs = new ViewTabs(actions);
-    this.footerButton = new DrawButton(controller);
+    this.grid = new CourseGrid(actions);
+    this.footerButton = new DrawButton(controller, actions);
     this.confirm = new ConfirmDialog(actions);
 
     this.element.append(
@@ -71,7 +72,7 @@ export class App {
     this.tabs.render(model.view);
     this.grid.render(model.grid);
     this.history.render(model.history);
-    this.footerButton.render({ busy: model.busy });
+    this.footerButton.render({ busy: model.busy, finishing: model.finishing });
     this.notice.render(model.notice);
     this.confirm.render(model.confirmText);
   }

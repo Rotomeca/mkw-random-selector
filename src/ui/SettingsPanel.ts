@@ -26,6 +26,9 @@ export class SettingsPanel implements View<SettingsViewModel> {
   private readonly resetButton = h('rds-tertiary-button', { 'icon-before': 'trash-2' }, APP_LABELS.reset);
   private readonly exportButton = h('rds-tertiary-button', { 'icon-before': 'download' }, APP_LABELS.export);
   private readonly importButton = h('rds-tertiary-button', { 'icon-before': 'cloud-upload' }, APP_LABELS.import);
+  private readonly selectSwitch = h('rds-switch', { name: 'exclure' }, APP_LABELS.selectLabel);
+  private readonly excludedText = h('span', { class: 'helper mk-settings__muted' });
+  private readonly excludedRow = h('div', { class: 'mk-settings__row' });
   private readonly drawButton: DrawButton;
   private readonly switches = new Map<ToggleableCategory, HTMLElementTagNameMap['rds-switch']>();
   private open = false;
@@ -35,7 +38,7 @@ export class SettingsPanel implements View<SettingsViewModel> {
     controller: DrawController,
     private readonly viewport: WideViewport,
   ) {
-    this.drawButton = new DrawButton(controller);
+    this.drawButton = new DrawButton(controller, actions);
     this.element = h('dialog', { class: 'mk-settings', 'aria-label': APP_LABELS.openSettings });
     this.element.append(this.buildContent());
     this.bindEvents();
@@ -49,7 +52,11 @@ export class SettingsPanel implements View<SettingsViewModel> {
     setText(this.totalLine, model.totalLine);
     setFlag(this.resetButton, 'disabled', model.busy);
     setFlag(this.importButton, 'disabled', model.busy);
-    this.drawButton.render({ busy: model.busy });
+    this.drawButton.render({ busy: model.busy, finishing: model.selecting });
+    setFlag(this.selectSwitch, 'disabled', model.busy);
+    if (this.selectSwitch.checked !== model.selecting) this.selectSwitch.checked = model.selecting;
+    setFlag(this.excludedRow, 'hidden', model.excludedLine === null);
+    setText(this.excludedText, model.excludedLine ?? '');
 
     for (const entry of model.switches) {
       const control = this.switches.get(entry.category);
@@ -72,12 +79,17 @@ export class SettingsPanel implements View<SettingsViewModel> {
       this.switches.set(category, control);
     }
 
+    const resetExclusions = h('rds-tertiary-button', { size: 'sm', 'icon-before': 'refresh-cw' }, APP_LABELS.resetExclusions);
+    resetExclusions.addEventListener('click', () => this.actions.resetExclusions());
+    this.excludedRow.append(this.excludedText, resetExclusions);
+    this.selectSwitch.addEventListener('change', () => this.actions.setSelecting(this.selectSwitch.checked));
+
     return h(
       'div',
       { class: 'mk-settings__inner' },
       h('div', { class: 'mk-settings__head' }, h('h2', { class: 'mk-settings__title' }, APP_LABELS.settingsTitle), closeButton),
       h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
-      h('div', { class: 'mk-settings__switches' }, ...this.switches.values()),
+      h('div', { class: 'mk-settings__switches' }, ...this.switches.values(), this.selectSwitch, this.excludedRow),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
       h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element)),
       h(

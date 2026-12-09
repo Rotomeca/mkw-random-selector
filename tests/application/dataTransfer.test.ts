@@ -5,7 +5,7 @@ import { encodeSnapshot } from '../../src/infrastructure/snapshotCodec';
 import { createActions, FIXED_DATE } from '../helpers';
 
 const imported = {
-  settings: { mode: 'unique' as const, remix: false, retro: false },
+  settings: { mode: 'unique' as const, remix: false, retro: false, excluded: ['a'] },
   draw: { counts: { a: 4 }, used: ['a'], history: [{ id: 'a', num: 4 }], total: 4 },
 };
 const validFile = encodeSnapshot(imported, FIXED_DATE);

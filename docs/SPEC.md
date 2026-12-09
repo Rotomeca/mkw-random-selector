@@ -294,3 +294,16 @@ Critères d'acceptation :
 - Exporter, remettre à zéro puis réimporter restitue compteurs, historique et réglages.
 - Un fichier invalide ne modifie rien et affiche le message d'erreur.
 - Les `id` de circuits inconnus du fichier sont conservés.
+
+### 13.2 Exclusion manuelle de circuits
+
+- `DrawSettings.excluded` (liste d'`id`, conservée même si la catégorie du circuit est désactivée) : `selectPool` filtre d'abord par catégorie, puis par exclusion. Les compteurs et `used` sont conservés quand on exclut en cours de cycle.
+- Garde-fou : l'exclusion qui viderait le pool est refusée (« Au moins un circuit doit rester en jeu. »).
+- Appui long (500 ms, pointer) sur une vignette : elle se tasse à 0,94, le téléphone vibre 15 ms, l'exclusion bascule et un message l'annonce. Menu contextuel et loupe bloqués ; le clic qui suit est ignoré.
+- Alternative clavier : l'interrupteur « Choisir les circuits à exclure » (réglages, section Circuits) passe la grille en mode sélection (vignettes `aria-pressed`, bandeau explicatif, bouton principal « Terminer la sélection »). Sur mobile, il ferme les réglages. Le tirage est impossible dans ce mode.
+- Vignette exclue : désaturée, 50 % d'opacité, bordure pointillée, pastille « Exclu ». Ligne du pool : « N circuits en jeu · E exclus ». Réglages : « E circuits exclus » et « Tout réintégrer ». Astuce sous la grille tant que rien n'est exclu.
+
+Critères d'acceptation :
+- Après 10 tirages avec des circuits exclus, aucun circuit exclu n'est sorti ; les statistiques portent sur le pool filtré.
+- Impossible d'exclure le dernier circuit en jeu.
+- Les exclusions survivent au rechargement et à la remise à zéro des compteurs.

@@ -3,7 +3,7 @@ import { DEFAULT_SNAPSHOT, type Snapshot } from '../../src/application/AppState'
 import { decodeSnapshot, encodeSnapshot } from '../../src/infrastructure/snapshotCodec';
 
 const snapshot: Snapshot = {
-  settings: { mode: 'least', remix: false, retro: true },
+  settings: { mode: 'least', remix: false, retro: true, excluded: ['x'] },
   draw: { counts: { a: 2, disparu: 1 }, used: ['a'], history: [{ id: 'disparu', num: 3 }], total: 3 },
 };
 

@@ -20,6 +20,12 @@ export const APP_LABELS = {
   dataTitle: 'Vos données',
   export: 'Exporter mes données',
   import: 'Importer des données',
+  selectLabel: 'Choisir les circuits à exclure',
+  resetExclusions: 'Tout réintégrer',
+  finishSelection: 'Terminer la sélection',
+  selectBanner: "Touchez un circuit pour l'exclure du tirage ou le réintégrer. Au moins un circuit reste toujours en jeu.",
+  longPressTip: "Astuce : un appui long sur un circuit l'exclut du tirage.",
+  excludedBadge: 'Exclu',
   confirmTitle: 'Remplacer vos données ?',
   confirmCancel: 'Annuler',
   confirmReplace: 'Remplacer',
@@ -104,7 +110,30 @@ export function noticeText(notice: Notice, detail: string | null): string {
       return "L'export n'a pas pu se faire sur cet appareil.";
     case 'imported':
       return 'Données importées.';
+    case 'excluded':
+      return `« ${detail ?? ''} » exclu du tirage.`;
+    case 'reinstated':
+      return `« ${detail ?? ''} » réintégré au tirage.`;
+    case 'allReinstated':
+      return 'Tous les circuits sont de nouveau en jeu.';
+    case 'lastCourse':
+      return 'Au moins un circuit doit rester en jeu.';
     case 'invalidFile':
       return "Ce fichier n'est pas une sauvegarde valide du tirage.";
   }
+}
+
+export function poolLine(inPlay: number, excluded: number): string {
+  const base = `${plural(inPlay, 'circuit', 'circuits')} en jeu`;
+  return excluded > 0 ? `${base} · ${plural(excluded, 'exclu', 'exclus')}` : base;
+}
+
+export function excludedLine(count: number): string {
+  return plural(count, 'circuit exclu', 'circuits exclus');
+}
+
+/** Nom accessible d'une vignette : le circuit, son état d'exclusion et, hors sélection, le geste à faire. */
+export function tileLabel(name: string, excluded: boolean, selecting: boolean): string {
+  const state = excluded ? `${name}, exclu` : name;
+  return selecting ? state : `${state}. Appui long pour ${excluded ? 'réintégrer' : 'exclure'}`;
 }

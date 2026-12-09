@@ -11,6 +11,7 @@ export interface PersistedState {
   mode: string;
   retro: boolean;
   remix: boolean;
+  excluded?: string[];
   counts: Record<string, number>;
   used: string[];
   history: HistoryEntry[];
@@ -73,6 +74,7 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       mode: isDrawMode(raw['mode']) ? raw['mode'] : DEFAULT_SETTINGS.mode,
       retro: readBoolean(raw['retro'], DEFAULT_SETTINGS.retro),
       remix: readBoolean(raw['remix'], DEFAULT_SETTINGS.remix),
+      excluded: readUsed(raw['excluded']),
     },
     draw: {
       counts: readCounts(raw['counts']),
@@ -89,6 +91,7 @@ export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedStat
     mode: settings.mode,
     retro: settings.retro,
     remix: settings.remix,
+    excluded: [...settings.excluded],
     counts: { ...draw.counts },
     used: [...draw.used],
     history: draw.history.map((entry) => ({ ...entry })),

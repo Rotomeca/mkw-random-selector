@@ -31,8 +31,8 @@ export class DrawController {
 
   draw(): void {
     const { store, drawService, courses, motion } = this.deps;
-    const { roulette, settings, draw } = store.state;
-    if (roulette.spinning) return;
+    const { roulette, settings, draw, selecting } = store.state;
+    if (roulette.spinning || selecting) return;
 
     const pool = selectPool(courses, settings);
     const plan = drawService.plan(pool, draw, settings.mode);

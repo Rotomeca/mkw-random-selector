@@ -1,6 +1,7 @@
 import { AppActions } from '../src/application/AppActions';
 import type { AppState } from '../src/application/AppState';
 import type { CancelTask, DownloadResult, FileTransfer, Haptics, MotionPreference, Scheduler } from '../src/application/ports';
+import type { Course } from '../src/domain/Course';
 import type { Store } from '../src/application/Store';
 import { decodeSnapshot, encodeSnapshot } from '../src/infrastructure/snapshotCodec';
 
@@ -64,19 +65,26 @@ export class FakeFileTransfer implements FileTransfer {
 export const FIXED_DATE = new Date(2026, 11, 9, 14, 30);
 
 /** `AppActions` câblé sur des fausses dépendances ; renvoie aussi les fakes pour les assertions. */
-export function createActions(store: Store<AppState>): {
+export function createActions(
+  store: Store<AppState>,
+  courses: readonly Course[] = [],
+): {
   actions: AppActions;
   files: FakeFileTransfer;
   scheduler: FakeScheduler;
+  haptics: FakeHaptics;
 } {
   const files = new FakeFileTransfer();
   const scheduler = new FakeScheduler();
+  const haptics = new FakeHaptics();
   const actions = new AppActions(store, {
+    courses,
+    haptics,
     files,
     scheduler,
     now: () => FIXED_DATE,
     encode: encodeSnapshot,
     decode: decodeSnapshot,
   });
-  return { actions, files, scheduler };
+  return { actions, files, scheduler, haptics };
 }
