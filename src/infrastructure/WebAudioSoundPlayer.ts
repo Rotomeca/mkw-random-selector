@@ -5,8 +5,10 @@ const TICK_DROP_HZ = 380;
 const FANFARE_NOTES_HZ: readonly number[] = [523.25, 659.25, 783.99, 1046.5];
 const FANFARE_STEP_S = 0.09;
 const FADE_OUT_S = 0.2;
-/** Durée de la fin du fichier jouée seule à l'arrivée quand la roulette est muette. */
-const ARRIVAL_TAIL_S = 1.5;
+/** Avance sur le « ting » quand seule l'arrivée est jouée (roulette muette). */
+const ARRIVAL_LEAD_S = 0.15;
+/** Instant où le « ting » démarre dans `roulette.mp3` (mesuré : silence jusqu'à 5,88 s, attaque à 5,90 s). */
+const SAMPLE_TING_AT_S = 5.9;
 
 type AudioContextConstructor = typeof AudioContext;
 
@@ -36,12 +38,12 @@ export class WebAudioSoundPlayer implements SoundPlayer {
   }
 
   /**
-   * Le « ting » de fin est à la fin du fichier : on démarre le fichier assez tard pour qu'il se
-   * termine avec la roulette (ou depuis son début si la roulette dure plus longtemps que lui).
+   * On démarre le fichier assez tard pour que son « ting » (`SAMPLE_TING_AT_S`) tombe à l'arrivée
+   * (ou depuis son début si la roulette dure plus longtemps que ce qui précède le « ting »).
    */
   startRoulette(durationMs: number): void {
     this.stopRoulette();
-    this.playSample(Math.max(0, this.sampleDuration() - durationMs / 1000));
+    this.playSample(Math.max(0, SAMPLE_TING_AT_S - durationMs / 1000));
   }
 
   tick(progress: number): void {
@@ -71,7 +73,7 @@ export class WebAudioSoundPlayer implements SoundPlayer {
     }
     // Pas de roulette sonore (mouvement réduit) : on joue seulement la fin du fichier.
     if (this.sample) {
-      this.playSample(Math.max(0, this.sampleDuration() - ARRIVAL_TAIL_S));
+      this.playSample(Math.max(0, SAMPLE_TING_AT_S - ARRIVAL_LEAD_S));
       this.running = null;
       return;
     }
@@ -86,10 +88,6 @@ export class WebAudioSoundPlayer implements SoundPlayer {
 
   preview(): void {
     this.tick(0.5);
-  }
-
-  private sampleDuration(): number {
-    return this.sample?.duration ?? 0;
   }
 
   private playSample(offsetS: number): void {
