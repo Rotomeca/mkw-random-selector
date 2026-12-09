@@ -6,7 +6,7 @@ export type View = 'circuits' | 'history';
 export const VIEWS: readonly View[] = ['circuits', 'history'];
 
 /** Message temporaire affiché à l'utilisateur ; le texte relève de l'interface. */
-export type Notice = 'newCycle';
+export type Notice = 'newCycle' | 'exported' | 'exportFailed' | 'imported' | 'invalidFile';
 
 export interface RouletteState {
   readonly spinning: boolean;
@@ -28,6 +28,10 @@ export interface AppState extends Snapshot {
   /** Incrémenté à chaque tirage validé : relance l'animation d'entrée de la carte. */
   readonly revealCount: number;
   readonly notice: Notice | null;
+  /** Précision propre au message (par exemple le nom du fichier exporté). */
+  readonly noticeDetail: string | null;
+  /** Sauvegarde lue et valide, en attente de la confirmation de l'utilisateur. */
+  readonly pendingImport: Snapshot | null;
 }
 
 export const DEFAULT_SNAPSHOT: Snapshot = { settings: DEFAULT_SETTINGS, draw: EMPTY_DRAW_STATE };
@@ -41,5 +45,7 @@ export function createInitialState(snapshot: Snapshot): AppState {
     pickedId: null,
     revealCount: 0,
     notice: null,
+    noticeDetail: null,
+    pendingImport: null,
   };
 }

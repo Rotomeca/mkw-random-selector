@@ -3,6 +3,7 @@ import type { AppState } from '../application/AppState';
 import type { DrawController } from '../application/DrawController';
 import type { Store } from '../application/Store';
 import { AppHeader } from './AppHeader';
+import { ConfirmDialog } from './ConfirmDialog';
 import { CourseGrid } from './CourseGrid';
 import { DrawButton } from './DrawButton';
 import { h } from './dom';
@@ -33,6 +34,7 @@ export class App {
   private readonly history = new HistoryList();
   private readonly footerButton: DrawButton;
   private readonly notice = new Notice();
+  private readonly confirm: ConfirmDialog;
 
   constructor(private readonly deps: AppDeps) {
     const { actions, controller, viewport } = deps;
@@ -40,6 +42,7 @@ export class App {
     this.settings = new SettingsPanel(actions, controller, viewport);
     this.tabs = new ViewTabs(actions);
     this.footerButton = new DrawButton(controller);
+    this.confirm = new ConfirmDialog(actions);
 
     this.element.append(
       this.header.element,
@@ -49,6 +52,7 @@ export class App {
       h('main', { class: 'mk-content' }, this.grid.element, this.history.element),
       h('footer', { class: 'mk-footer' }, this.footerButton.element),
       this.notice.element,
+      this.confirm.element,
     );
   }
 
@@ -69,5 +73,6 @@ export class App {
     this.history.render(model.history);
     this.footerButton.render({ busy: model.busy });
     this.notice.render(model.notice);
+    this.confirm.render(model.confirmText);
   }
 }

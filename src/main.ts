@@ -15,6 +15,8 @@ import { Store } from './application/Store';
 import { Catalog } from './domain/Catalog';
 import { DrawService } from './domain/DrawService';
 import { StrategyRegistry } from './domain/strategies/StrategyRegistry';
+import { BrowserFileTransfer } from './infrastructure/BrowserFileTransfer';
+import { decodeSnapshot, encodeSnapshot } from './infrastructure/snapshotCodec';
 import { LocalStorageStateRepository } from './infrastructure/LocalStorageStateRepository';
 import { loadCourses } from './infrastructure/loadCourses';
 import { MediaQueryMotionPreference } from './infrastructure/MediaQueryMotionPreference';
@@ -32,19 +34,28 @@ function bootstrap(root: HTMLElement): void {
   const store = new Store(createInitialState(repository.load()));
   bindPersistence(store, repository);
 
+  const scheduler = new TimerScheduler();
+  const actions = new AppActions(store, {
+    files: new BrowserFileTransfer(),
+    scheduler,
+    now: () => new Date(),
+    encode: encodeSnapshot,
+    decode: decodeSnapshot,
+  });
+
   const controller = new DrawController({
     store,
     courses,
     drawService: new DrawService(StrategyRegistry.createDefault(), random),
     random,
-    scheduler: new TimerScheduler(),
+    scheduler,
     haptics: new NavigatorHaptics(),
     motion: new MediaQueryMotionPreference(),
   });
 
   new App({
     store,
-    actions: new AppActions(store),
+    actions,
     controller,
     viewModels: new ViewModelFactory(new Catalog(courses)),
     viewport: new WideViewport(),

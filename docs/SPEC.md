@@ -278,3 +278,19 @@ L'état de l'interface passe par un petit store observable (abonnement et notifi
 - Tirer une coupe complète (4 circuits sans doublon) d'un seul coup.
 - Exclure manuellement certains circuits.
 - Partager le résultat (Web Share API).
+
+## 13. Fonctions v2
+
+Spécification détaillée : `docs/PLAN-v2.md`. Références visuelles : `docs/maquettes/Mobile.dc copy.html` et `Desktop.dc copy.html`. Le mode Tournoi est abandonné. La persistance reste `mkw-tirage-v1` : les champs ajoutés sont optionnels et lus avec une valeur par défaut.
+
+### 13.1 Export et import JSON
+
+- Section « Vos données » des réglages : « Exporter mes données », « Importer des données », « Remettre les compteurs à zéro ».
+- Fichier `tirage-mkw-AAAA-MM-JJ.json` : `{ "app": "mkw-tirage", "exportedAt": ISO, "data": <état persisté> }`. Un fichier sans `app === "mkw-tirage"`, non JSON ou de version inconnue est refusé : « Ce fichier n'est pas une sauvegarde valide du tirage. ».
+- Un import valide ouvre la confirmation « Remplacer vos données ? » (rôle `alertdialog`) avant de remplacer réglages et tirages. L'import est interdit pendant la roulette.
+- Le stockage local et le fichier partagent le même codec (`src/infrastructure/snapshotCodec.ts`).
+
+Critères d'acceptation :
+- Exporter, remettre à zéro puis réimporter restitue compteurs, historique et réglages.
+- Un fichier invalide ne modifie rien et affiche le message d'erreur.
+- Les `id` de circuits inconnus du fichier sont conservés.

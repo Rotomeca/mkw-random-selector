@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { AppActions } from '../../src/application/AppActions';
 import { createInitialState, DEFAULT_SNAPSHOT, type AppState, type Snapshot } from '../../src/application/AppState';
 import { bindPersistence } from '../../src/application/bindPersistence';
 import type { StateRepository } from '../../src/application/ports';
 import { Store } from '../../src/application/Store';
+import { createActions } from '../helpers';
 import { LocalStorageStateRepository, STORAGE_KEY } from '../../src/infrastructure/LocalStorageStateRepository';
 
 class MemoryStorage implements Pick<Storage, 'getItem' | 'setItem'> {
@@ -67,7 +67,7 @@ describe('bindPersistence', () => {
     const repository: StateRepository = { load: () => DEFAULT_SNAPSHOT, save: (s) => saved.push(s) };
     const store = new Store<AppState>(createInitialState(DEFAULT_SNAPSHOT));
     bindPersistence(store, repository);
-    const actions = new AppActions(store);
+    const { actions } = createActions(store);
 
     actions.setView('history');
     actions.openSettings();

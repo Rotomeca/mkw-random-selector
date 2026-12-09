@@ -1,3 +1,4 @@
+import type { Notice } from '../application/AppState';
 import type { CourseCategory } from '../domain/Course';
 import type { DrawMode, ToggleableCategory } from '../domain/DrawSettings';
 import type { DrawStats } from '../domain/DrawStats';
@@ -16,6 +17,12 @@ export const APP_LABELS = {
   modeTitle: 'Mode de tirage',
   draw: 'Tirer un circuit',
   reset: 'Remettre les compteurs à zéro',
+  dataTitle: 'Vos données',
+  export: 'Exporter mes données',
+  import: 'Importer des données',
+  confirmTitle: 'Remplacer vos données ?',
+  confirmCancel: 'Annuler',
+  confirmReplace: 'Remplacer',
   tabsLabel: 'Affichage',
   tabCircuits: 'Circuits',
   tabHistory: 'Historique',
@@ -80,4 +87,24 @@ export function totalLine(total: number): string {
 
 export function drawnTimesLabel(count: number): string {
   return `Tiré ${count} fois`;
+}
+
+export function importConfirmText(total: number): string {
+  return `Le fichier contient ${plural(total, 'tirage', 'tirages')}. Vos compteurs, votre historique et vos réglages actuels seront remplacés.`;
+}
+
+/** Texte d'un message temporaire ; `detail` complète certains messages (nom du fichier exporté). */
+export function noticeText(notice: Notice, detail: string | null): string {
+  switch (notice) {
+    case 'newCycle':
+      return APP_LABELS.newCycle;
+    case 'exported':
+      return `Fichier « ${detail ?? ''} » exporté.`;
+    case 'exportFailed':
+      return "L'export n'a pas pu se faire sur cet appareil.";
+    case 'imported':
+      return 'Données importées.';
+    case 'invalidFile':
+      return "Ce fichier n'est pas une sauvegarde valide du tirage.";
+  }
 }

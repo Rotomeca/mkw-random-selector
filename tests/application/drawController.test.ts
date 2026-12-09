@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AppActions } from '../../src/application/AppActions';
 import { createInitialState, DEFAULT_SNAPSHOT, type AppState } from '../../src/application/AppState';
 import { DrawController } from '../../src/application/DrawController';
 import { Store } from '../../src/application/Store';
 import { DrawService } from '../../src/domain/DrawService';
 import { StrategyRegistry } from '../../src/domain/strategies/StrategyRegistry';
-import { FakeHaptics, FakeMotion, FakeScheduler } from '../helpers';
+import { createActions, FakeHaptics, FakeMotion, FakeScheduler } from '../helpers';
 import { makeCourses, seededRandom } from '../fixtures';
 
 function setup(reduced = false): ReturnType<typeof createSetup> {
@@ -29,7 +28,7 @@ function createSetup(reduced: boolean) {
     haptics,
     motion,
   });
-  return { store, scheduler, haptics, motion, controller, actions: new AppActions(store) };
+  return { store, scheduler, haptics, motion, controller, actions: createActions(store).actions };
 }
 
 describe('DrawController', () => {

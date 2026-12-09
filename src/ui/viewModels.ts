@@ -10,6 +10,8 @@ import {
   MODE_LABELS,
   categoryBadge,
   drawnTimesLabel,
+  importConfirmText,
+  noticeText,
   statLine,
   summaryLine,
   totalLine,
@@ -76,6 +78,8 @@ export interface AppViewModel {
   readonly grid: GridViewModel;
   readonly history: readonly HistoryItemViewModel[];
   readonly settings: SettingsViewModel;
+  /** Texte de la confirmation d'import ; `null` quand aucune confirmation n'est attendue. */
+  readonly confirmText: string | null;
 }
 
 /** Transforme l'état de l'application en données prêtes à afficher : les vues n'ont rien à calculer. */
@@ -91,7 +95,8 @@ export class ViewModelFactory {
     return {
       view: state.view,
       busy,
-      notice: state.notice === 'newCycle' ? APP_LABELS.newCycle : null,
+      notice: state.notice === null ? null : noticeText(state.notice, state.noticeDetail),
+      confirmText: state.pendingImport ? importConfirmText(state.pendingImport.draw.total) : null,
       header: { summary: summaryLine(mode, stats) },
       stage: this.stage(state),
       grid: { poolLine: `${plural(pool.length, 'circuit', 'circuits')} en jeu`, tiles: this.tiles(state, pool, stats.minCount) },

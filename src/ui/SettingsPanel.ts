@@ -24,6 +24,8 @@ export class SettingsPanel implements View<SettingsViewModel> {
   private readonly statLine = h('p', { class: 'label mk-settings__stat' });
   private readonly totalLine = h('p', { class: 'helper mk-settings__muted' });
   private readonly resetButton = h('rds-tertiary-button', { 'icon-before': 'trash-2' }, APP_LABELS.reset);
+  private readonly exportButton = h('rds-tertiary-button', { 'icon-before': 'download' }, APP_LABELS.export);
+  private readonly importButton = h('rds-tertiary-button', { 'icon-before': 'cloud-upload' }, APP_LABELS.import);
   private readonly drawButton: DrawButton;
   private readonly switches = new Map<ToggleableCategory, HTMLElementTagNameMap['rds-switch']>();
   private open = false;
@@ -46,6 +48,7 @@ export class SettingsPanel implements View<SettingsViewModel> {
     setText(this.statLine, model.statLine);
     setText(this.totalLine, model.totalLine);
     setFlag(this.resetButton, 'disabled', model.busy);
+    setFlag(this.importButton, 'disabled', model.busy);
     this.drawButton.render({ busy: model.busy });
 
     for (const entry of model.switches) {
@@ -76,7 +79,15 @@ export class SettingsPanel implements View<SettingsViewModel> {
       h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
       h('div', { class: 'mk-settings__switches' }, ...this.switches.values()),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
-      h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element), this.resetButton),
+      h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element)),
+      h(
+        'div',
+        { class: 'mk-settings__data' },
+        h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.dataTitle),
+        this.exportButton,
+        this.importButton,
+        this.resetButton,
+      ),
     );
   }
 
@@ -86,6 +97,8 @@ export class SettingsPanel implements View<SettingsViewModel> {
       if (isDrawMode(value)) this.actions.setMode(value);
     });
     this.resetButton.addEventListener('click', () => this.actions.resetCounters());
+    this.exportButton.addEventListener('click', () => void this.actions.exportState());
+    this.importButton.addEventListener('click', () => void this.actions.chooseImportFile());
 
     // Clic sur le voile (hors du contenu) ou touche Échap : on referme la feuille.
     this.element.addEventListener('click', (event) => {

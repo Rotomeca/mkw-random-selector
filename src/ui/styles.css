@@ -113,6 +113,14 @@ ul, ol { list-style: none; padding: 0; }
 .mk-settings__stats { display: flex; flex-direction: column; gap: var(--ds-space-1); padding-top: var(--ds-space-4); border-top: 1px solid var(--ds-border-subtle); }
 .mk-settings__muted { color: var(--ds-text-muted); }
 .mk-settings__actions { display: flex; flex-direction: column; gap: var(--ds-space-2); }
+.mk-settings__data { display: flex; flex-direction: column; gap: var(--ds-space-1); }
+.mk-settings__subtitle { margin: 0 0 var(--ds-space-1); }
+.mk-dialog { width: calc(100% - 2 * var(--ds-space-6)); max-width: 28rem; padding: var(--ds-space-6); border: 0; border-radius: var(--ds-radius-xl); background: var(--ds-background-surface); color: var(--ds-body-text-color); box-shadow: var(--ds-shadow-3); }
+.mk-dialog[open] { display: flex; flex-direction: column; gap: var(--ds-space-4); animation: mk-fade var(--ds-duration-long) var(--ds-ease-emphasized-decelerate); }
+.mk-dialog::backdrop { background: var(--mk-scrim); }
+.mk-dialog__title, .mk-dialog__text { margin: 0; }
+.mk-dialog__text { color: var(--ds-text-muted); }
+.mk-dialog__actions { display: flex; justify-content: flex-end; gap: var(--ds-space-2); flex-wrap: wrap; }
 .mk-settings__draw { display: none; }
 .mk-settings__draw rds-primary-button { display: block; }
 @keyframes mk-sheet-up { from { transform: translateY(100%); } to { transform: none; } }
@@ -140,6 +148,7 @@ ul, ol { list-style: none; padding: 0; }
   .mk-settings__draw { display: block; }
   .mk-settings__stats { order: 1; }
   .mk-settings__actions { order: 0; }
+  .mk-settings__data { order: 2; }
 
   .mk-content { grid-area: content; display: flex; flex-direction: column; gap: var(--ds-space-8); overflow: visible; padding: 0; }
   .mk-app[data-view] .mk-grid, .mk-app[data-view] .mk-history { display: flex; flex-direction: column; gap: var(--ds-space-4); }
@@ -168,5 +177,5 @@ ul, ol { list-style: none; padding: 0; }
   .mk-tile, .mk-visual__scene { transition: none; }
   .mk-tile.is-hit { transform: none; }
   .mk-result__stage.is-revealed, .mk-result__stage.is-spinning .mk-visual__scene,
-  .mk-result__stage.is-spinning .mk-visual__capture, .mk-settings[open], .mk-settings::backdrop { animation: none; }
+  .mk-result__stage.is-spinning .mk-visual__capture, .mk-settings[open], .mk-settings::backdrop, .mk-dialog[open] { animation: none; }
 }

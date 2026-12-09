@@ -1,4 +1,8 @@
-import type { CancelTask, Haptics, MotionPreference, Scheduler } from '../src/application/ports';
+import { AppActions } from '../src/application/AppActions';
+import type { AppState } from '../src/application/AppState';
+import type { CancelTask, DownloadResult, FileTransfer, Haptics, MotionPreference, Scheduler } from '../src/application/ports';
+import type { Store } from '../src/application/Store';
+import { decodeSnapshot, encodeSnapshot } from '../src/infrastructure/snapshotCodec';
 
 /** Planificateur manuel : les tâches s'exécutent quand le test avance le temps. */
 export class FakeScheduler implements Scheduler {
@@ -40,4 +44,39 @@ export class FakeMotion implements MotionPreference {
   prefersReducedMotion(): boolean {
     return this.reduced;
   }
+}
+
+export class FakeFileTransfer implements FileTransfer {
+  readonly downloads: { fileName: string; content: string }[] = [];
+  nextDownload: DownloadResult = 'saved';
+  nextPick: string | null = null;
+
+  download(fileName: string, content: string): Promise<DownloadResult> {
+    this.downloads.push({ fileName, content });
+    return Promise.resolve(this.nextDownload);
+  }
+
+  pick(): Promise<string | null> {
+    return Promise.resolve(this.nextPick);
+  }
+}
+
+export const FIXED_DATE = new Date(2026, 11, 9, 14, 30);
+
+/** `AppActions` câblé sur des fausses dépendances ; renvoie aussi les fakes pour les assertions. */
+export function createActions(store: Store<AppState>): {
+  actions: AppActions;
+  files: FakeFileTransfer;
+  scheduler: FakeScheduler;
+} {
+  const files = new FakeFileTransfer();
+  const scheduler = new FakeScheduler();
+  const actions = new AppActions(store, {
+    files,
+    scheduler,
+    now: () => FIXED_DATE,
+    encode: encodeSnapshot,
+    decode: decodeSnapshot,
+  });
+  return { actions, files, scheduler };
 }
