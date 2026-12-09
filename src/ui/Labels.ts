@@ -20,6 +20,8 @@ export const APP_LABELS = {
   dataTitle: 'Vos données',
   export: 'Exporter mes données',
   import: 'Importer des données',
+  challengesTitle: 'Défis',
+  challengesSwitch: 'Ajouter un défi à chaque tirage',
   selectLabel: 'Choisir les circuits à exclure',
   resetExclusions: 'Tout réintégrer',
   finishSelection: 'Terminer la sélection',
@@ -71,9 +73,14 @@ export function categoryBadge(category: CourseCategory): string | null {
   return category === 'base' ? null : CATEGORY_LABELS[category].badge;
 }
 
-export function summaryLine(mode: DrawMode, stats: DrawStats): string {
+export function summaryLine(mode: DrawMode, stats: DrawStats, challenges: boolean): string {
   const base = `${MODE_LABELS[mode].label} · ${plural(stats.poolSize, 'circuit', 'circuits')}`;
-  return mode === 'unique' ? `${base} · ${plural(stats.remaining, 'restant', 'restants')}` : base;
+  const withRemaining = mode === 'unique' ? `${base} · ${plural(stats.remaining, 'restant', 'restants')}` : base;
+  return challenges ? `${withRemaining} · défis` : withRemaining;
+}
+
+export function challengeLabel(label: string): string {
+  return `Défi : ${label}`;
 }
 
 export function statLine(mode: DrawMode, stats: DrawStats): string {

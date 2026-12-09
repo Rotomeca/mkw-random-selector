@@ -18,6 +18,7 @@ import { StrategyRegistry } from './domain/strategies/StrategyRegistry';
 import { BrowserFileTransfer } from './infrastructure/BrowserFileTransfer';
 import { decodeSnapshot, encodeSnapshot } from './infrastructure/snapshotCodec';
 import { LocalStorageStateRepository } from './infrastructure/LocalStorageStateRepository';
+import { loadChallenges } from './infrastructure/loadChallenges';
 import { loadCourses } from './infrastructure/loadCourses';
 import { MediaQueryMotionPreference } from './infrastructure/MediaQueryMotionPreference';
 import { NavigatorHaptics } from './infrastructure/NavigatorHaptics';
@@ -28,6 +29,7 @@ import { WideViewport } from './ui/WideViewport';
 
 function bootstrap(root: HTMLElement): void {
   const courses = loadCourses();
+  const challenges = loadChallenges();
   const random = Math.random;
   const repository = new LocalStorageStateRepository();
 
@@ -49,7 +51,7 @@ function bootstrap(root: HTMLElement): void {
   const controller = new DrawController({
     store,
     courses,
-    drawService: new DrawService(StrategyRegistry.createDefault(), random),
+    drawService: new DrawService(StrategyRegistry.createDefault(), random, challenges),
     random,
     scheduler,
     haptics,
@@ -60,7 +62,7 @@ function bootstrap(root: HTMLElement): void {
     store,
     actions,
     controller,
-    viewModels: new ViewModelFactory(new Catalog(courses)),
+    viewModels: new ViewModelFactory(new Catalog(courses), challenges),
     viewport: new WideViewport(),
   }).mount(root);
 }

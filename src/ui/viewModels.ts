@@ -1,5 +1,6 @@
 import type { AppState, View } from '../application/AppState';
 import type { Catalog } from '../domain/Catalog';
+import type { Challenge } from '../domain/Challenge';
 import type { Course } from '../domain/Course';
 import { selectCategoryPool, selectPool, TOGGLEABLE_CATEGORIES, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { countOf } from '../domain/DrawState';
@@ -9,6 +10,7 @@ import {
   CATEGORY_LABELS,
   MODE_LABELS,
   categoryBadge,
+  challengeLabel,
   drawnTimesLabel,
   excludedLine,
   poolLine,
@@ -34,6 +36,8 @@ export interface StageViewModel {
   readonly meta: { readonly cup: string; readonly count: string; readonly category: string | null } | null;
   /** Texte annoncé aux lecteurs d'écran une fois le tirage validé. */
   readonly announcement: string;
+  /** Défi du tirage (« Défi : … ») ; `null` s'il n'y en a pas. */
+  readonly challenge: string | null;
 }
 
 export interface TileViewModel {
@@ -61,6 +65,7 @@ export interface GridViewModel {
 export interface HistoryItemViewModel {
   readonly course: Course;
   readonly num: string;
+  readonly challenge: string | null;
 }
 
 export interface SwitchViewModel {
@@ -78,6 +83,7 @@ export interface SettingsViewModel {
   readonly totalLine: string;
   readonly busy: boolean;
   readonly selecting: boolean;
+  readonly challenges: boolean;
   /** Nombre de circuits exclus, tous réglages confondus ; 0 masque la ligne. */
   readonly excludedLine: string | null;
 }
@@ -97,9 +103,21 @@ export interface AppViewModel {
   readonly confirmText: string | null;
 }
 
+function announcement(course: Course, challenge: string | null): string {
+  const base = `${APP_LABELS.resultLabel} : ${course.name}`;
+  return challenge ? `${base}. ${challenge}` : base;
+}
+
 /** Transforme l'état de l'application en données prêtes à afficher : les vues n'ont rien à calculer. */
 export class ViewModelFactory {
-  constructor(private readonly catalog: Catalog) {}
+  private readonly challenges: ReadonlyMap<string, Challenge>;
+
+  constructor(
+    private readonly catalog: Catalog,
+    challenges: readonly Challenge[] = [],
+  ) {
+    this.challenges = new Map(challenges.map((challenge) => [challenge.id, challenge]));
+  }
 
   create(state: AppState): AppViewModel {
     const categoryPool = selectCategoryPool(this.catalog.courses, state.settings);
@@ -114,7 +132,7 @@ export class ViewModelFactory {
       finishing: state.selecting,
       notice: state.notice === null ? null : noticeText(state.notice, this.noticeDetail(state)),
       confirmText: state.pendingImport ? importConfirmText(state.pendingImport.draw.total) : null,
-      header: { summary: summaryLine(mode, stats) },
+      header: { summary: summaryLine(mode, stats, state.settings.challenges) },
       stage: this.stage(state),
       grid: {
         poolLine: poolLine(pool.length, categoryPool.length - pool.length),
@@ -136,6 +154,7 @@ export class ViewModelFactory {
         totalLine: totalLine(state.draw.total),
         busy,
         selecting: state.selecting,
+        challenges: state.settings.challenges,
         excludedLine: state.settings.excluded.length > 0 ? excludedLine(state.settings.excluded.length) : null,
       },
     };
@@ -145,6 +164,8 @@ export class ViewModelFactory {
     const spinning = state.roulette.spinning;
     const course = this.catalog.find(spinning ? state.roulette.hitId : state.pickedId) ?? null;
     const showMeta = course !== null && !spinning;
+    const challengeEntry = this.challenges.get(state.pickedChallengeId ?? '');
+    const challenge = showMeta && challengeEntry ? challengeLabel(challengeEntry.label) : null;
     return {
       course,
       spinning,
@@ -158,7 +179,8 @@ export class ViewModelFactory {
             category: categoryBadge(course.category),
           }
         : null,
-      announcement: !spinning && course ? `${APP_LABELS.resultLabel} : ${course.name}` : '',
+      challenge,
+      announcement: !spinning && course ? announcement(course, challenge) : '',
     };
   }
 
@@ -198,7 +220,10 @@ export class ViewModelFactory {
   private history(state: AppState): HistoryItemViewModel[] {
     return state.draw.history.flatMap((entry) => {
       const course = this.catalog.find(entry.id);
-      return course ? [{ course, num: `#${entry.num}` }] : [];
+      const challenge = this.challenges.get(entry.challengeId ?? '');
+      return course
+        ? [{ course, num: `#${entry.num}`, challenge: challenge ? challengeLabel(challenge.label) : null }]
+        : [];
     });
   }
 }

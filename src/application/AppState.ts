@@ -36,6 +36,8 @@ export interface AppState extends Snapshot {
   readonly selecting: boolean;
   readonly roulette: RouletteState;
   readonly pickedId: string | null;
+  /** Défi du dernier tirage validé. */
+  readonly pickedChallengeId: string | null;
   /** Incrémenté à chaque tirage validé : relance l'animation d'entrée de la carte. */
   readonly revealCount: number;
   readonly notice: Notice | null;
@@ -55,6 +57,7 @@ export function createInitialState(snapshot: Snapshot): AppState {
     selecting: false,
     roulette: { spinning: false, hitId: null },
     pickedId: null,
+    pickedChallengeId: null,
     revealCount: 0,
     notice: null,
     noticeDetail: null,

@@ -3,6 +3,8 @@ export const HISTORY_LIMIT = 30;
 export interface HistoryEntry {
   readonly id: string;
   readonly num: number;
+  /** Défi tiré avec le circuit, s'il y en a eu un. */
+  readonly challengeId?: string;
 }
 
 export interface DrawState {
@@ -22,12 +24,18 @@ export function countOf(state: DrawState, courseId: string): number {
 }
 
 /** Enregistre un tirage : compteur, total, historique. `used` est fourni par la stratégie. */
-export function recordDraw(state: DrawState, courseId: string, used: readonly string[]): DrawState {
+export function recordDraw(
+  state: DrawState,
+  courseId: string,
+  used: readonly string[],
+  challengeId?: string,
+): DrawState {
   const total = state.total + 1;
+  const entry: HistoryEntry = challengeId === undefined ? { id: courseId, num: total } : { id: courseId, num: total, challengeId };
   return {
     counts: { ...state.counts, [courseId]: countOf(state, courseId) + 1 },
     used,
-    history: [{ id: courseId, num: total }, ...state.history].slice(0, HISTORY_LIMIT),
+    history: [entry, ...state.history].slice(0, HISTORY_LIMIT),
     total,
   };
 }

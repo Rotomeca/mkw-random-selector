@@ -12,6 +12,8 @@ export interface DrawSettings {
   readonly retro: boolean;
   /** Circuits écartés à la main du tirage ; conservés même si leur catégorie est désactivée. */
   readonly excluded: readonly string[];
+  /** Ajouter un défi aléatoire à chaque tirage. */
+  readonly challenges: boolean;
 }
 
 /** Catégories activables par un interrupteur ; `base` est toujours active. */
@@ -19,7 +21,7 @@ export type ToggleableCategory = 'remix' | 'retro';
 
 export const TOGGLEABLE_CATEGORIES: readonly ToggleableCategory[] = ['remix', 'retro'];
 
-export const DEFAULT_SETTINGS: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [] };
+export const DEFAULT_SETTINGS: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [], challenges: false };
 
 export function isDrawMode(value: unknown): value is DrawMode {
   return DRAW_MODES.some((mode) => mode === value);

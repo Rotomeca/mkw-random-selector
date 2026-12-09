@@ -3,8 +3,8 @@ import { DEFAULT_SNAPSHOT, type Snapshot } from '../../src/application/AppState'
 import { decodeSnapshot, encodeSnapshot } from '../../src/infrastructure/snapshotCodec';
 
 const snapshot: Snapshot = {
-  settings: { mode: 'least', remix: false, retro: true, excluded: ['x'] },
-  draw: { counts: { a: 2, disparu: 1 }, used: ['a'], history: [{ id: 'disparu', num: 3 }], total: 3 },
+  settings: { mode: 'least', remix: false, retro: true, excluded: ['x'], challenges: true },
+  draw: { counts: { a: 2, disparu: 1 }, used: ['a'], history: [{ id: 'disparu', num: 3, challengeId: 'no-items' }, { id: 'a', num: 2 }], total: 3 },
 };
 
 describe('snapshotCodec', () => {

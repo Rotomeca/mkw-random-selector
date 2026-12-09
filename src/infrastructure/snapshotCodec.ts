@@ -12,6 +12,7 @@ export interface PersistedState {
   retro: boolean;
   remix: boolean;
   excluded?: string[];
+  challenges?: boolean;
   counts: Record<string, number>;
   used: string[];
   history: HistoryEntry[];
@@ -56,7 +57,12 @@ function readHistory(value: unknown): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
   for (const item of value as unknown[]) {
     if (isRecord(item) && typeof item['id'] === 'string' && isCount(item['num'])) {
-      entries.push({ id: item['id'], num: item['num'] });
+      const challengeId = item['challengeId'];
+      entries.push(
+        typeof challengeId === 'string'
+          ? { id: item['id'], num: item['num'], challengeId }
+          : { id: item['id'], num: item['num'] },
+      );
     }
   }
   return entries.slice(0, HISTORY_LIMIT);
@@ -75,6 +81,7 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       retro: readBoolean(raw['retro'], DEFAULT_SETTINGS.retro),
       remix: readBoolean(raw['remix'], DEFAULT_SETTINGS.remix),
       excluded: readUsed(raw['excluded']),
+      challenges: readBoolean(raw['challenges'], DEFAULT_SETTINGS.challenges),
     },
     draw: {
       counts: readCounts(raw['counts']),
@@ -92,6 +99,7 @@ export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedStat
     retro: settings.retro,
     remix: settings.remix,
     excluded: [...settings.excluded],
+    challenges: settings.challenges,
     counts: { ...draw.counts },
     used: [...draw.used],
     history: draw.history.map((entry) => ({ ...entry })),

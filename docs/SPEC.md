@@ -307,3 +307,13 @@ Critères d'acceptation :
 - Après 10 tirages avec des circuits exclus, aucun circuit exclu n'est sorti ; les statistiques portent sur le pool filtré.
 - Impossible d'exclure le dernier circuit en jeu.
 - Les exclusions survivent au rechargement et à la remise à zéro des compteurs.
+
+### 13.3 Défi aléatoire
+
+- `data/challenges.json` (liste d'`id` stables et de libellés), validé au chargement comme `courses.json`.
+- `DrawSettings.challenges` (défaut faux). Quand l'option est active, `DrawService.plan` tire un défi avec le même aléa injectable que le circuit ; `HistoryEntry.challengeId` le conserve. Une ancienne entrée sans `challengeId` se lit toujours.
+- Interface : interrupteur « Ajouter un défi à chaque tirage » (section « Défis »), badge « Défi : … » dans la carte du résultat, ligne « Défi : … » dans l'historique, « · défis » dans le résumé de l'en-tête, défi annoncé dans la zone `aria-live`.
+
+Critères d'acceptation :
+- Défis activés : chaque tirage affiche un défi, qui reste visible dans l'historique après rechargement.
+- Défis désactivés : aucun défi, aucune mention.

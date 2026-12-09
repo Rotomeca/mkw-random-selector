@@ -11,7 +11,7 @@ const courses = [
 ];
 
 const pool = (remix: boolean, retro: boolean): number =>
-  selectPool(courses, { mode: 'pure', remix, retro, excluded: [] } satisfies DrawSettings).length;
+  selectPool(courses, { mode: 'pure', remix, retro, excluded: [], challenges: false } satisfies DrawSettings).length;
 
 describe('selectPool', () => {
   it('applique les interrupteurs de catégorie, base toujours incluse', () => {
@@ -23,7 +23,7 @@ describe('selectPool', () => {
 });
 
 describe('exclusions manuelles', () => {
-  const base: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [] };
+  const base: DrawSettings = { mode: 'pure', remix: true, retro: true, excluded: [], challenges: false };
   const ids = (settings: DrawSettings): string[] => selectPool(courses, settings).map((course) => course.id);
 
   it('retire les circuits exclus du pool, quelle que soit leur catégorie', () => {

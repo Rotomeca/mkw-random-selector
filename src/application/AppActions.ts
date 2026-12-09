@@ -53,6 +53,14 @@ export class AppActions {
     );
   }
 
+  setChallengesEnabled(enabled: boolean): void {
+    this.store.update((state) =>
+      state.settings.challenges === enabled
+        ? state
+        : { ...state, settings: { ...state.settings, challenges: enabled }, notice: null },
+    );
+  }
+
   setView(view: View): void {
     this.store.update((state) =>
       state.view === view ? state : { ...state, view, selecting: view === 'circuits' ? state.selecting : false },
@@ -72,7 +80,7 @@ export class AppActions {
     this.store.update((state) =>
       state.roulette.spinning
         ? state
-        : { ...state, draw: EMPTY_DRAW_STATE, pickedId: null, notice: null },
+        : { ...state, draw: EMPTY_DRAW_STATE, pickedId: null, pickedChallengeId: null, notice: null },
     );
   }
 
@@ -151,6 +159,7 @@ export class AppActions {
       pendingImport: null,
       selecting: false,
       pickedId: null,
+      pickedChallengeId: null,
     }));
     this.flash('imported');
   }

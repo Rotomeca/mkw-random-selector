@@ -13,6 +13,7 @@ export class ResultCard implements View<StageViewModel> {
   private readonly cupBadge = h('rds-badge', { tone: 'brand' });
   private readonly countBadge = h('rds-badge', { tone: 'neutral' });
   private readonly categoryBadge = h('rds-badge', { tone: 'accent', appearance: 'bold' });
+  private readonly challengeBadge = h('rds-badge', { tone: 'warning', appearance: 'bold', icon: 'star' });
   private readonly hint = h('p', { class: 'helper mk-result__hint' }, APP_LABELS.stageEmptyHint);
   private readonly announcer = h('p', { class: 'mk-visually-hidden', 'aria-live': 'polite' });
 
@@ -21,7 +22,7 @@ export class ResultCard implements View<StageViewModel> {
     this.visual.element.append(placeholder);
     this.stage = h('div', { class: 'mk-result__stage' }, this.visual.element);
 
-    const badges = h('div', { class: 'mk-result__badges' }, this.cupBadge, this.countBadge, this.categoryBadge, this.hint);
+    const badges = h('div', { class: 'mk-result__badges' }, this.cupBadge, this.countBadge, this.categoryBadge, this.challengeBadge, this.hint);
     const info = h('div', { class: 'mk-result__info' }, this.kicker, this.name, badges);
     this.element = h('section', { class: 'mk-result', 'aria-label': APP_LABELS.resultLabel }, this.stage, info, this.announcer);
   }
@@ -40,6 +41,8 @@ export class ResultCard implements View<StageViewModel> {
     setFlag(this.cupBadge, 'hidden', meta === null);
     setFlag(this.countBadge, 'hidden', meta === null);
     setFlag(this.categoryBadge, 'hidden', meta?.category == null);
+    setText(this.challengeBadge, model.challenge ?? '');
+    setFlag(this.challengeBadge, 'hidden', model.challenge === null);
     setFlag(this.hint, 'hidden', model.course !== null);
 
     setText(this.announcer, model.announcement);

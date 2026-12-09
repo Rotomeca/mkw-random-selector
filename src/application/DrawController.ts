@@ -35,7 +35,7 @@ export class DrawController {
     if (roulette.spinning || selecting) return;
 
     const pool = selectPool(courses, settings);
-    const plan = drawService.plan(pool, draw, settings.mode);
+    const plan = drawService.plan(pool, draw, settings.mode, settings.challenges);
 
     if (motion.prefersReducedMotion()) {
       this.complete(plan, false);
@@ -60,6 +60,7 @@ export class DrawController {
       ...state,
       view: 'circuits',
       notice: null,
+      pickedChallengeId: null,
       roulette: { spinning: true, hitId: first.courseId },
     }));
 
@@ -85,6 +86,7 @@ export class DrawController {
       draw: drawService.commit(state.draw, plan, state.settings.mode),
       roulette: { spinning: false, hitId: null },
       pickedId: plan.target.id,
+      pickedChallengeId: plan.challenge?.id ?? null,
       revealCount: state.revealCount + 1,
       notice: plan.startsNewCycle ? 'newCycle' : null,
     }));
