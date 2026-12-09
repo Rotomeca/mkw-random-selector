@@ -1,0 +1,83 @@
+import type { CourseCategory } from '../domain/Course';
+import type { DrawMode, ToggleableCategory } from '../domain/DrawSettings';
+import type { DrawStats } from '../domain/DrawStats';
+
+export function plural(count: number, one: string, many: string): string {
+  return `${count} ${count > 1 ? many : one}`;
+}
+
+export const APP_LABELS = {
+  appName: 'Tirage de circuits',
+  kicker: 'Mario Kart World · courses en 3 tours',
+  intro: 'Uniquement des circuits complets, jamais de routes. Choisissez une façon de tirer, puis lancez la roulette.',
+  openSettings: 'Réglages du tirage',
+  closeSettings: 'Fermer les réglages',
+  settingsTitle: 'Réglages',
+  modeTitle: 'Mode de tirage',
+  draw: 'Tirer un circuit',
+  reset: 'Remettre les compteurs à zéro',
+  tabsLabel: 'Affichage',
+  tabCircuits: 'Circuits',
+  tabHistory: 'Historique',
+  resultLabel: 'Circuit tiré',
+  gridLabel: 'Tous les circuits',
+  gridTitle: 'Les circuits en jeu',
+  historyLabel: 'Historique',
+  historyTitle: 'Derniers tirages',
+  noHistory: "Aucun tirage pour l'instant.",
+  alreadyDrawn: 'Déjà tiré dans ce cycle',
+  newCycle: 'Tous les circuits sont passés : nouveau cycle.',
+  stageIdle: 'En attente',
+  stageSpinning: 'Tirage en cours…',
+  stageResult: 'Prochaine course',
+  stageEmptyName: 'Prêt à tirer',
+  stageEmptyHint: 'Appuyez sur « Tirer » pour commencer.',
+} as const;
+
+export const MODE_LABELS: Readonly<Record<DrawMode, { label: string; help: string }>> = {
+  pure: {
+    label: 'Aléatoire',
+    help: 'Chaque circuit a la même chance à chaque tirage, même s’il vient de sortir.',
+  },
+  unique: {
+    label: 'Sans doublon',
+    help: 'Aucun circuit ne revient tant que tous ne sont pas passés. Ensuite, un nouveau cycle commence.',
+  },
+  least: {
+    label: 'Moins tirés',
+    help: 'Le tirage se fait parmi les circuits les moins sortis : ils rattrapent leur retard.',
+  },
+};
+
+export const CATEGORY_LABELS: Readonly<Record<ToggleableCategory, { switchLabel: string; badge: string }>> = {
+  remix: { switchLabel: 'Tracés alternatifs', badge: 'Mise à jour 1.9.0' },
+  retro: { switchLabel: 'Circuits rétro SNES', badge: 'Rétro SNES' },
+};
+
+export function categoryBadge(category: CourseCategory): string | null {
+  return category === 'base' ? null : CATEGORY_LABELS[category].badge;
+}
+
+export function summaryLine(mode: DrawMode, stats: DrawStats): string {
+  const base = `${MODE_LABELS[mode].label} · ${plural(stats.poolSize, 'circuit', 'circuits')}`;
+  return mode === 'unique' ? `${base} · ${plural(stats.remaining, 'restant', 'restants')}` : base;
+}
+
+export function statLine(mode: DrawMode, stats: DrawStats): string {
+  switch (mode) {
+    case 'unique':
+      return `${plural(stats.remaining, 'circuit restant', 'circuits restants')} sur ${stats.poolSize} dans ce cycle`;
+    case 'least':
+      return `${plural(stats.leastDrawnCount, 'circuit', 'circuits')} au plus bas (${plural(stats.minCount, 'tirage', 'tirages')})`;
+    case 'pure':
+      return `Chances égales : 1 sur ${stats.poolSize}`;
+  }
+}
+
+export function totalLine(total: number): string {
+  return `${plural(total, 'tirage', 'tirages')} depuis la dernière remise à zéro`;
+}
+
+export function drawnTimesLabel(count: number): string {
+  return `Tiré ${count} fois`;
+}

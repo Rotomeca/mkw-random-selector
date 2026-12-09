@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tirage de circuits — Mario Kart World</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/rotomeca/tokens.css">
+<link rel="stylesheet" href="ds/rotomeca/components/bundle.css">
+<script src="ds/rotomeca/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:var(--ds-text-link, #6b4226)}a:hover{color:var(--ds-text-link-hover, #3e2723)}
+.mk-tile{position:relative;display:flex;flex-direction:column;border-radius:var(--ds-radius-lg);border:2px solid transparent;background:var(--ds-background-surface);overflow:hidden;transition:transform var(--ds-duration-instant) var(--ds-ease-standard),box-shadow var(--ds-duration-instant) var(--ds-ease-standard),border-color var(--ds-duration-instant) var(--ds-ease-standard),opacity var(--ds-duration-long) var(--ds-ease-standard)}
+.mk-tile .mk-scene{transition:filter var(--ds-duration-long) var(--ds-ease-standard)}
+.mk-tile.is-hit{transform:scale(1.07);border-color:var(--ds-background-tone-accent-bold);box-shadow:var(--ds-shadow-3);z-index:2}
+.mk-tile.is-picked{border-color:var(--ds-background-action-primary);box-shadow:var(--ds-shadow-2)}
+.mk-tile.is-done .mk-scene{filter:grayscale(.75) brightness(.9)}
+.mk-tile.is-done{opacity:.6}
+.mk-tile.is-out{opacity:.45}
+.mk-reveal-a{animation:mkPopA 560ms var(--ds-ease-emphasized-decelerate)}
+.mk-reveal-b{animation:mkPopB 560ms var(--ds-ease-emphasized-decelerate)}
+.mk-spin .mk-scene{animation:mkShake 120ms linear infinite}
+@keyframes mkPopA{0%{transform:scale(.86) rotate(-2deg);opacity:.2}60%{transform:scale(1.04) rotate(.6deg);opacity:1}100%{transform:none}}
+@keyframes mkPopB{0%{transform:scale(.86) rotate(-2deg);opacity:.2}60%{transform:scale(1.04) rotate(.6deg);opacity:1}100%{transform:none}}
+@keyframes mkShake{0%{transform:translateX(0)}50%{transform:translateX(2px)}100%{transform:translateX(0)}}
+@media (prefers-reduced-motion: reduce){.mk-tile,.mk-tile .mk-scene{transition:none}.mk-reveal-a,.mk-reveal-b,.mk-spin .mk-scene{animation:none}.mk-tile.is-hit{transform:none}}
+</style>
+</helmet>
+<div style="box-sizing: border-box; min-height: 100vh; background: var(--ds-body-background-color); color: var(--ds-body-text-color); font-family: var(--font-sans); padding: var(--ds-space-8) var(--ds-space-6) var(--ds-space-12)">
+<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--ds-space-8)">
+
+<header style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
+<p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">Mario Kart World · courses en 3 tours</p>
+<h1 class="display" style="margin: 0">Tirage de circuits</h1>
+<p class="body-lg" style="margin: 0; color: var(--ds-text-muted); max-width: 680px">Uniquement des circuits complets, jamais de routes. Choisissez une façon de tirer, puis lancez la roulette.</p>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-6); align-items: stretch">
+
+<section aria-label="Réglages du tirage" style="flex: 1 1 320px; max-width: 400px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-space-6); padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface); border: 1px solid var(--ds-border-subtle)">
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<h2 class="title" style="margin: 0">Mode de tirage</h2>
+<rds-segmented-control name="mode" label="Mode de tirage" full="" ref="{{ segRef }}">
+<option value="pure" selected="">Aléatoire</option>
+<option value="unique">Sans doublon</option>
+<option value="least">Moins tirés</option>
+</rds-segmented-control>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ modeHelp }}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<rds-switch name="remix" checked="" ref="{{ remixRef }}">Inclure les 8 tracés alternatifs</rds-switch>
+<rds-switch name="retro" checked="" ref="{{ switchRef }}">Inclure les 10 circuits rétro SNES</rds-switch>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
+<rds-primary-button size="lg" icon-before="refresh-cw" onClick="{{ draw }}" disabled="{{ drawDisabled }}">Tirer un circuit</rds-primary-button>
+<rds-tertiary-button icon-before="trash-2" onClick="{{ reset }}" disabled="{{ drawDisabled }}">Remettre les compteurs à zéro</rds-tertiary-button>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-1); padding-top: var(--ds-space-4); border-top: 1px solid var(--ds-border-subtle)">
+<p class="label" style="margin: 0">{{ statLine }}</p>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ totalLine }}</p>
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+<p class="helper" style="margin: 0; color: var(--ds-text-warning)">{{ note }}</p>
+</sc-if>
+</div>
+</section>
+
+<section aria-live="polite" aria-label="Circuit tiré" style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-space-4); padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface-variant)">
+<div class="{{ stageCls }}">
+<div class="mk-scene" style="position: relative; aspect-ratio: 16 / 9; border-radius: var(--ds-radius-lg); overflow: hidden; background: {{ stage.bg }}; box-shadow: var(--ds-shadow-2)">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{ stage.road }}; clip-path: polygon(46% 58%, 54% 58%, 84% 100%, 16% 100%)"></div>
+<div aria-hidden="true" style="position: absolute; left: 49.6%; width: 0.8%; top: 62%; bottom: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.85) 0 10px, transparent 10px 22px)"></div>
+<sc-if value="{{ stage.empty }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+<span class="title" style="padding: var(--ds-space-2) var(--ds-space-4); border-radius: var(--ds-radius-full); background: var(--ds-background-surface); color: var(--ds-text-default); box-shadow: var(--ds-shadow-1)">?</span>
+</div>
+</sc-if>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
+<p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">{{ stageKicker }}</p>
+<h2 class="headline" style="margin: 0">{{ stage.name }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2); align-items: center">
+<sc-if value="{{ stage.showMeta }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="brand">{{ stage.cup }}</rds-badge>
+<rds-badge tone="neutral">{{ stage.countLabel }}</rds-badge>
+</sc-if>
+<sc-if value="{{ stage.retro }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="accent" appearance="bold">Rétro SNES</rds-badge>
+</sc-if>
+<sc-if value="{{ stage.remix }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="accent" appearance="bold">Mise à jour 1.9.0</rds-badge>
+</sc-if>
+<sc-if value="{{ stage.empty }}" hint-placeholder-val="{{ true }}">
+<p class="body" style="margin: 0; color: var(--ds-text-muted)">Lancez un tirage pour découvrir le prochain circuit.</p>
+</sc-if>
+</div>
+</div>
+</section>
+</div>
+
+<section aria-label="Tous les circuits" style="display: flex; flex-direction: column; gap: var(--ds-space-4)">
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2); align-items: baseline; justify-content: space-between">
+<h2 class="headline" style="margin: 0">Les circuits en jeu</h2>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ poolLine }}</p>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--ds-space-4)">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="12">
+<li class="{{ t.cls }}">
+<div class="mk-scene" style="position: relative; aspect-ratio: 16 / 10; background: {{ t.bg }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: {{ t.road }}; clip-path: polygon(46% 58%, 54% 58%, 84% 100%, 16% 100%)"></div>
+<sc-if value="{{ t.showCount }}" hint-placeholder-val="{{ false }}">
+<span class="caption" style="position: absolute; top: var(--ds-space-2); right: var(--ds-space-2); padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-full); background: var(--ds-background-tone-neutral-bold); color: var(--ds-text-tone-neutral-bold)">{{ t.countLabel }}</span>
+</sc-if>
+<sc-if value="{{ t.done }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: var(--ds-space-2); left: var(--ds-space-2); display: inline-flex; padding: 4px; border-radius: var(--ds-radius-full); background: var(--ds-background-tone-success-bold); color: var(--ds-text-tone-success-bold)"><rds-icon name="check" label="Déjà tiré dans ce cycle"></rds-icon></span>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3)">
+<span class="label">{{ t.name }}</span>
+<span class="caption" style="color: var(--ds-text-muted)">{{ t.cup }}</span>
+</div>
+</li>
+</sc-for>
+</ul>
+</section>
+
+<section aria-label="Historique" style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<h2 class="title" style="margin: 0">Derniers tirages</h2>
+<sc-if value="{{ noHistory }}" hint-placeholder-val="{{ true }}">
+<p class="body" style="margin: 0; color: var(--ds-text-muted)">Aucun tirage pour l'instant.</p>
+</sc-if>
+<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ds-space-2)">
+<sc-for list="{{ history }}" as="h" hint-placeholder-count="0">
+<li class="label" style="display: inline-flex; gap: var(--ds-space-2); align-items: center; padding: var(--ds-space-1) var(--ds-space-3); border-radius: var(--ds-radius-full); background: var(--ds-background-surface-variant); color: var(--ds-text-default)"><span style="color: var(--ds-text-muted)">{{ h.num }}</span>{{ h.name }}</li>
+</sc-for>
+</ol>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+var MK_ROAD = '#4a4a4a';
+var MK_COURSES = [
+  { id: 'mbc', name: 'Circuit Mario Bros.', cup: 'Coupe Champignon', sky1: '#6fbfee', sky2: '#d6efff', ground: '#4caf50', sun: '#ffd54f' },
+  { id: 'tro', name: 'Trophéopolis', cup: 'Coupe Champignon', sky1: '#f2b880', sky2: '#ffe9c7', ground: '#8d99ae', sun: '#fff1c1' },
+  { id: 'mtt', name: 'Mont Tchou Tchou', cup: 'Coupe Champignon', sky1: '#8ecbf3', sky2: '#e8f6ff', ground: '#6d8b4e', sun: '#ffe082' },
+  { id: 'sdk', name: 'Spatioport DK', cup: 'Coupe Champignon', sky1: '#1d2b53', sky2: '#4a5d9e', ground: '#5d6d7e', sun: '#fff2a8' },
+  { id: 'dso', name: 'Désert du soleil', cup: 'Coupe Fleur', sky1: '#ff9f43', sky2: '#ffe0a3', ground: '#e2a95b', sun: '#fff3b0' },
+  { id: 'sma', name: 'Souk Maskass', cup: 'Coupe Fleur', sky1: '#f4a261', sky2: '#ffd9a8', ground: '#c68b59', sun: '#fff1c1' },
+  { id: 'swa', name: 'Stade Wario', cup: 'Coupe Fleur', sky1: '#f6c94b', sky2: '#fff6c2', ground: '#8b5e3c', sun: '#ffffff' },
+  { id: 'bvo', name: 'Bateau volant', cup: 'Coupe Fleur', sky1: '#5f9ed6', sky2: '#cfe6fa', ground: '#5b4636', sun: '#ffe082', road: '#7a5a3a' },
+  { id: 'adk', name: 'Alpes DK', cup: 'Coupe Étoile', sky1: '#a9d4f2', sky2: '#f2f9ff', ground: '#e9eff5', sun: '#fff8d6', road: '#6f7c88' },
+  { id: 'pob', name: 'Pic de l’observatoire', cup: 'Coupe Étoile', sky1: '#24345f', sky2: '#7f8fc4', ground: '#dfe8f2', sun: '#f5f0c8', road: '#5d6a78' },
+  { id: 'cso', name: 'Cité Sorbet', cup: 'Coupe Étoile', sky1: '#ffb8d2', sky2: '#fff0f6', ground: '#c9a27e', sun: '#ffffff', road: '#8a6a55' },
+  { id: 'gwa', name: 'Galion de Wario', cup: 'Coupe Étoile', sky1: '#3d5a80', sky2: '#98c1d9', ground: '#2b4a6f', sun: '#fff1c1', road: '#6b4f36' },
+  { id: 'pko', name: 'Plage Koopa', cup: 'Coupe Carapace', sky1: '#6fd0f3', sky2: '#e0f7ff', ground: '#f2d79b', sun: '#ffe066', road: '#c9a96e' },
+  { id: 'ssa', name: 'Savane sauvage', cup: 'Coupe Carapace', sky1: '#ff9a3c', sky2: '#ffe3b0', ground: '#b5a14a', sun: '#fff1c1', road: '#8a6a3c' },
+  { id: 'spe', name: 'Stade Peach', cup: 'Coupes Carapace et Spéciale', sky1: '#ffa8c0', sky2: '#ffe5ec', ground: '#8fcf6f', sun: '#ffffff' },
+  { id: 'ppe', name: 'Plage Peach', cup: 'Coupe Banane', sky1: '#ffc98a', sky2: '#fff3e0', ground: '#f5deb3', sun: '#fff8d6', road: '#c9a96e' },
+  { id: 'cfs', name: 'Cité Fleur-de-sel', cup: 'Coupe Banane', sky1: '#94d0d3', sky2: '#f1faee', ground: '#d4c5a9', sun: '#ffe082' },
+  { id: 'jdd', name: 'Jungle Dino Dino', cup: 'Coupe Banane', sky1: '#7fb35a', sky2: '#d8efc3', ground: '#3e6b2f', sun: '#fff1a8', road: '#7a5a3a' },
+  { id: 'bqa', name: 'Bloc ? antique', cup: 'Coupe Banane', sky1: '#e3b94f', sky2: '#fbeec1', ground: '#a68a64', sun: '#ffffff', road: '#7c6a52' },
+  { id: 'ccc', name: 'Chutes Cheep Cheep', cup: 'Coupe Feuille', sky1: '#62c8bb', sky2: '#dcf7f2', ground: '#4f9d69', sun: '#fff1c1' },
+  { id: 'gpi', name: 'Gouffre Pissenlit', cup: 'Coupe Feuille', sky1: '#56663a', sky2: '#a7b46a', ground: '#3b3a2a', sun: '#ffe36e', road: '#6b5a3e' },
+  { id: 'cbo', name: 'Cinéma Boo', cup: 'Coupe Feuille', sky1: '#2f2550', sky2: '#6c5b95', ground: '#2b2240', sun: '#e8e2ff', road: '#3f3a4f' },
+  { id: 'fos', name: 'Fournaise osseuse', cup: 'Coupe Feuille', sky1: '#4e1717', sky2: '#c4462b', ground: '#2b1a14', sun: '#ffb04a', road: '#3a3030' },
+  { id: 'pmm', name: 'Prairie Meuh Meuh', cup: 'Coupe Éclair', sky1: '#7fcbff', sky2: '#e6f7ff', ground: '#7cc04b', sun: '#ffe066', road: '#8a6a45' },
+  { id: 'mch', name: 'Montagne Choco', cup: 'Coupe Éclair', sky1: '#cf9a5c', sky2: '#f3dcbf', ground: '#6b4226', sun: '#fff1c1', road: '#4a3022' },
+  { id: 'uto', name: 'Usine Toad', cup: 'Coupe Éclair', sky1: '#8e99a6', sky2: '#d9dee3', ground: '#5d6d7e', sun: '#fff8d6' },
+  { id: 'cbw', name: 'Château de Bowser', cup: 'Coupe Éclair', sky1: '#300c0c', sky2: '#8b2c1a', ground: '#c4462b', sun: '#ffb04a', road: '#2d2a2a' },
+  { id: 'cch', name: 'Chemin du chêne', cup: 'Coupe Spéciale', sky1: '#8ac6e6', sky2: '#e9f6fc', ground: '#7a9a4a', sun: '#ffe082' },
+  { id: 'cma', name: 'Circuit Mario', cup: 'Coupe Spéciale', sky1: '#79c3e6', sky2: '#e3f4fb', ground: '#43a047', sun: '#ffd54f' },
+  { id: 'rac', name: 'Route Arc-en-ciel', cup: 'Coupe Spéciale', sky1: '#0e0a24', sky2: '#3a2b6e', ground: '#1a1440', sun: '#fff6c8', road: 'linear-gradient(90deg, #ff5c5c, #ffb347, #ffe66d, #7bd389, #5ab9ea, #a78bfa)' },
+  { id: 'mbc2', name: 'Circuit Mario Bros. 2', cup: 'Tracé alternatif', remix: true, sky1: '#6fbfee', sky2: '#d6efff', ground: '#4caf50', sun: '#ffd54f' },
+  { id: 'dso2', name: 'Désert du soleil 2', cup: 'Tracé alternatif', remix: true, sky1: '#ff9f43', sky2: '#ffe0a3', ground: '#e2a95b', sun: '#fff3b0' },
+  { id: 'sma2', name: 'Souk Maskass 2', cup: 'Tracé alternatif', remix: true, sky1: '#f4a261', sky2: '#ffd9a8', ground: '#c68b59', sun: '#fff1c1' },
+  { id: 'swa2', name: 'Stade Wario 2', cup: 'Tracé alternatif', remix: true, sky1: '#f6c94b', sky2: '#fff6c2', ground: '#8b5e3c', sun: '#ffffff' },
+  { id: 'bvo2', name: 'Bateau volant 2', cup: 'Tracé alternatif', remix: true, sky1: '#5f9ed6', sky2: '#cfe6fa', ground: '#5b4636', sun: '#ffe082', road: '#7a5a3a' },
+  { id: 'adk2', name: 'Alpes DK 2', cup: 'Tracé alternatif', remix: true, sky1: '#a9d4f2', sky2: '#f2f9ff', ground: '#e9eff5', sun: '#fff8d6', road: '#6f7c88' },
+  { id: 'pko2', name: 'Plage Koopa 2', cup: 'Tracé alternatif', remix: true, sky1: '#6fd0f3', sky2: '#e0f7ff', ground: '#f2d79b', sun: '#ffe066', road: '#c9a96e' },
+  { id: 'cfs2', name: 'Cité Fleur-de-sel 2', cup: 'Tracé alternatif', remix: true, sky1: '#94d0d3', sky2: '#f1faee', ground: '#d4c5a9', sun: '#ffe082' },
+  { id: 'smc1', name: 'SNES Circuit Mario 1', cup: 'Rétro SNES', retro: true, sky1: '#8fd4ff', sky2: '#e3f4ff', ground: '#e0b070', sun: '#ffe066', road: '#8c8c8c' },
+  { id: 'smc2', name: 'SNES Circuit Mario 2', cup: 'Rétro SNES', retro: true, sky1: '#8fd4ff', sky2: '#e3f4ff', ground: '#d9a35f', sun: '#ffe066', road: '#8c8c8c' },
+  { id: 'smc3', name: 'SNES Circuit Mario 3', cup: 'Rétro SNES', retro: true, sky1: '#8fd4ff', sky2: '#e3f4ff', ground: '#cf9a55', sun: '#ffe066', road: '#8c8c8c' },
+  { id: 'sic1', name: 'SNES Île Choco 1', cup: 'Rétro SNES', retro: true, sky1: '#d9a877', sky2: '#f3dcbf', ground: '#7b4a2a', sun: '#fff1c1', road: '#5a3520' },
+  { id: 'sic2', name: 'SNES Île Choco 2', cup: 'Rétro SNES', retro: true, sky1: '#d9a877', sky2: '#f3dcbf', ground: '#6e4024', sun: '#fff1c1', road: '#5a3520' },
+  { id: 'svf1', name: 'SNES Vallée Fantôme 1', cup: 'Rétro SNES', retro: true, sky1: '#22243a', sky2: '#5c5f7d', ground: '#3a3348', sun: '#e8e2ff', road: '#8a6a45' },
+  { id: 'svf2', name: 'SNES Vallée Fantôme 2', cup: 'Rétro SNES', retro: true, sky1: '#22243a', sky2: '#5c5f7d', ground: '#342e42', sun: '#e8e2ff', road: '#8a6a45' },
+  { id: 'svf3', name: 'SNES Vallée Fantôme 3', cup: 'Rétro SNES', retro: true, sky1: '#22243a', sky2: '#5c5f7d', ground: '#2e293b', sun: '#e8e2ff', road: '#8a6a45' },
+  { id: 'slv1', name: 'SNES Lac Vanille 1', cup: 'Rétro SNES', retro: true, sky1: '#bfe0ff', sky2: '#f5fbff', ground: '#e8f4ff', sun: '#ffffff', road: '#9fb4c8' },
+  { id: 'spk1', name: 'SNES Plage Koopa 1', cup: 'Rétro SNES', retro: true, sky1: '#5ec0ee', sky2: '#d8f2ff', ground: '#e9d29a', sun: '#ffe066', road: '#c9a96e' }
+];
+var MK_BY_ID = {};
+MK_COURSES.forEach(function (c) { MK_BY_ID[c.id] = c; });
+var MK_STORE = 'mkw-tirage-v1';
+var MK_MODES = {
+  pure: { label: 'Aléatoire', help: 'Chaque circuit a la même chance à chaque tirage, même s’il vient de sortir.' },
+  unique: { label: 'Sans doublon', help: 'Aucun circuit ne revient tant que tous ne sont pas passés. Ensuite, un nouveau cycle commence.' },
+  least: { label: 'Moins tirés', help: 'Le tirage se fait parmi les circuits les moins sortis : ils rattrapent leur retard.' }
+};
+
+function mkScene(c) {
+  return 'radial-gradient(circle at ' + (c.remix ? '22%' : '78%') + ' 24%, ' + c.sun + ' 0 7%, transparent 7.5%), '
+    + 'linear-gradient(180deg, ' + c.sky1 + ' 0%, ' + c.sky2 + ' 58%, transparent 58%), '
+    + 'linear-gradient(180deg, ' + c.ground + ' 0%, color-mix(in srgb, ' + c.ground + ' 70%, #000) 100%)';
+}
+function mkPlural(n, one, many) { return n + ' ' + (n > 1 ? many : one); }
+
+class Component extends DCLogic {
+  constructor() {
+    super(...arguments);
+    this.state = { mode: 'pure', retro: true, remix: true, counts: {}, used: [], history: [], total: 0, spinning: false, hit: null, picked: null, flip: false, note: '' };
+    this._timers = [];
+    var self = this;
+    this.draw = function () { self.startDraw(); };
+    this.reset = function () {
+      self.setState({ counts: {}, used: [], history: [], total: 0, picked: null, note: '' }, function () { self.save(); });
+    };
+    this.segRef = function (el) {
+      self._seg = el;
+      if (!el || el.__mk) { return; }
+      el.__mk = true;
+      var onChange = function (e) {
+        var v = (e && e.detail && e.detail.value) || el.value;
+        if (v && MK_MODES[v] && v !== self.state.mode) { self.setState({ mode: v, note: '' }, function () { self.save(); }); }
+      };
+      el.addEventListener('change', onChange);
+      el.addEventListener('rds-segmented-control:change', onChange);
+      self.syncControls();
+    };
+    this.switchRef = function (el) {
+      self._sw = el;
+      if (!el || el.__mk) { return; }
+      el.__mk = true;
+      el.addEventListener('change', function () {
+        var v = !!el.checked;
+        if (v !== self.state.retro) { self.setState({ retro: v, note: '' }, function () { self.save(); }); }
+      });
+      self.syncControls();
+    };
+    this.remixRef = function (el) {
+      self._rx = el;
+      if (!el || el.__mk) { return; }
+      el.__mk = true;
+      el.addEventListener('change', function () {
+        var v = !!el.checked;
+        if (v !== self.state.remix) { self.setState({ remix: v, note: '' }, function () { self.save(); }); }
+      });
+      self.syncControls();
+    };
+  }
+
+  componentDidMount() {
+    try {
+      var raw = window.localStorage.getItem(MK_STORE);
+      if (raw) {
+        var s = JSON.parse(raw);
+        this.setState({
+          mode: MK_MODES[s.mode] ? s.mode : 'pure',
+          retro: s.retro !== false,
+          remix: s.remix !== false,
+          counts: s.counts || {},
+          used: Array.isArray(s.used) ? s.used : [],
+          history: Array.isArray(s.history) ? s.history : [],
+          total: s.total || 0
+        }, () => this.syncControls());
+      }
+    } catch (e) { /* stockage indisponible : on repart de zéro */ }
+  }
+
+  componentDidUpdate() { this.syncControls(); }
+
+  componentWillUnmount() { this._timers.forEach(clearTimeout); }
+
+  syncControls() {
+    try {
+      if (this._seg && this._seg.value !== this.state.mode) { this._seg.value = this.state.mode; }
+      if (this._sw && !!this._sw.checked !== this.state.retro) { this._sw.checked = this.state.retro; }
+      if (this._rx && !!this._rx.checked !== this.state.remix) { this._rx.checked = this.state.remix; }
+    } catch (e) { /* composant pas encore défini */ }
+  }
+
+  save() {
+    try {
+      var s = this.state;
+      window.localStorage.setItem(MK_STORE, JSON.stringify({ mode: s.mode, retro: s.retro, remix: s.remix, counts: s.counts, used: s.used, history: s.history, total: s.total }));
+    } catch (e) { /* stockage indisponible */ }
+  }
+
+  pool() {
+    var retro = this.state.retro;
+    var remix = this.state.remix;
+    return MK_COURSES.filter(function (c) { return (retro || !c.retro) && (remix || !c.remix); });
+  }
+
+  candidates() {
+    var pool = this.pool();
+    var s = this.state;
+    if (s.mode === 'unique') {
+      var left = pool.filter(function (c) { return s.used.indexOf(c.id) < 0; });
+      return left.length ? { list: left, newCycle: false } : { list: pool, newCycle: true };
+    }
+    if (s.mode === 'least') {
+      var min = Infinity;
+      pool.forEach(function (c) { min = Math.min(min, s.counts[c.id] || 0); });
+      return { list: pool.filter(function (c) { return (s.counts[c.id] || 0) === min; }), newCycle: false };
+    }
+    return { list: pool, newCycle: false };
+  }
+
+  startDraw() {
+    if (this.state.spinning) { return; }
+    var cand = this.candidates();
+    var list = cand.list;
+    var target = list[Math.floor(Math.random() * list.length)].id;
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    if (reduce) { this.finish(target, cand.newCycle); return; }
+
+    var spinList = list.length > 1 ? list : this.pool();
+    var n = 16 + Math.floor(Math.random() * 7);
+    var steps = [];
+    var prev = null;
+    for (var i = 0; i < n - 1; i++) {
+      var id = prev;
+      var guard = 0;
+      while ((id === prev || id === null) && guard < 10) { id = spinList[Math.floor(Math.random() * spinList.length)].id; guard++; }
+      steps.push(id);
+      prev = id;
+    }
+    steps.push(target);
+
+    var self = this;
+    this._timers.forEach(clearTimeout);
+    this._timers = [];
+    this.setState({ spinning: true, hit: steps[0], note: '' });
+    var t = 0;
+    steps.forEach(function (sid, k) {
+      var p = k / (steps.length - 1);
+      t += 45 + 320 * Math.pow(p, 2.6);
+      self._timers.push(setTimeout(function () {
+        self.setState({ hit: sid });
+        if (k === steps.length - 1) {
+          self._timers.push(setTimeout(function () { self.finish(target, cand.newCycle); }, 380));
+        }
+      }, t));
+    });
+  }
+
+  finish(target, newCycle) {
+    var s = this.state;
+    var counts = Object.assign({}, s.counts);
+    counts[target] = (counts[target] || 0) + 1;
+    var used = newCycle ? [] : s.used.slice();
+    if (s.mode === 'unique') { used.push(target); }
+    var total = s.total + 1;
+    var history = [{ id: target, num: total }].concat(s.history).slice(0, 12);
+    this.setState({
+      spinning: false, hit: null, picked: target, flip: !s.flip,
+      counts: counts, used: used, history: history, total: total,
+      note: newCycle ? 'Tous les circuits sont passés : un nouveau cycle commence.' : ''
+    }, () => this.save());
+  }
+
+  renderVals() {
+    var s = this.state;
+    var pool = this.pool();
+    var poolIds = pool.map(function (c) { return c.id; });
+    var used = s.used.filter(function (id) { return poolIds.indexOf(id) >= 0; });
+    var min = Infinity;
+    pool.forEach(function (c) { min = Math.min(min, s.counts[c.id] || 0); });
+    if (min === Infinity) { min = 0; }
+
+    var tiles = pool.map(function (c) {
+      var count = s.counts[c.id] || 0;
+      var done = s.mode === 'unique' && used.indexOf(c.id) >= 0;
+      var out = s.mode === 'least' && count > min;
+      var cls = 'mk-tile';
+      if (s.hit === c.id) { cls += ' is-hit'; }
+      else if (!s.spinning && s.picked === c.id) { cls += ' is-picked'; }
+      if (done) { cls += ' is-done'; }
+      if (out) { cls += ' is-out'; }
+      return {
+        id: c.id, name: c.name, cup: c.cup, cls: cls,
+        bg: mkScene(c), road: c.road || MK_ROAD,
+        done: done, showCount: count > 0, countLabel: '×' + count
+      };
+    });
+
+    var shownId = s.spinning ? s.hit : s.picked;
+    var shown = shownId ? MK_BY_ID[shownId] : null;
+    var stage;
+    if (shown) {
+      var n = s.counts[shown.id] || 0;
+      stage = {
+        empty: false, name: shown.name, cup: shown.cup, retro: !!shown.retro && !s.spinning, remix: !!shown.remix && !s.spinning,
+        showMeta: !s.spinning, countLabel: 'Tiré ' + mkPlural(n, 'fois', 'fois'),
+        bg: mkScene(shown), road: shown.road || MK_ROAD
+      };
+    } else {
+      stage = {
+        empty: true, name: 'Prêt à tirer', cup: '', retro: false, remix: false, showMeta: false, countLabel: '',
+        bg: 'linear-gradient(180deg, var(--ds-background-surface-strong) 0%, var(--ds-background-surface-variant) 58%, var(--ds-background-tone-neutral) 58%, var(--ds-background-surface-strong) 100%)',
+        road: 'var(--ds-border-strong)'
+      };
+    }
+
+    var remaining = pool.length - used.length;
+    var nbMin = pool.filter(function (c) { return (s.counts[c.id] || 0) === min; }).length;
+    var statLine;
+    if (s.mode === 'unique') { statLine = mkPlural(remaining, 'circuit restant', 'circuits restants') + ' sur ' + pool.length + ' dans ce cycle'; }
+    else if (s.mode === 'least') { statLine = mkPlural(nbMin, 'circuit', 'circuits') + ' au plus bas (' + mkPlural(min, 'tirage', 'tirages') + ')'; }
+    else { statLine = 'Chances égales : 1 sur ' + pool.length; }
+
+    var history = s.history.map(function (h) {
+      var c = MK_BY_ID[h.id];
+      return { num: '#' + h.num, name: c ? c.name : h.id };
+    });
+
+    return {
+      segRef: this.segRef,
+      switchRef: this.switchRef,
+      draw: this.draw,
+      reset: this.reset,
+      drawDisabled: s.spinning ? true : null,
+      modeHelp: MK_MODES[s.mode].help,
+      statLine: statLine,
+      totalLine: mkPlural(s.total, 'tirage', 'tirages') + ' depuis la dernière remise à zéro',
+      hasNote: !!s.note,
+      note: s.note,
+      stage: stage,
+      stageKicker: s.spinning ? 'Tirage en cours…' : (shown ? 'Prochaine course' : 'En attente'),
+      stageCls: s.spinning ? 'mk-spin' : (s.flip ? 'mk-reveal-a' : 'mk-reveal-b'),
+      poolLine: mkPlural(pool.length, 'circuit', 'circuits') + ' : 30 du jeu de base' + (s.remix ? ', 8 tracés alternatifs' : '') + (s.retro ? ', 10 rétro SNES' : ''),
+      remixRef: this.remixRef,
+      tiles: tiles,
+      history: history,
+      noHistory: history.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

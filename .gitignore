@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+*.local
+mkw-tirage.zip
+
+# Captures personnelles (images Nintendo) : non partagées ; la scène CSS sert de repli
+public/captures/*.webp
+
+# Logo officiel (image Nintendo) : fourni localement par chaque fork, icônes dérivées incluses
+assets/logo-officiel.*
+public/officiel/

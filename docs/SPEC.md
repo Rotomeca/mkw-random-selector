@@ -1,0 +1,280 @@
+# Spécification — Tirage de circuits Mario Kart World
+
+Version 1 · décembre 2026 · jeu à jour 1.9.0
+
+## 1. Objectif
+
+Dans Mario Kart World, le choix aléatoire du jeu mélange deux types de courses : les **circuits** (courses en 3 tours) et les **routes** (trajets entre deux circuits). Les routes étant bien plus nombreuses, le hasard du jeu tombe presque toujours sur elles.
+
+L'application tire **uniquement des circuits**. Elle s'utilise surtout sur téléphone, entre deux courses, d'une main. Elle doit donc pouvoir s'installer sur l'écran d'accueil et fonctionner hors ligne.
+
+## 2. Données — `data/courses.json`
+
+48 circuits jouables en Course VS :
+
+| Catégorie | `category` | Nombre | Contenu |
+| --- | --- | --- | --- |
+| Jeu de base | `base` | 30 | Les circuits des 8 coupes. Trophéopolis et Stade Peach figurent dans deux coupes chacun mais ne comptent qu'une fois. |
+| Tracés alternatifs | `remix` | 8 | Mise à jour 1.9.0 (24 novembre 2026) : Circuit Mario Bros. 2, Désert du soleil 2, Souk Maskass 2, Stade Wario 2, Bateau volant 2, Alpes DK 2, Plage Koopa 2, Cité Fleur-de-sel 2. |
+| Rétro SNES | `retro` | 10 | Mise à jour 1.8.0 (9 septembre 2026) : SNES Circuit Mario 1 à 3, SNES Île Choco 1 et 2, SNES Vallée Fantôme 1 à 3, SNES Lac Vanille 1, SNES Plage Koopa 1. |
+
+Schéma d'une entrée :
+
+```json
+{
+  "id": "mbc",
+  "name": "Circuit Mario Bros.",
+  "cup": "Coupe Champignon",
+  "category": "base",
+  "image": "captures/mbc.webp",
+  "scene": { "sky1": "#6fbfee", "sky2": "#d6efff", "ground": "#4caf50", "sun": "#ffd54f", "road": "#4a4a4a", "sunSide": "right" }
+}
+```
+
+- `id` est stable : il sert de clé de stockage (compteurs, historique) et de nom de fichier de capture. **Ne jamais renommer un `id` existant.**
+- `cup` est le texte affiché sous le nom (« Tracé alternatif » ou « Rétro SNES » pour ces catégories).
+- `scene` décrit le visuel de repli (section 5.5). `road` peut être un dégradé CSS (Route Arc-en-ciel).
+- Ajouter un circuit (future mise à jour du jeu) = ajouter une entrée. Si c'est une nouvelle catégorie, ajouter aussi son interrupteur (section 5.4).
+
+Typer le fichier côté TypeScript (`Course`, `CourseCategory`, `CourseScene`) et le valider au chargement : une entrée invalide est ignorée et signalée en console, sans faire planter l'application.
+
+## 3. Modes de tirage
+
+Le **pool** est l'ensemble des circuits retenus par les interrupteurs de catégorie (section 5.4). Les catégories `remix` et `retro` sont actives par défaut ; `base` l'est toujours.
+
+Les trois modes partagent la même interface, par exemple :
+
+```ts
+interface DrawStrategy {
+  readonly mode: DrawMode; // 'pure' | 'unique' | 'least'
+  candidates(pool: readonly Course[], state: DrawState): DrawCandidates; // { list, startsNewCycle }
+}
+```
+
+Le tirage choisit ensuite **uniformément** parmi `candidates.list`, avec un aléa injectable (`() => number`, par défaut `Math.random`).
+
+### 3.1 Aléatoire (`pure`)
+
+Candidats : tout le pool. Un circuit peut sortir deux fois de suite.
+
+### 3.2 Sans doublon (`unique`)
+
+- L'état garde `used` : les `id` déjà tirés **dans le cycle en cours**.
+- Candidats : les circuits du pool absents de `used`.
+- S'il n'en reste aucun, un nouveau cycle commence : `used` est vidé, tout le pool redevient candidat, et l'interface affiche « Tous les circuits sont passés : nouveau cycle. » (message temporaire, 4 s).
+- Seuls les tirages faits en mode `unique` alimentent `used`.
+- Si le pool change en cours de cycle (interrupteur), `used` est conservé. Les circuits ajoutés deviennent candidats, et les circuits retirés ne comptent plus dans le calcul « restants ». On ne vide pas le cycle.
+
+### 3.3 Moins tirés (`least`)
+
+- L'état garde `counts[id]`, le nombre total de tirages par circuit, **tous modes confondus**.
+- Candidats : les circuits du pool dont le compteur est égal au minimum du pool (un circuit jamais tiré compte 0).
+
+### 3.4 Après chaque tirage
+
+- `counts[id]` + 1 ; `total` + 1.
+- En mode `unique`, ajouter l'`id` à `used` (après remise à zéro si le cycle vient de recommencer).
+- Ajouter `{ id, num: total }` en tête de l'historique (30 entrées au maximum).
+- Sauvegarder (section 7).
+
+### 3.5 Remise à zéro
+
+Le bouton « Remettre les compteurs à zéro » vide `counts`, `used`, l'historique et `total`. Le mode et les interrupteurs sont conservés. Pas de confirmation en v1 ; une confirmation (`rds-dialog`) est une amélioration bienvenue.
+
+### 3.6 Tests attendus (Vitest)
+
+- `pure` : les candidats sont tout le pool.
+- `unique` : sur un pool de N circuits, N tirages donnent N circuits distincts ; le tirage N + 1 signale un nouveau cycle.
+- `unique` : un changement de pool en cours de cycle conserve `used`.
+- `least` : seuls les circuits au compteur minimal sont candidats ; en cas d'égalité, ils le sont tous.
+- Le choix final reste dans les candidats pour des aléas de 0 et de 0,999….
+
+## 4. Animation de tirage (roulette)
+
+Reproduire la séquence des maquettes (`startDraw` et `finish` dans `docs/maquettes/Mobile.dc.html`) :
+
+1. Choisir la cible **avant** l'animation (section 3).
+2. Construire une suite de `n` étapes, avec `n` tiré entre 16 et 22. Les `n − 1` premières sont des circuits candidats pris au hasard, jamais deux fois le même à la suite ; la dernière est la cible. S'il n'y a qu'un candidat, la roulette passe sur tout le pool mais s'arrête sur la cible.
+3. Délai avant l'étape `k` (avec `p = k / (n − 1)`) : `45 + 320 × p^2.6` ms, cumulé. La roulette ralentit nettement à la fin et dure environ 2,5 s au total.
+4. À chaque étape, le circuit courant :
+   - est mis en surbrillance dans la grille (classe `is-hit` : agrandi à 1,08, bordure `--ds-background-tone-accent-bold`, ombre `--ds-shadow-3`) ;
+   - s'affiche dans la grande carte, dont la scène tremble légèrement (`translateX` de 2 px en boucle).
+5. Après la dernière étape, attendre 380 ms, puis valider le tirage (section 3.4). La carte fait alors une entrée en rebond : échelle 0,88 et rotation de −2° → échelle 1,04 → repos, en 560 ms avec `--ds-ease-emphasized-decelerate`. Le circuit tiré garde une bordure `--ds-background-action-primary` dans la grille.
+6. Pendant la roulette, le bouton « Tirer » et la remise à zéro sont désactivés, et l'onglet Circuits s'affiche.
+7. **Vibration** (si `navigator.vibrate` existe) : 6 ms à chaque étape une fois passée la moitié de la roulette (`p > 0.55`), puis le motif `[20, 40, 60]` à l'arrêt. Tout appel est protégé par `try/catch`.
+8. **`prefers-reduced-motion: reduce`** : aucune roulette ni transition. Le résultat s'affiche directement, sans vibration.
+
+Le résultat est annoncé par une zone `aria-live="polite"` contenant le nom du circuit.
+
+## 5. Interface mobile (prioritaire)
+
+Référence : `docs/maquettes/Mobile.dc.html` (390 × 844). L'écran tient en hauteur sans défilement global : seule la zone des onglets défile.
+
+### 5.1 En-tête
+
+- Titre « Tirage de circuits » (`.title`).
+- Sous-titre (`.caption`, `--ds-text-muted`) qui résume le réglage : « {Mode} · {N} circuits », suivi de « · {R} restants » en mode Sans doublon.
+- À droite, `<rds-icon-button icon="settings" label="Réglages du tirage">` qui ouvre le panneau de réglages.
+
+### 5.2 Carte du résultat
+
+Fond `--ds-background-surface-variant`, rayon `--ds-radius-lg`. Elle contient :
+
+- la scène ou la capture en 16:9 ;
+- une surligne (`.caption`, en majuscules) : « En attente », « Tirage en cours… » ou « Prochaine course » ;
+- le nom du circuit (`.title`) ;
+- des badges `rds-badge size="sm"` : la coupe (`tone="brand"`), « Tiré N fois » (`tone="neutral"`), plus « Rétro SNES » ou « Mise à jour 1.9.0 » (`tone="accent" appearance="bold"`) selon la catégorie ;
+- avant tout tirage : une scène neutre en tokens, avec une pastille « ? » et le texte « Appuyez sur « Tirer » pour commencer. »
+
+### 5.3 Onglets
+
+`<rds-segmented-control full>` avec deux options : « Circuits » et « Historique ».
+
+- **Circuits** : la ligne « {N} circuits en jeu », puis une grille de 3 colonnes. Chaque vignette montre la scène ou la capture en 16:10 et le nom (`.caption`). Elle porte en plus :
+  - le compteur « ×N » en haut à droite dès qu'il dépasse 0 ;
+  - en mode Sans doublon, une coche verte en haut à gauche, avec la vignette grisée et à 60 % d'opacité, si le circuit est déjà tiré dans le cycle ;
+  - en mode Moins tirés, une opacité de 45 % si le circuit n'est pas candidat.
+- **Historique** : une liste des tirages, du plus récent au plus ancien. Chaque ligne montre une vignette de 64 px, le nom, la coupe et le numéro du tirage (« #12 »). Sans tirage : « Aucun tirage pour l'instant. »
+
+### 5.4 Panneau de réglages
+
+Un panneau qui monte du bas de l'écran (`translateY` de 100 % → 0, `--ds-duration-long`), au-dessus d'un voile `--ds-background-scrim`. Il se ferme par le voile, la croix ou la touche Échap. Construire sur `<dialog>` natif ou sur `rds-drawer` si son placement en bas convient.
+
+Il contient :
+
+- « Mode de tirage » : `rds-segmented-control` (Aléatoire, Sans doublon, Moins tirés), suivi de l'explication du mode (`.helper`) :
+  - Aléatoire : « Chaque circuit a la même chance à chaque tirage, même s'il vient de sortir. »
+  - Sans doublon : « Aucun circuit ne revient tant que tous ne sont pas passés. Ensuite, un nouveau cycle commence. »
+  - Moins tirés : « Le tirage se fait parmi les circuits les moins sortis : ils rattrapent leur retard. »
+- `rds-switch` « Tracés alternatifs (8) » et `rds-switch` « Circuits rétro SNES (10) » ;
+- deux lignes de statistiques :
+  - Aléatoire : « Chances égales : 1 sur N » ;
+  - Sans doublon : « R circuits restants sur N dans ce cycle » ;
+  - Moins tirés : « K circuits au plus bas (M tirages) » ;
+  - puis, dans tous les modes : « T tirages depuis la dernière remise à zéro » ;
+- `rds-tertiary-button icon-before="trash-2"` « Remettre les compteurs à zéro ».
+
+Accorder les pluriels (1 circuit, 2 circuits).
+
+### 5.5 Visuel d'un circuit
+
+- Si `public/{image}` existe : `<img>` en `object-fit: cover`, `loading="lazy"` dans la grille, avec un `alt` vide (le nom est affiché à côté).
+- Sinon, ou si l'image échoue (`error`) : la scène CSS. Fond :
+  `radial-gradient(circle at {78% | 22% si sunSide = left} 24%, sun 0 7%, transparent 7.5%), linear-gradient(180deg, sky1 0%, sky2 58%, transparent 58%), linear-gradient(180deg, ground 0%, color-mix(in srgb, ground 70%, #000) 100%)`.
+  Par-dessus, une route : calque de couleur `road` découpé en `clip-path: polygon(46% 58%, 54% 58%, 84% 100%, 16% 100%)`. Dans la grande carte, on ajoute une ligne centrale en pointillés blancs.
+- Un composant unique (par exemple `<mk-course-visual>` ou une fonction de rendu) sert à la carte, à la grille et à l'historique.
+
+### 5.6 Pied d'écran
+
+`<rds-primary-button size="lg" icon-before="refresh-cw">` « Tirer un circuit », pleine largeur, toujours visible en bas. Ajouter une marge basse `env(safe-area-inset-bottom)` pour les téléphones à encoche.
+
+## 6. Écrans larges (≥ 900 px)
+
+Référence : `docs/maquettes/Desktop.dc.html`. Même logique, disposition différente :
+
+- un en-tête éditorial (surligne, titre `.display`, introduction `.body-lg`) ;
+- deux colonnes : à gauche, les réglages en panneau toujours visible (environ 400 px) ; à droite, la carte du résultat en grand ;
+- en dessous, la grille de tous les circuits (`repeat(auto-fill, minmax(168px, 1fr))`), puis l'historique en pastilles.
+
+Le bouton « Tirer » est dans le panneau des réglages. Pas de panneau qui monte du bas, pas d'onglets.
+
+Entre les deux formats, le passage se fait en CSS (media queries ou container queries) sur un seul jeu de composants. Pas deux applications.
+
+## 7. Persistance
+
+Stockage dans `localStorage`, sous la clé `mkw-tirage-v1` (la même que dans les maquettes) :
+
+```ts
+interface PersistedState {
+  version: 1;
+  mode: DrawMode;
+  retro: boolean;
+  remix: boolean;
+  counts: Record<string, number>;
+  used: string[];
+  history: { id: string; num: number }[];
+  total: number;
+}
+```
+
+- Lecture et écriture protégées par `try/catch` : stockage indisponible ou JSON corrompu → on repart de l'état par défaut, sans erreur visible.
+- Au chargement, ignorer les `id` inconnus (circuit retiré du fichier) sans les effacer.
+- Sauvegarder après chaque tirage, changement de mode, bascule d'interrupteur et remise à zéro.
+
+## 8. PWA
+
+- **Manifeste** :
+  - `name` « Tirage de circuits », `short_name` « Tirage » ;
+  - `lang` « fr », `display` « standalone », `orientation` « portrait » ;
+  - `theme_color` et `background_color` pris des tokens (`--ds-background-action-primary` #6b4226 et `--ds-body-background-color` #ffffff) ;
+  - icônes 192, 512 et 512 maskable.
+- **Icône** : le dépôt ne contient aucune image officielle. Repli versionné : un motif original (damier, palette Rotomeca). Icône officielle optionnelle : le logo est fourni localement dans `assets/logo-officiel.png` (non versionné), les icônes en sont dérivées dans `public/officiel/` (non versionné) et remplacent le repli au build.
+- **Service worker** (vite-plugin-pwa, `registerType: 'autoUpdate'`) :
+  - précache de l'application, des polices et de `courses.json` ;
+  - cache runtime `CacheFirst` pour `captures/*`.
+- **Polices** : `bundle.css` importe Fraunces, Figtree et JetBrains Mono depuis Google Fonts. Pour le hors-ligne, soit mettre en cache `fonts.googleapis.com` et `fonts.gstatic.com` (`StaleWhileRevalidate`, puis `CacheFirst`), soit auto-héberger les polices via `@fontsource`. Dans ce second cas, retirer l'`@import` dans une feuille d'application, sans modifier `design-system/`.
+- Balises iOS : `apple-touch-icon` et `apple-mobile-web-app-capable`.
+
+## 9. Intégration du design system
+
+- Charger dans cet ordre : `design-system/tokens.css`, `design-system/components/bundle.css`, puis `design-system/components/bundle.js`. Le bundle est un script classique sans dépendance : l'importer pour son effet de bord (il définit les balises `rds-*` et expose `window.Rotomeca`).
+- Types : `design-system/components/index.d.ts` documente les attributs. Déclarer les balises dans `HTMLElementTagNameMap` si besoin.
+- **Événements** :
+  - `rds-segmented-control` et `rds-switch` émettent un `change` natif sur l'élément ;
+  - en plus, `rds-segmented-control:change` (`detail.value`) et `rds-switch:change` (`detail.checked`) ;
+  - lire `.value` et `.checked` sur l'élément ;
+  - pour refléter l'état, écrire ces mêmes propriétés et ne pas réécrire les `<option selected>`.
+- Attributs booléens (`disabled`, `full`, `checked`) : les poser ou les retirer (`toggleAttribute`). Ne jamais écrire `disabled="false"`.
+- Thème : `data-theme="light"` par défaut. Un sélecteur d'ambiance (`rds-theme-switcher`) est hors périmètre v1.
+
+## 10. Critères d'acceptation
+
+1. Les 48 circuits de `courses.json` s'affichent. Couper « Tracés alternatifs » retire les 8 remixes, couper « Rétro SNES » retire les 10 rétro, et les deux coupés laissent 30 circuits.
+2. En mode Sans doublon, sur un pool de N, N tirages consécutifs donnent N circuits distincts, puis le message de nouveau cycle apparaît.
+3. En mode Moins tirés, le circuit tiré a toujours le compteur minimal du pool au moment du tirage.
+4. La roulette ralentit visiblement, s'arrête sur le circuit annoncé, et le bouton reste désactivé pendant ce temps.
+5. Avec « réduire les animations » activé dans le système, le résultat s'affiche sans animation.
+6. Recharger la page conserve le mode, les interrupteurs, les compteurs, le cycle et l'historique.
+7. En mode avion, une fois installée, l'application s'ouvre et tire normalement.
+8. Une capture `public/captures/{id}.webp` remplace la scène CSS du circuit ; une capture absente ou cassée laisse la scène CSS.
+9. Sur un écran de 360 × 640, rien n'est coupé et le bouton « Tirer » reste visible ; au-delà de 900 px de large, la disposition bureau s'applique.
+10. Tout se fait au clavier (Tab, flèches dans les contrôles segmentés, Échap pour fermer les réglages), avec un focus visible.
+
+## 11. Architecture proposée
+
+```
+src/
+  main.ts                    # point d'entrée : charge le DS, l'état, monte l'interface
+  domain/
+    Course.ts                # types Course, CourseCategory, CourseScene + validation
+    DrawState.ts             # état (counts, used, history, total) et opérations pures
+    strategies/
+      DrawStrategy.ts        # interface
+      PureStrategy.ts
+      UniqueStrategy.ts
+      LeastDrawnStrategy.ts
+    DrawService.ts           # choisit la stratégie, tire, applique le résultat
+    RouletteSequence.ts      # construit les étapes et les délais (pur, testable)
+  storage/
+    StateRepository.ts       # lecture et écriture localStorage, versionnées
+  ui/
+    App.ts                   # orchestration, liaison état → vues
+    CourseVisual.ts          # capture ou scène CSS
+    ResultCard.ts
+    CourseGrid.ts
+    HistoryList.ts
+    SettingsSheet.ts
+    styles.css               # styles d'application, tokens uniquement
+tests/
+  domain/*.test.ts
+```
+
+L'état de l'interface passe par un petit store observable (abonnement et notification), sans bibliothèque externe.
+
+## 12. Hors périmètre v1 (pistes)
+
+- Confirmation avant la remise à zéro.
+- Thème sombre et ambiance Programmation via `rds-theme-switcher`.
+- Tirer une coupe complète (4 circuits sans doublon) d'un seul coup.
+- Exclure manuellement certains circuits.
+- Partager le résultat (Web Share API).

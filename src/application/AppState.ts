@@ -1,0 +1,45 @@
+import { DEFAULT_SETTINGS, type DrawSettings } from '../domain/DrawSettings';
+import { EMPTY_DRAW_STATE, type DrawState } from '../domain/DrawState';
+
+export type View = 'circuits' | 'history';
+
+export const VIEWS: readonly View[] = ['circuits', 'history'];
+
+/** Message temporaire affiché à l'utilisateur ; le texte relève de l'interface. */
+export type Notice = 'newCycle';
+
+export interface RouletteState {
+  readonly spinning: boolean;
+  /** Circuit actuellement en surbrillance pendant la roulette. */
+  readonly hitId: string | null;
+}
+
+/** Ce qui est conservé d'une session à l'autre. */
+export interface Snapshot {
+  readonly settings: DrawSettings;
+  readonly draw: DrawState;
+}
+
+export interface AppState extends Snapshot {
+  readonly view: View;
+  readonly settingsOpen: boolean;
+  readonly roulette: RouletteState;
+  readonly pickedId: string | null;
+  /** Incrémenté à chaque tirage validé : relance l'animation d'entrée de la carte. */
+  readonly revealCount: number;
+  readonly notice: Notice | null;
+}
+
+export const DEFAULT_SNAPSHOT: Snapshot = { settings: DEFAULT_SETTINGS, draw: EMPTY_DRAW_STATE };
+
+export function createInitialState(snapshot: Snapshot): AppState {
+  return {
+    ...snapshot,
+    view: 'circuits',
+    settingsOpen: false,
+    roulette: { spinning: false, hitId: null },
+    pickedId: null,
+    revealCount: 0,
+    notice: null,
+  };
+}

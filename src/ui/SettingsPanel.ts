@@ -1,0 +1,112 @@
+import type { AppActions } from '../application/AppActions';
+import {
+  DRAW_MODES,
+  isDrawMode,
+  TOGGLEABLE_CATEGORIES,
+  type ToggleableCategory,
+} from '../domain/DrawSettings';
+import { DrawButton } from './DrawButton';
+import type { DrawController } from '../application/DrawController';
+import { h, setFlag, setText } from './dom';
+import { APP_LABELS, MODE_LABELS } from './Labels';
+import type { View } from './View';
+import type { WideViewport } from './WideViewport';
+import type { SettingsViewModel } from './viewModels';
+
+/**
+ * Réglages du tirage. Sur mobile : feuille modale qui monte du bas (`<dialog>` natif).
+ * Sur écran large : panneau toujours visible, non modal. Le même DOM sert aux deux.
+ */
+export class SettingsPanel implements View<SettingsViewModel> {
+  readonly element: HTMLDialogElement;
+  private readonly modeControl = h('rds-segmented-control', { name: 'mode', label: APP_LABELS.modeTitle, full: true });
+  private readonly help = h('p', { class: 'helper mk-settings__muted' });
+  private readonly statLine = h('p', { class: 'label mk-settings__stat' });
+  private readonly totalLine = h('p', { class: 'helper mk-settings__muted' });
+  private readonly resetButton = h('rds-tertiary-button', { 'icon-before': 'trash-2' }, APP_LABELS.reset);
+  private readonly drawButton: DrawButton;
+  private readonly switches = new Map<ToggleableCategory, HTMLElementTagNameMap['rds-switch']>();
+  private open = false;
+
+  constructor(
+    private readonly actions: AppActions,
+    controller: DrawController,
+    private readonly viewport: WideViewport,
+  ) {
+    this.drawButton = new DrawButton(controller);
+    this.element = h('dialog', { class: 'mk-settings', 'aria-label': APP_LABELS.openSettings });
+    this.element.append(this.buildContent());
+    this.bindEvents();
+  }
+
+  render(model: SettingsViewModel): void {
+    this.open = model.open;
+    if (this.modeControl.value !== model.mode) this.modeControl.value = model.mode;
+    setText(this.help, model.help);
+    setText(this.statLine, model.statLine);
+    setText(this.totalLine, model.totalLine);
+    setFlag(this.resetButton, 'disabled', model.busy);
+    this.drawButton.render({ busy: model.busy });
+
+    for (const entry of model.switches) {
+      const control = this.switches.get(entry.category);
+      if (!control) continue;
+      setText(control, entry.label);
+      if (control.checked !== entry.checked) control.checked = entry.checked;
+    }
+    this.syncDialog();
+  }
+
+  private buildContent(): HTMLElement {
+    this.modeControl.append(...DRAW_MODES.map((mode) => h('option', { value: mode }, MODE_LABELS[mode].label)));
+
+    const closeButton = h('rds-icon-button', { icon: 'x', label: APP_LABELS.closeSettings, class: 'mk-settings__close' });
+    closeButton.addEventListener('click', () => this.actions.closeSettings());
+
+    for (const category of TOGGLEABLE_CATEGORIES) {
+      const control = h('rds-switch', { name: category });
+      control.addEventListener('change', () => this.actions.setCategoryEnabled(category, control.checked));
+      this.switches.set(category, control);
+    }
+
+    return h(
+      'div',
+      { class: 'mk-settings__inner' },
+      h('div', { class: 'mk-settings__head' }, h('h2', { class: 'mk-settings__title' }, APP_LABELS.settingsTitle), closeButton),
+      h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
+      h('div', { class: 'mk-settings__switches' }, ...this.switches.values()),
+      h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
+      h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element), this.resetButton),
+    );
+  }
+
+  private bindEvents(): void {
+    this.modeControl.addEventListener('change', () => {
+      const { value } = this.modeControl;
+      if (isDrawMode(value)) this.actions.setMode(value);
+    });
+    this.resetButton.addEventListener('click', () => this.actions.resetCounters());
+
+    // Clic sur le voile (hors du contenu) ou touche Échap : on referme la feuille.
+    this.element.addEventListener('click', (event) => {
+      if (event.target === this.element) this.actions.closeSettings();
+    });
+    this.element.addEventListener('close', () => {
+      if (!this.viewport.isWide()) this.actions.closeSettings();
+    });
+    this.viewport.onChange(() => this.syncDialog());
+  }
+
+  private syncDialog(): void {
+    const dialog = this.element;
+    if (this.viewport.isWide()) {
+      if (dialog.matches(':modal')) dialog.close();
+      if (!dialog.open) dialog.show();
+    } else if (this.open) {
+      if (dialog.open && !dialog.matches(':modal')) dialog.close();
+      if (!dialog.open) dialog.showModal();
+    } else if (dialog.open) {
+      dialog.close();
+    }
+  }
+}

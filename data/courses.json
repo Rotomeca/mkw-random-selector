@@ -1,0 +1,725 @@
+{
+  "version": "1.9.0",
+  "courses": [
+    {
+      "id": "mbc",
+      "name": "Circuit Mario Bros.",
+      "cup": "Coupe Champignon",
+      "category": "base",
+      "image": "captures/mbc.webp",
+      "scene": {
+        "sky1": "#6fbfee",
+        "sky2": "#d6efff",
+        "ground": "#4caf50",
+        "sun": "#ffd54f",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "tro",
+      "name": "Trophéopolis",
+      "cup": "Coupe Champignon",
+      "category": "base",
+      "image": "captures/tro.webp",
+      "scene": {
+        "sky1": "#f2b880",
+        "sky2": "#ffe9c7",
+        "ground": "#8d99ae",
+        "sun": "#fff1c1",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "mtt",
+      "name": "Mont Tchou Tchou",
+      "cup": "Coupe Champignon",
+      "category": "base",
+      "image": "captures/mtt.webp",
+      "scene": {
+        "sky1": "#8ecbf3",
+        "sky2": "#e8f6ff",
+        "ground": "#6d8b4e",
+        "sun": "#ffe082",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "sdk",
+      "name": "Spatioport DK",
+      "cup": "Coupe Champignon",
+      "category": "base",
+      "image": "captures/sdk.webp",
+      "scene": {
+        "sky1": "#1d2b53",
+        "sky2": "#4a5d9e",
+        "ground": "#5d6d7e",
+        "sun": "#fff2a8",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "dso",
+      "name": "Désert du soleil",
+      "cup": "Coupe Fleur",
+      "category": "base",
+      "image": "captures/dso.webp",
+      "scene": {
+        "sky1": "#ff9f43",
+        "sky2": "#ffe0a3",
+        "ground": "#e2a95b",
+        "sun": "#fff3b0",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "sma",
+      "name": "Souk Maskass",
+      "cup": "Coupe Fleur",
+      "category": "base",
+      "image": "captures/sma.webp",
+      "scene": {
+        "sky1": "#f4a261",
+        "sky2": "#ffd9a8",
+        "ground": "#c68b59",
+        "sun": "#fff1c1",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "swa",
+      "name": "Stade Wario",
+      "cup": "Coupe Fleur",
+      "category": "base",
+      "image": "captures/swa.webp",
+      "scene": {
+        "sky1": "#f6c94b",
+        "sky2": "#fff6c2",
+        "ground": "#8b5e3c",
+        "sun": "#ffffff",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "bvo",
+      "name": "Bateau volant",
+      "cup": "Coupe Fleur",
+      "category": "base",
+      "image": "captures/bvo.webp",
+      "scene": {
+        "sky1": "#5f9ed6",
+        "sky2": "#cfe6fa",
+        "ground": "#5b4636",
+        "sun": "#ffe082",
+        "road": "#7a5a3a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "adk",
+      "name": "Alpes DK",
+      "cup": "Coupe Étoile",
+      "category": "base",
+      "image": "captures/adk.webp",
+      "scene": {
+        "sky1": "#a9d4f2",
+        "sky2": "#f2f9ff",
+        "ground": "#e9eff5",
+        "sun": "#fff8d6",
+        "road": "#6f7c88",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "pob",
+      "name": "Pic de l’observatoire",
+      "cup": "Coupe Étoile",
+      "category": "base",
+      "image": "captures/pob.webp",
+      "scene": {
+        "sky1": "#24345f",
+        "sky2": "#7f8fc4",
+        "ground": "#dfe8f2",
+        "sun": "#f5f0c8",
+        "road": "#5d6a78",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "cso",
+      "name": "Cité Sorbet",
+      "cup": "Coupe Étoile",
+      "category": "base",
+      "image": "captures/cso.webp",
+      "scene": {
+        "sky1": "#ffb8d2",
+        "sky2": "#fff0f6",
+        "ground": "#c9a27e",
+        "sun": "#ffffff",
+        "road": "#8a6a55",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "gwa",
+      "name": "Galion de Wario",
+      "cup": "Coupe Étoile",
+      "category": "base",
+      "image": "captures/gwa.webp",
+      "scene": {
+        "sky1": "#3d5a80",
+        "sky2": "#98c1d9",
+        "ground": "#2b4a6f",
+        "sun": "#fff1c1",
+        "road": "#6b4f36",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "pko",
+      "name": "Plage Koopa",
+      "cup": "Coupe Carapace",
+      "category": "base",
+      "image": "captures/pko.webp",
+      "scene": {
+        "sky1": "#6fd0f3",
+        "sky2": "#e0f7ff",
+        "ground": "#f2d79b",
+        "sun": "#ffe066",
+        "road": "#c9a96e",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "ssa",
+      "name": "Savane sauvage",
+      "cup": "Coupe Carapace",
+      "category": "base",
+      "image": "captures/ssa.webp",
+      "scene": {
+        "sky1": "#ff9a3c",
+        "sky2": "#ffe3b0",
+        "ground": "#b5a14a",
+        "sun": "#fff1c1",
+        "road": "#8a6a3c",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "spe",
+      "name": "Stade Peach",
+      "cup": "Coupes Carapace et Spéciale",
+      "category": "base",
+      "image": "captures/spe.webp",
+      "scene": {
+        "sky1": "#ffa8c0",
+        "sky2": "#ffe5ec",
+        "ground": "#8fcf6f",
+        "sun": "#ffffff",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "ppe",
+      "name": "Plage Peach",
+      "cup": "Coupe Banane",
+      "category": "base",
+      "image": "captures/ppe.webp",
+      "scene": {
+        "sky1": "#ffc98a",
+        "sky2": "#fff3e0",
+        "ground": "#f5deb3",
+        "sun": "#fff8d6",
+        "road": "#c9a96e",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "cfs",
+      "name": "Cité Fleur-de-sel",
+      "cup": "Coupe Banane",
+      "category": "base",
+      "image": "captures/cfs.webp",
+      "scene": {
+        "sky1": "#94d0d3",
+        "sky2": "#f1faee",
+        "ground": "#d4c5a9",
+        "sun": "#ffe082",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "jdd",
+      "name": "Jungle Dino Dino",
+      "cup": "Coupe Banane",
+      "category": "base",
+      "image": "captures/jdd.webp",
+      "scene": {
+        "sky1": "#7fb35a",
+        "sky2": "#d8efc3",
+        "ground": "#3e6b2f",
+        "sun": "#fff1a8",
+        "road": "#7a5a3a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "bqa",
+      "name": "Bloc ? antique",
+      "cup": "Coupe Banane",
+      "category": "base",
+      "image": "captures/bqa.webp",
+      "scene": {
+        "sky1": "#e3b94f",
+        "sky2": "#fbeec1",
+        "ground": "#a68a64",
+        "sun": "#ffffff",
+        "road": "#7c6a52",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "ccc",
+      "name": "Chutes Cheep Cheep",
+      "cup": "Coupe Feuille",
+      "category": "base",
+      "image": "captures/ccc.webp",
+      "scene": {
+        "sky1": "#62c8bb",
+        "sky2": "#dcf7f2",
+        "ground": "#4f9d69",
+        "sun": "#fff1c1",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "gpi",
+      "name": "Gouffre Pissenlit",
+      "cup": "Coupe Feuille",
+      "category": "base",
+      "image": "captures/gpi.webp",
+      "scene": {
+        "sky1": "#56663a",
+        "sky2": "#a7b46a",
+        "ground": "#3b3a2a",
+        "sun": "#ffe36e",
+        "road": "#6b5a3e",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "cbo",
+      "name": "Cinéma Boo",
+      "cup": "Coupe Feuille",
+      "category": "base",
+      "image": "captures/cbo.webp",
+      "scene": {
+        "sky1": "#2f2550",
+        "sky2": "#6c5b95",
+        "ground": "#2b2240",
+        "sun": "#e8e2ff",
+        "road": "#3f3a4f",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "fos",
+      "name": "Fournaise osseuse",
+      "cup": "Coupe Feuille",
+      "category": "base",
+      "image": "captures/fos.webp",
+      "scene": {
+        "sky1": "#4e1717",
+        "sky2": "#c4462b",
+        "ground": "#2b1a14",
+        "sun": "#ffb04a",
+        "road": "#3a3030",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "pmm",
+      "name": "Prairie Meuh Meuh",
+      "cup": "Coupe Éclair",
+      "category": "base",
+      "image": "captures/pmm.webp",
+      "scene": {
+        "sky1": "#7fcbff",
+        "sky2": "#e6f7ff",
+        "ground": "#7cc04b",
+        "sun": "#ffe066",
+        "road": "#8a6a45",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "mch",
+      "name": "Montagne Choco",
+      "cup": "Coupe Éclair",
+      "category": "base",
+      "image": "captures/mch.webp",
+      "scene": {
+        "sky1": "#cf9a5c",
+        "sky2": "#f3dcbf",
+        "ground": "#6b4226",
+        "sun": "#fff1c1",
+        "road": "#4a3022",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "uto",
+      "name": "Usine Toad",
+      "cup": "Coupe Éclair",
+      "category": "base",
+      "image": "captures/uto.webp",
+      "scene": {
+        "sky1": "#8e99a6",
+        "sky2": "#d9dee3",
+        "ground": "#5d6d7e",
+        "sun": "#fff8d6",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "cbw",
+      "name": "Château de Bowser",
+      "cup": "Coupe Éclair",
+      "category": "base",
+      "image": "captures/cbw.webp",
+      "scene": {
+        "sky1": "#300c0c",
+        "sky2": "#8b2c1a",
+        "ground": "#c4462b",
+        "sun": "#ffb04a",
+        "road": "#2d2a2a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "cch",
+      "name": "Chemin du chêne",
+      "cup": "Coupe Spéciale",
+      "category": "base",
+      "image": "captures/cch.webp",
+      "scene": {
+        "sky1": "#8ac6e6",
+        "sky2": "#e9f6fc",
+        "ground": "#7a9a4a",
+        "sun": "#ffe082",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "cma",
+      "name": "Circuit Mario",
+      "cup": "Coupe Spéciale",
+      "category": "base",
+      "image": "captures/cma.webp",
+      "scene": {
+        "sky1": "#79c3e6",
+        "sky2": "#e3f4fb",
+        "ground": "#43a047",
+        "sun": "#ffd54f",
+        "road": "#4a4a4a",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "rac",
+      "name": "Route Arc-en-ciel",
+      "cup": "Coupe Spéciale",
+      "category": "base",
+      "image": "captures/rac.webp",
+      "scene": {
+        "sky1": "#0e0a24",
+        "sky2": "#3a2b6e",
+        "ground": "#1a1440",
+        "sun": "#fff6c8",
+        "road": "linear-gradient(90deg, #ff5c5c, #ffb347, #ffe66d, #7bd389, #5ab9ea, #a78bfa)",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "mbc2",
+      "name": "Circuit Mario Bros. 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/mbc2.webp",
+      "scene": {
+        "sky1": "#6fbfee",
+        "sky2": "#d6efff",
+        "ground": "#4caf50",
+        "sun": "#ffd54f",
+        "road": "#4a4a4a",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "dso2",
+      "name": "Désert du soleil 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/dso2.webp",
+      "scene": {
+        "sky1": "#ff9f43",
+        "sky2": "#ffe0a3",
+        "ground": "#e2a95b",
+        "sun": "#fff3b0",
+        "road": "#4a4a4a",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "sma2",
+      "name": "Souk Maskass 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/sma2.webp",
+      "scene": {
+        "sky1": "#f4a261",
+        "sky2": "#ffd9a8",
+        "ground": "#c68b59",
+        "sun": "#fff1c1",
+        "road": "#4a4a4a",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "swa2",
+      "name": "Stade Wario 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/swa2.webp",
+      "scene": {
+        "sky1": "#f6c94b",
+        "sky2": "#fff6c2",
+        "ground": "#8b5e3c",
+        "sun": "#ffffff",
+        "road": "#4a4a4a",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "bvo2",
+      "name": "Bateau volant 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/bvo2.webp",
+      "scene": {
+        "sky1": "#5f9ed6",
+        "sky2": "#cfe6fa",
+        "ground": "#5b4636",
+        "sun": "#ffe082",
+        "road": "#7a5a3a",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "adk2",
+      "name": "Alpes DK 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/adk2.webp",
+      "scene": {
+        "sky1": "#a9d4f2",
+        "sky2": "#f2f9ff",
+        "ground": "#e9eff5",
+        "sun": "#fff8d6",
+        "road": "#6f7c88",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "pko2",
+      "name": "Plage Koopa 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/pko2.webp",
+      "scene": {
+        "sky1": "#6fd0f3",
+        "sky2": "#e0f7ff",
+        "ground": "#f2d79b",
+        "sun": "#ffe066",
+        "road": "#c9a96e",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "cfs2",
+      "name": "Cité Fleur-de-sel 2",
+      "cup": "Tracé alternatif",
+      "category": "remix",
+      "image": "captures/cfs2.webp",
+      "scene": {
+        "sky1": "#94d0d3",
+        "sky2": "#f1faee",
+        "ground": "#d4c5a9",
+        "sun": "#ffe082",
+        "road": "#4a4a4a",
+        "sunSide": "left"
+      }
+    },
+    {
+      "id": "smc1",
+      "name": "SNES Circuit Mario 1",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/smc1.webp",
+      "scene": {
+        "sky1": "#8fd4ff",
+        "sky2": "#e3f4ff",
+        "ground": "#e0b070",
+        "sun": "#ffe066",
+        "road": "#8c8c8c",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "smc2",
+      "name": "SNES Circuit Mario 2",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/smc2.webp",
+      "scene": {
+        "sky1": "#8fd4ff",
+        "sky2": "#e3f4ff",
+        "ground": "#d9a35f",
+        "sun": "#ffe066",
+        "road": "#8c8c8c",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "smc3",
+      "name": "SNES Circuit Mario 3",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/smc3.webp",
+      "scene": {
+        "sky1": "#8fd4ff",
+        "sky2": "#e3f4ff",
+        "ground": "#cf9a55",
+        "sun": "#ffe066",
+        "road": "#8c8c8c",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "sic1",
+      "name": "SNES Île Choco 1",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/sic1.webp",
+      "scene": {
+        "sky1": "#d9a877",
+        "sky2": "#f3dcbf",
+        "ground": "#7b4a2a",
+        "sun": "#fff1c1",
+        "road": "#5a3520",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "sic2",
+      "name": "SNES Île Choco 2",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/sic2.webp",
+      "scene": {
+        "sky1": "#d9a877",
+        "sky2": "#f3dcbf",
+        "ground": "#6e4024",
+        "sun": "#fff1c1",
+        "road": "#5a3520",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "svf1",
+      "name": "SNES Vallée Fantôme 1",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/svf1.webp",
+      "scene": {
+        "sky1": "#22243a",
+        "sky2": "#5c5f7d",
+        "ground": "#3a3348",
+        "sun": "#e8e2ff",
+        "road": "#8a6a45",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "svf2",
+      "name": "SNES Vallée Fantôme 2",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/svf2.webp",
+      "scene": {
+        "sky1": "#22243a",
+        "sky2": "#5c5f7d",
+        "ground": "#342e42",
+        "sun": "#e8e2ff",
+        "road": "#8a6a45",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "svf3",
+      "name": "SNES Vallée Fantôme 3",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/svf3.webp",
+      "scene": {
+        "sky1": "#22243a",
+        "sky2": "#5c5f7d",
+        "ground": "#2e293b",
+        "sun": "#e8e2ff",
+        "road": "#8a6a45",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "slv1",
+      "name": "SNES Lac Vanille 1",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/slv1.webp",
+      "scene": {
+        "sky1": "#bfe0ff",
+        "sky2": "#f5fbff",
+        "ground": "#e8f4ff",
+        "sun": "#ffffff",
+        "road": "#9fb4c8",
+        "sunSide": "right"
+      }
+    },
+    {
+      "id": "spk1",
+      "name": "SNES Plage Koopa 1",
+      "cup": "Rétro SNES",
+      "category": "retro",
+      "image": "captures/spk1.webp",
+      "scene": {
+        "sky1": "#5ec0ee",
+        "sky2": "#d8f2ff",
+        "ground": "#e9d29a",
+        "sun": "#ffe066",
+        "road": "#c9a96e",
+        "sunSide": "right"
+      }
+    }
+  ]
+}

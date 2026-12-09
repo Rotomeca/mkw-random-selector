@@ -1,0 +1,56 @@
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-600.css';
+import '@fontsource/fraunces/latin-600.css';
+import '../design-system/tokens.css';
+import '../design-system/components/bundle.css';
+import '../design-system/components/bundle.js';
+import './ui/styles.css';
+
+import { registerSW } from 'virtual:pwa-register';
+import { AppActions } from './application/AppActions';
+import { createInitialState } from './application/AppState';
+import { bindPersistence } from './application/bindPersistence';
+import { DrawController } from './application/DrawController';
+import { Store } from './application/Store';
+import { Catalog } from './domain/Catalog';
+import { DrawService } from './domain/DrawService';
+import { StrategyRegistry } from './domain/strategies/StrategyRegistry';
+import { LocalStorageStateRepository } from './infrastructure/LocalStorageStateRepository';
+import { loadCourses } from './infrastructure/loadCourses';
+import { MediaQueryMotionPreference } from './infrastructure/MediaQueryMotionPreference';
+import { NavigatorHaptics } from './infrastructure/NavigatorHaptics';
+import { TimerScheduler } from './infrastructure/TimerScheduler';
+import { App } from './ui/App';
+import { ViewModelFactory } from './ui/viewModels';
+import { WideViewport } from './ui/WideViewport';
+
+function bootstrap(root: HTMLElement): void {
+  const courses = loadCourses();
+  const random = Math.random;
+  const repository = new LocalStorageStateRepository();
+
+  const store = new Store(createInitialState(repository.load()));
+  bindPersistence(store, repository);
+
+  const controller = new DrawController({
+    store,
+    courses,
+    drawService: new DrawService(StrategyRegistry.createDefault(), random),
+    random,
+    scheduler: new TimerScheduler(),
+    haptics: new NavigatorHaptics(),
+    motion: new MediaQueryMotionPreference(),
+  });
+
+  new App({
+    store,
+    actions: new AppActions(store),
+    controller,
+    viewModels: new ViewModelFactory(new Catalog(courses)),
+    viewport: new WideViewport(),
+  }).mount(root);
+}
+
+const root = document.getElementById('app');
+if (root) bootstrap(root);
+registerSW({ immediate: true });
