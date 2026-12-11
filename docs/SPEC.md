@@ -225,7 +225,7 @@ interface PersistedState {
   - lire `.value` et `.checked` sur l'élément ;
   - pour refléter l'état, écrire ces mêmes propriétés et ne pas réécrire les `<option selected>`.
 - Attributs booléens (`disabled`, `full`, `checked`) : les poser ou les retirer (`toggleAttribute`). Ne jamais écrire `disabled="false"`.
-- Thème : `data-theme="light"` par défaut. Le mode clair ou sombre se règle avec un `rds-theme-switcher` en icône seule, dans l'en-tête mobile (à côté du bouton des réglages) comme dans l'en-tête du bureau. Le choix de l'ambiance (Programmation) n'existe que dans le tiroir du bureau.
+- Thème : `data-theme="light"` par défaut. Le mode clair ou sombre se règle avec un `rds-theme-switcher` en icône seule, dans l'en-tête mobile (à côté du bouton des réglages) comme dans l'en-tête du bureau. Il n'y a pas de choix d'ambiance.
 
 ## 10. Critères d'acceptation
 

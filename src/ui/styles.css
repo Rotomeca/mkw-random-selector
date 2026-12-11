@@ -34,7 +34,6 @@ ul, ol { list-style: none; padding: 0; }
 .mk-header__summary { color: var(--ds-text-muted); }
 /* Éléments propres au bureau : masqués sur mobile. */
 .mk-desk-header, .mk-page-header, .mk-result__actions, .mk-result__stops, .mk-settings__wide-only { display: none; }
-.mk-settings__switches.mk-settings__display { display: none; }
 .mk-brand { display: inline-flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-text-default); text-decoration: none; }
 .mk-brand__icon { color: var(--ds-text-action-tertiary); }
 
@@ -242,7 +241,6 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
 
   /* Tiroir des réglages : le contenu du panneau y est déplacé, l'en-tête du tiroir tient lieu de titre. */
   .mk-settings__inner { padding: 0; }
-  .mk-settings__switches.mk-settings__display { display: flex; }
   .mk-settings__wide-only { display: block; }
 
   .mk-content { display: flex; flex-direction: column; gap: var(--ds-space-8); overflow: visible; margin-top: var(--ds-space-8); padding: 0; }

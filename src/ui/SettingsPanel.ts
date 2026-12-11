@@ -121,14 +121,6 @@ export class SettingsPanel implements View<SettingsViewModel> {
         this.shakeHelp,
         this.wakeSwitch,
       ),
-      // Le choix de l'ambiance n'existe que dans le tiroir du bureau ; le mode clair ou sombre est dans les deux en-têtes.
-      h(
-        'div',
-        { class: 'mk-settings__switches mk-settings__display' },
-        h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.displayTitle),
-        h('rds-theme-switcher', { label: APP_LABELS.ambianceLabel, 'hide-mode': true, 'hide-labels': true, full: true }),
-        h('p', { class: 'helper mk-settings__muted' }, APP_LABELS.displayHelp),
-      ),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
       h(
         'div',
