@@ -82,6 +82,15 @@ export default defineConfig({
             },
           },
           {
+            urlPattern: ({ url }) => url.pathname.includes('/rallies/') && url.pathname.endsWith('.webp'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'rallyes',
+              expiration: { maxEntries: 30 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
             urlPattern: ({ url }) => url.pathname.includes('/captures/'),
             handler: 'CacheFirst',
             options: {

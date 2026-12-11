@@ -1,21 +1,25 @@
 import type { AppActions } from '../application/AppActions';
 import { CourseVisual } from './CourseVisual';
+import { RallyVisual } from './RallyVisual';
+import { createStopThumb } from './StopThumb';
 import { h, setFlag, setText } from './dom';
 import { APP_LABELS } from './Labels';
 import type { View } from './View';
-import type { AnnounceViewModel } from './viewModels';
+import type { AnnounceViewModel, RallyAnnounceViewModel } from './viewModels';
 
 /**
- * Annonce du prochain circuit en plein écran : un calque `dialog` modal par-dessus l'application.
+ * Annonce du prochain circuit (ou rallye) en plein écran : un calque `dialog` modal par-dessus l'application.
  * Se ferme au clic n'importe où, par le bouton, avec Échap, ou automatiquement (voir `DrawController`).
  */
 export class AnnounceOverlay implements View<AnnounceViewModel | null> {
   readonly element: HTMLElement;
   private readonly visual = new CourseVisual({ loading: 'eager', centerLine: true });
+  private readonly rallyVisual = new RallyVisual({ loading: 'eager', emblem: true });
+  private readonly kicker = h('p', { class: 'label mk-announce__kicker' }, APP_LABELS.stageResult);
   private readonly name = h('h2', { class: 'display mk-announce__name' });
+  private readonly stopList = h('ol', { class: 'mk-announce__stops' });
   private readonly cupBadge = h('rds-badge', { tone: 'brand', appearance: 'bold' });
   private readonly newBadge = h('rds-badge', { tone: 'success', appearance: 'bold' }, APP_LABELS.newBadge);
-  private readonly challengeBadge = h('rds-badge', { tone: 'warning', appearance: 'bold', icon: 'star' });
   private readonly closeButton = h('rds-secondary-button', { 'icon-before': 'check' }, APP_LABELS.announceClose);
   private open = false;
   private returnFocusTo: HTMLElement | null = null;
@@ -26,8 +30,8 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
     actions: AppActions,
     private readonly findDrawButton: () => HTMLElement | null,
   ) {
-    const scene = h('div', { class: 'mk-announce__scene', 'aria-hidden': 'true' }, this.visual.element);
-    const badges = h('div', { class: 'mk-announce__badges' }, this.cupBadge, this.newBadge, this.challengeBadge);
+    const scene = h('div', { class: 'mk-announce__scene', 'aria-hidden': 'true' }, this.visual.element, this.rallyVisual.element);
+    const badges = h('div', { class: 'mk-announce__badges' }, this.cupBadge, this.newBadge);
     const hint = h(
       'span',
       { class: 'caption mk-announce__hint' },
@@ -37,9 +41,10 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
     const text = h(
       'div',
       { class: 'mk-announce__text' },
-      h('p', { class: 'label mk-announce__kicker' }, APP_LABELS.stageResult),
+      this.kicker,
       this.name,
       badges,
+      this.stopList,
       h('div', { class: 'mk-announce__actions' }, this.closeButton, hint),
     );
     this.element = h(
@@ -65,13 +70,36 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
       this.close();
       return;
     }
-    this.visual.show(model.course);
+    const isRally = model.kind === 'rally';
+    this.element.classList.toggle('mk-announce--rally', isRally);
+    setFlag(this.visual.element, 'hidden', isRally);
+    setFlag(this.rallyVisual.element, 'hidden', !isRally);
+    setFlag(this.stopList, 'hidden', !isRally);
+    setText(this.kicker, isRally ? APP_LABELS.rallyAnnounceKicker : APP_LABELS.stageResult);
     setText(this.name, model.name);
-    setText(this.cupBadge, model.cup);
+    setText(this.cupBadge, isRally ? model.badge : model.cup);
     setFlag(this.newBadge, 'hidden', !model.isNew);
-    setText(this.challengeBadge, model.challenge ?? '');
-    setFlag(this.challengeBadge, 'hidden', model.challenge === null);
+    if (model.kind === 'rally') {
+      this.rallyVisual.show(model.rally);
+      this.renderStops(model);
+    } else {
+      this.visual.show(model.course);
+    }
     if (!this.open) this.show();
+  }
+
+  private renderStops({ stops }: RallyAnnounceViewModel): void {
+    this.stopList.replaceChildren(
+      ...stops.map((stop) =>
+        h(
+          'li',
+          { class: 'mk-announce__stop' },
+          createStopThumb(stop, 'mk-announce__stop-thumb'),
+          h('span', { class: 'caption mk-announce__stop-label' }, stop.label),
+          h('span', { class: 'label' }, stop.name),
+        ),
+      ),
+    );
   }
 
   private show(): void {

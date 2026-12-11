@@ -1,0 +1,187 @@
+{
+  "latestUpdate": "1.9.0",
+  "rallies": [
+    {
+      "id": "turbo",
+      "name": "Rallye Turbo",
+      "addedIn": "1.0.0",
+      "stops": [
+        "dso",
+        "mbc",
+        "mch",
+        "pmm",
+        "cma",
+        "cch"
+      ]
+    },
+    {
+      "id": "glace",
+      "name": "Rallye Glace",
+      "addedIn": "1.0.0",
+      "stops": [
+        "cso",
+        "pob",
+        "gpi",
+        "ccc",
+        "spe",
+        "tro"
+      ]
+    },
+    {
+      "id": "lune",
+      "name": "Rallye Lune",
+      "addedIn": "1.0.0",
+      "stops": [
+        "cbw",
+        "uto",
+        "pmm",
+        "gpi",
+        "ccc",
+        "ssa"
+      ]
+    },
+    {
+      "id": "epines",
+      "name": "Rallye Épines",
+      "addedIn": "1.0.0",
+      "stops": [
+        "cbo",
+        "pob",
+        "adk",
+        "cfs",
+        "ppe",
+        "gwa"
+      ]
+    },
+    {
+      "id": "cerises",
+      "name": "Rallye Cerises",
+      "addedIn": "1.0.0",
+      "stops": [
+        "ppe",
+        "jdd",
+        "pko",
+        "sdk",
+        "mtt",
+        "dso"
+      ]
+    },
+    {
+      "id": "gland",
+      "name": "Rallye Gland",
+      "addedIn": "1.0.0",
+      "stops": [
+        "uto",
+        "swa",
+        "mch",
+        "spe",
+        "ccc",
+        "adk"
+      ]
+    },
+    {
+      "id": "nuage",
+      "name": "Rallye Nuage",
+      "addedIn": "1.0.0",
+      "stops": [
+        "bvo",
+        "sma",
+        "mbc",
+        "tro",
+        "ssa",
+        "bqa"
+      ]
+    },
+    {
+      "id": "coeur",
+      "name": "Rallye Cœur",
+      "addedIn": "1.0.0",
+      "stops": [
+        "sma",
+        "bvo",
+        "fos",
+        "cma",
+        "pmm",
+        "spe"
+      ]
+    },
+    {
+      "id": "foreuse",
+      "name": "Rallye Foreuse",
+      "addedIn": "1.7.0",
+      "stops": [
+        "gwa",
+        "adk",
+        "gpi",
+        "cma",
+        "fos",
+        "cbw"
+      ]
+    },
+    {
+      "id": "boomerang",
+      "name": "Rallye Boomerang",
+      "addedIn": "1.7.0",
+      "stops": [
+        "cfs",
+        "ccc",
+        "pmm",
+        "mch",
+        "mbc",
+        "mtt"
+      ]
+    },
+    {
+      "id": "helice",
+      "name": "Rallye Hélice",
+      "addedIn": "1.8.0",
+      "stops": [
+        "cch",
+        "cbo",
+        "gpi",
+        "pmm",
+        "uto",
+        "bvo"
+      ]
+    },
+    {
+      "id": "navet",
+      "name": "Rallye Navet",
+      "addedIn": "1.8.0",
+      "stops": [
+        "adk",
+        "ccc",
+        "spe",
+        "mch",
+        "swa",
+        "sma"
+      ]
+    },
+    {
+      "id": "plume",
+      "name": "Rallye Plume",
+      "addedIn": "1.9.0",
+      "stops": [
+        "mbc",
+        "swa",
+        "uto",
+        "cma",
+        "cch",
+        "cbo"
+      ]
+    },
+    {
+      "id": "maneki",
+      "name": "Rallye Maneki-Neko",
+      "addedIn": "1.9.0",
+      "stops": [
+        "bqa",
+        "cfs",
+        "ccc",
+        "gpi",
+        "pob",
+        "cso"
+      ]
+    }
+  ]
+}

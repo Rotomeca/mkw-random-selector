@@ -10,3 +10,7 @@ docs/
 # Logo officiel (image Nintendo) : fourni localement par chaque fork, icônes dérivées incluses
 #assets/logo-officiel.*
 #public/officiel/
+
+# Icônes officielles des rallyes (images Nintendo) : récupérées en local, le bandeau sert de repli
+public/rallies/*
+!public/rallies/README.md

@@ -9,21 +9,31 @@ export function plural(count: number, one: string, many: string): string {
 
 export const APP_LABELS = {
   appName: 'Tirage de circuits',
-  kicker: 'Mario Kart World · courses en 3 tours',
-  intro: 'Uniquement des circuits complets, jamais de routes. Choisissez une façon de tirer, puis lancez la roulette.',
+  brand: 'Tirage du circuit',
+  deskTabsLabel: 'Que tirer ?',
+  deskTabCourses: 'Circuits',
+  deskTabRallies: 'Rallyes',
+  themeLabel: "Mode d'affichage",
+  pageKickerCourses: 'Courses en 3 tours · jamais de routes',
+  pageTitleCourses: 'Circuits',
+  pageKickerRallies: "Mode Survie · 6 courses d'affilée",
+  pageTitleRallies: 'Rallyes',
+  pageNoteRallies: 'Même mode de tirage que les circuits, compteurs à part.',
+  modeApplies: "S'applique aux circuits comme aux rallyes.",
+  displayTitle: 'Affichage',
+  ambianceLabel: 'Ambiance',
+  displayHelp: "Le mode clair ou sombre se règle depuis l'en-tête.",
   openSettings: 'Réglages du tirage',
   closeSettings: 'Fermer les réglages',
   settingsTitle: 'Réglages',
   modeTitle: 'Mode de tirage',
   draw: 'Tirer un circuit',
+  drawRally: 'Tirer un rallye',
   reset: 'Remettre les compteurs à zéro',
   dataTitle: 'Vos données',
   export: 'Exporter mes données',
   import: 'Importer des données',
   coursesTitle: 'Circuits',
-  challengesTitle: 'Défis',
-  challengesHelp: 'Par exemple : sans objets, pilote imposé, dernier au départ.',
-  challengesSwitch: 'Ajouter un défi à chaque tirage',
   experienceTitle: 'Expérience',
   soundSwitch: 'Sons de la roulette',
   announceSwitch: 'Annonce en plein écran',
@@ -47,14 +57,27 @@ export const APP_LABELS = {
   tabsLabel: 'Affichage',
   tabCircuits: 'Circuits',
   tabHistory: 'Historique',
+  tabSurvie: 'Survie',
   resultLabel: 'Circuit tiré',
   gridLabel: 'Tous les circuits',
   gridTitle: 'Les circuits en jeu',
   historyLabel: 'Historique',
-  historyTitle: 'Derniers tirages',
+  historyTitle: 'Derniers circuits',
   noHistory: "Aucun tirage pour l'instant.",
   alreadyDrawn: 'Déjà tiré dans ce cycle',
   newCycle: 'Tous les circuits sont passés : nouveau cycle.',
+  newRallyCycle: 'Tous les rallyes sont passés : nouveau cycle.',
+  rallyResultLabel: 'Rallye tiré',
+  rallyStageResult: 'Prochain rallye',
+  rallyAnnounceKicker: 'Survie · prochain rallye',
+  rallyBadge: 'Survie · 6 courses',
+  rallyStageHint: 'Tirez un rallye pour une Survie au hasard.',
+  ralliesLabel: 'Rallyes du mode Survie',
+  ralliesTitle: (count: number): string => `Les ${count} rallyes`,
+  rallyHistoryTitle: 'Derniers rallyes',
+  noRallyHistory: "Aucun rallye tiré pour l'instant.",
+  stopStart: 'Départ',
+  stopFinish: 'Arrivée',
   stageIdle: 'En attente',
   stageSpinning: 'Tirage en cours…',
   stageResult: 'Prochaine course',
@@ -86,14 +109,9 @@ export function categoryBadge(category: CourseCategory): string | null {
   return category === 'base' ? null : CATEGORY_LABELS[category].badge;
 }
 
-export function summaryLine(mode: DrawMode, stats: DrawStats, challenges: boolean): string {
+export function summaryLine(mode: DrawMode, stats: DrawStats): string {
   const base = `${MODE_LABELS[mode].label} · ${plural(stats.poolSize, 'circuit', 'circuits')}`;
-  const withRemaining = mode === 'unique' ? `${base} · ${plural(stats.remaining, 'restant', 'restants')}` : base;
-  return challenges ? `${withRemaining} · défis` : withRemaining;
-}
-
-export function challengeLabel(label: string): string {
-  return `Défi : ${label}`;
+  return mode === 'unique' ? `${base} · ${plural(stats.remaining, 'restant', 'restants')}` : base;
 }
 
 export function statLine(mode: DrawMode, stats: DrawStats): string {
@@ -107,8 +125,38 @@ export function statLine(mode: DrawMode, stats: DrawStats): string {
   }
 }
 
-export function totalLine(total: number): string {
-  return `${plural(total, 'tirage', 'tirages')} depuis la dernière remise à zéro`;
+export function totalLine(courses: number, rallies: number): string {
+  return `${plural(courses, 'circuit tiré', 'circuits tirés')} et ${plural(rallies, 'rallye tiré', 'rallyes tirés')} depuis la dernière remise à zéro`;
+}
+
+/** Libellé d'une étape d'un rallye : « Départ », « Étape 1 » à « Étape 4 », « Arrivée ». */
+export function stopLabel(index: number, count: number): string {
+  if (index === 0) return APP_LABELS.stopStart;
+  return index === count - 1 ? APP_LABELS.stopFinish : `Étape ${index}`;
+}
+
+export function rallyStatLine(mode: DrawMode, stats: DrawStats): string {
+  switch (mode) {
+    case 'unique':
+      return `${plural(stats.remaining, 'rallye restant', 'rallyes restants')} sur ${stats.poolSize} dans ce cycle`;
+    case 'least':
+      return `${plural(stats.leastDrawnCount, 'rallye', 'rallyes')} au plus bas (${plural(stats.minCount, 'tirage', 'tirages')})`;
+    case 'pure':
+      return `Chances égales : 1 sur ${stats.poolSize}`;
+  }
+}
+
+export function newRalliesLine(count: number): string {
+  return `${plural(count, 'nouveau rallye', 'nouveaux rallyes')} à découvrir`;
+}
+
+/** « Départ → Arrivée » d'un rallye, ou le parcours entier (« A → B → … → F »). */
+export function routeLine(names: readonly string[]): string {
+  return names.join(' → ');
+}
+
+export function rallyVersionLabel(addedIn: string): string {
+  return addedIn === '1.0.0' ? 'Jeu de base' : `Mise à jour ${addedIn}`;
 }
 
 export function drawnTimesLabel(count: number): string {
@@ -124,6 +172,8 @@ export function noticeText(notice: Notice, detail: string | null): string {
   switch (notice) {
     case 'newCycle':
       return APP_LABELS.newCycle;
+    case 'newRallyCycle':
+      return APP_LABELS.newRallyCycle;
     case 'exported':
       return `Fichier « ${detail ?? ''} » exporté.`;
     case 'exportFailed':

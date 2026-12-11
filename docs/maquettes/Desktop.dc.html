@@ -14,62 +14,64 @@
 <style>
 body{margin:0}
 a{color:var(--ds-text-link, #6b4226)}a:hover{color:var(--ds-text-link-hover, #3e2723)}
-.mk-tile{position:relative;display:flex;flex-direction:column;border-radius:var(--ds-radius-lg);border:2px solid transparent;background:var(--ds-background-surface);overflow:hidden;transition:transform var(--ds-duration-instant) var(--ds-ease-standard),box-shadow var(--ds-duration-instant) var(--ds-ease-standard),border-color var(--ds-duration-instant) var(--ds-ease-standard),opacity var(--ds-duration-long) var(--ds-ease-standard)}
+.mk-tile{position:relative;display:flex;flex-direction:column;width:100%;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:default;border-radius:var(--ds-radius-lg);border:2px solid transparent;background:var(--ds-background-surface);overflow:hidden;-webkit-touch-callout:none;user-select:none;touch-action:manipulation;transition:transform var(--ds-duration-instant) var(--ds-ease-standard),box-shadow var(--ds-duration-instant) var(--ds-ease-standard),border-color var(--ds-duration-instant) var(--ds-ease-standard),opacity var(--ds-duration-long) var(--ds-ease-standard)}
+.mk-tile:focus-visible{outline:3px solid var(--ds-focus-ring-color);outline-offset:2px}
 .mk-tile .mk-scene{transition:filter var(--ds-duration-long) var(--ds-ease-standard)}
 .mk-tile.is-hit{transform:scale(1.07);border-color:var(--ds-background-tone-accent-bold);box-shadow:var(--ds-shadow-3);z-index:2}
 .mk-tile.is-picked{border-color:var(--ds-background-action-primary);box-shadow:var(--ds-shadow-2)}
 .mk-tile.is-done .mk-scene{filter:grayscale(.75) brightness(.9)}
 .mk-tile.is-done{opacity:.6}
 .mk-tile.is-out{opacity:.45}
+.mk-tile.is-excluded .mk-scene{filter:grayscale(1) brightness(.85)}
+.mk-tile.is-excluded{opacity:.5;border-style:dashed;border-color:var(--ds-border-strong)}
+.mk-tile.is-editing{cursor:pointer}
+.mk-tile.is-editing:hover{box-shadow:var(--ds-shadow-2)}
+.mk-tile.is-pressing{transform:scale(.95)}
 .mk-reveal-a{animation:mkPopA 560ms var(--ds-ease-emphasized-decelerate)}
 .mk-reveal-b{animation:mkPopB 560ms var(--ds-ease-emphasized-decelerate)}
 .mk-spin .mk-scene{animation:mkShake 120ms linear infinite}
+.mk-scrim{animation:mkFade var(--ds-duration-long) var(--ds-ease-standard)}
+.mk-dialog{animation:mkPopA var(--ds-duration-long) var(--ds-ease-emphasized-decelerate)}
+.mk-announce{animation:mkFade var(--ds-duration-long) var(--ds-ease-standard)}
+.mk-announce-title{animation:mkRise 520ms var(--ds-ease-emphasized-decelerate) both}
+.mk-announce-scene{animation:mkZoom 5s linear both}
+.mk-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @keyframes mkPopA{0%{transform:scale(.86) rotate(-2deg);opacity:.2}60%{transform:scale(1.04) rotate(.6deg);opacity:1}100%{transform:none}}
 @keyframes mkPopB{0%{transform:scale(.86) rotate(-2deg);opacity:.2}60%{transform:scale(1.04) rotate(.6deg);opacity:1}100%{transform:none}}
 @keyframes mkShake{0%{transform:translateX(0)}50%{transform:translateX(2px)}100%{transform:translateX(0)}}
-@media (prefers-reduced-motion: reduce){.mk-tile,.mk-tile .mk-scene{transition:none}.mk-reveal-a,.mk-reveal-b,.mk-spin .mk-scene{animation:none}.mk-tile.is-hit{transform:none}}
+@keyframes mkFade{from{opacity:0}to{opacity:1}}
+@keyframes mkRise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mkZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.mk-tile,.mk-tile .mk-scene{transition:none}.mk-reveal-a,.mk-reveal-b,.mk-spin .mk-scene,.mk-scrim,.mk-dialog,.mk-announce,.mk-announce-title,.mk-announce-scene{animation:none}.mk-tile.is-hit,.mk-tile.is-pressing{transform:none}}
 </style>
 </helmet>
-<div style="box-sizing: border-box; min-height: 100vh; background: var(--ds-body-background-color); color: var(--ds-body-text-color); font-family: var(--font-sans); padding: var(--ds-space-8) var(--ds-space-6) var(--ds-space-12)">
-<div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--ds-space-8)">
+<div style="box-sizing: border-box; min-height: 100vh; background: var(--ds-body-background-color); color: var(--ds-body-text-color); font-family: var(--font-sans)">
 
-<header style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
-<p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">Mario Kart World · courses en 3 tours</p>
-<h1 class="display" style="margin: 0">Tirage de circuits</h1>
-<p class="body-lg" style="margin: 0; color: var(--ds-text-muted); max-width: 680px">Uniquement des circuits complets, jamais de routes. Choisissez une façon de tirer, puis lancez la roulette.</p>
+<rds-header sticky="" menu-label="Menu">
+<a slot="brand" href="#" class="title" style="display: inline-flex; align-items: center; gap: var(--ds-space-2); color: var(--ds-text-default); text-decoration: none"><rds-icon name="refresh-cw" style="color: var(--ds-text-action-tertiary)"></rds-icon>Tirage du circuit</a>
+<rds-flexbox slot="actions" gap="6" align="center" wrap="">
+<rds-segmented-control name="vue" label="Que tirer ?" ref="{{ viewRef }}" style="min-width: 240px">
+<option value="circuits" selected="" data-icon="map-pin">Circuits</option>
+<option value="survie" data-icon="star">Rallyes</option>
+</rds-segmented-control>
+<rds-theme-switcher label="Mode d'affichage" icon-only="" hide-labels="" hide-ambiance=""></rds-theme-switcher>
+<rds-icon-button icon="settings" label="Réglages du tirage" onClick="{{ openSettings }}"></rds-icon-button>
+</rds-flexbox>
+</rds-header>
+
+<main style="box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: var(--ds-space-8) var(--ds-space-6) var(--ds-space-12); display: flex; flex-direction: column; gap: var(--ds-space-8)">
+
+<sc-if value="{{ showDeskCircuits }}" hint-placeholder-val="{{ true }}">
+<header style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2) var(--ds-space-6); align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-1)">
+<p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">Courses en 3 tours · jamais de routes</p>
+<h1 class="display" style="margin: 0">Circuits</h1>
+</div>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ summary }}</p>
 </header>
 
-<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-6); align-items: stretch">
-
-<section aria-label="Réglages du tirage" style="flex: 1 1 320px; max-width: 400px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-space-6); padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface); border: 1px solid var(--ds-border-subtle)">
-<div style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
-<h2 class="title" style="margin: 0">Mode de tirage</h2>
-<rds-segmented-control name="mode" label="Mode de tirage" full="" ref="{{ segRef }}">
-<option value="pure" selected="">Aléatoire</option>
-<option value="unique">Sans doublon</option>
-<option value="least">Moins tirés</option>
-</rds-segmented-control>
-<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ modeHelp }}</p>
-</div>
-<div style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
-<rds-switch name="remix" checked="" ref="{{ remixRef }}">Inclure les 8 tracés alternatifs</rds-switch>
-<rds-switch name="retro" checked="" ref="{{ switchRef }}">Inclure les 10 circuits rétro SNES</rds-switch>
-</div>
-<div style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
-<rds-primary-button size="lg" icon-before="refresh-cw" onClick="{{ draw }}" disabled="{{ drawDisabled }}">Tirer un circuit</rds-primary-button>
-<rds-tertiary-button icon-before="trash-2" onClick="{{ reset }}" disabled="{{ drawDisabled }}">Remettre les compteurs à zéro</rds-tertiary-button>
-</div>
-<div style="display: flex; flex-direction: column; gap: var(--ds-space-1); padding-top: var(--ds-space-4); border-top: 1px solid var(--ds-border-subtle)">
-<p class="label" style="margin: 0">{{ statLine }}</p>
-<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ totalLine }}</p>
-<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
-<p class="helper" style="margin: 0; color: var(--ds-text-warning)">{{ note }}</p>
-</sc-if>
-</div>
-</section>
-
-<section aria-live="polite" aria-label="Circuit tiré" style="flex: 999 1 520px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-space-4); padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface-variant)">
-<div class="{{ stageCls }}">
+<section aria-live="polite" aria-label="Circuit tiré" style="display: flex; flex-wrap: wrap; gap: var(--ds-space-6); align-items: stretch; padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface-variant)">
+<div class="{{ stageCls }}" style="flex: 999 1 520px; min-width: 0">
 <div class="mk-scene" style="position: relative; aspect-ratio: 16 / 9; border-radius: var(--ds-radius-lg); overflow: hidden; background: {{ stage.bg }}; box-shadow: var(--ds-shadow-2)">
 <div aria-hidden="true" style="position: absolute; inset: 0; background: {{ stage.road }}; clip-path: polygon(46% 58%, 54% 58%, 84% 100%, 16% 100%)"></div>
 <div aria-hidden="true" style="position: absolute; left: 49.6%; width: 0.8%; top: 62%; bottom: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.85) 0 10px, transparent 10px 22px)"></div>
@@ -80,13 +82,16 @@ a{color:var(--ds-text-link, #6b4226)}a:hover{color:var(--ds-text-link-hover, #3e
 </sc-if>
 </div>
 </div>
-<div style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-3)">
 <p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">{{ stageKicker }}</p>
 <h2 class="headline" style="margin: 0">{{ stage.name }}</h2>
 <div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2); align-items: center">
 <sc-if value="{{ stage.showMeta }}" hint-placeholder-val="{{ false }}">
 <rds-badge tone="brand">{{ stage.cup }}</rds-badge>
 <rds-badge tone="neutral">{{ stage.countLabel }}</rds-badge>
+</sc-if>
+<sc-if value="{{ stage.isNew }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="success" appearance="bold">Nouveau</rds-badge>
 </sc-if>
 <sc-if value="{{ stage.retro }}" hint-placeholder-val="{{ false }}">
 <rds-badge tone="accent" appearance="bold">Rétro SNES</rds-badge>
@@ -98,52 +103,308 @@ a{color:var(--ds-text-link, #6b4226)}a:hover{color:var(--ds-text-link-hover, #3e
 <p class="body" style="margin: 0; color: var(--ds-text-muted)">Lancez un tirage pour découvrir le prochain circuit.</p>
 </sc-if>
 </div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: var(--ds-space-2); padding-top: var(--ds-space-4)">
+<rds-primary-button size="lg" icon-before="{{ drawCourseBtn.icon }}" onClick="{{ drawCourseBtn.action }}" disabled="{{ drawCourseBtn.disabled }}">{{ drawCourseBtn.label }}</rds-primary-button>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ statLine }}</p>
+</div>
 </div>
 </section>
-</div>
 
 <section aria-label="Tous les circuits" style="display: flex; flex-direction: column; gap: var(--ds-space-4)">
-<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2); align-items: baseline; justify-content: space-between">
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2) var(--ds-space-4); align-items: center; justify-content: space-between">
 <h2 class="headline" style="margin: 0">Les circuits en jeu</h2>
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-3); align-items: center">
+<sc-if value="{{ hasNew }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="success" dot="">{{ newLine }}</rds-badge>
+</sc-if>
 <p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ poolLine }}</p>
 </div>
+</div>
+<sc-if value="{{ editExcl }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: var(--ds-space-3); align-items: center; padding: var(--ds-space-3) var(--ds-space-4); border-radius: var(--ds-input-radius); background: var(--ds-background-tone-brand); color: var(--ds-text-tone-brand)">
+<rds-icon name="eye-off" style="flex-shrink: 0"></rds-icon>
+<p class="body" style="margin: 0; flex-grow: 1">Cliquez sur un circuit pour l'exclure du tirage ou le réintégrer. Au moins un circuit reste toujours en jeu.</p>
+<rds-secondary-button size="sm" icon-before="check" onClick="{{ drawCourseBtn.action }}">Terminer la sélection</rds-secondary-button>
+</div>
+</sc-if>
 <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--ds-space-4)">
 <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="12">
-<li class="{{ t.cls }}">
-<div class="mk-scene" style="position: relative; aspect-ratio: 16 / 10; background: {{ t.bg }}">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: {{ t.road }}; clip-path: polygon(46% 58%, 54% 58%, 84% 100%, 16% 100%)"></div>
+<li style="display: flex">
+<button type="button" class="{{ t.cls }}" aria-pressed="{{ t.pressed }}" aria-label="{{ t.aria }}" onClick="{{ t.click }}" onPointerDown="{{ t.down }}" onPointerUp="{{ t.up }}" onPointerLeave="{{ t.up }}" onPointerCancel="{{ t.up }}" onContextMenu="{{ t.menu }}">
+<span class="mk-scene" style="position: relative; display: block; aspect-ratio: 16 / 10; background: {{ t.bg }}">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: {{ t.road }}; clip-path: polygon(46% 58%, 54% 58%, 84% 100%, 16% 100%)"></span>
 <sc-if value="{{ t.showCount }}" hint-placeholder-val="{{ false }}">
 <span class="caption" style="position: absolute; top: var(--ds-space-2); right: var(--ds-space-2); padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-full); background: var(--ds-background-tone-neutral-bold); color: var(--ds-text-tone-neutral-bold)">{{ t.countLabel }}</span>
 </sc-if>
 <sc-if value="{{ t.done }}" hint-placeholder-val="{{ false }}">
 <span style="position: absolute; top: var(--ds-space-2); left: var(--ds-space-2); display: inline-flex; padding: 4px; border-radius: var(--ds-radius-full); background: var(--ds-background-tone-success-bold); color: var(--ds-text-tone-success-bold)"><rds-icon name="check" label="Déjà tiré dans ce cycle"></rds-icon></span>
 </sc-if>
-</div>
-<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3)">
+<sc-if value="{{ t.isNew }}" hint-placeholder-val="{{ false }}">
+<span class="caption" style="position: absolute; left: var(--ds-space-2); bottom: var(--ds-space-2); padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-full); background: var(--ds-background-tone-success-bold); color: var(--ds-text-tone-success-bold)">Nouveau</span>
+</sc-if>
+</span>
+<sc-if value="{{ t.excluded }}" hint-placeholder-val="{{ false }}">
+<span class="caption" style="position: absolute; left: var(--ds-space-2); top: var(--ds-space-2); display: inline-flex; gap: 4px; align-items: center; padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-full); background: var(--ds-background-tone-neutral-bold); color: var(--ds-text-tone-neutral-bold)"><rds-icon name="eye-off"></rds-icon>Exclu</span>
+</sc-if>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3)">
 <span class="label">{{ t.name }}</span>
 <span class="caption" style="color: var(--ds-text-muted)">{{ t.cup }}</span>
+</span>
+</button>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{ showLongPressTip }}" hint-placeholder-val="{{ true }}">
+<p class="caption" style="margin: 0; color: var(--ds-text-muted)">Astuce : un appui long sur un circuit l'exclut du tirage.</p>
+</sc-if>
+</section>
+
+<section aria-label="Derniers circuits" style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<h2 class="title" style="margin: 0">Derniers circuits</h2>
+<sc-if value="{{ noHistory }}" hint-placeholder-val="{{ true }}">
+<p class="body" style="margin: 0; color: var(--ds-text-muted)">Aucun tirage pour l'instant.</p>
+</sc-if>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--ds-space-2) var(--ds-space-4)">
+<sc-for list="{{ history }}" as="h" hint-placeholder-count="0">
+<li style="display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-2); border-radius: var(--ds-input-radius); background: var(--ds-background-surface-variant)">
+<div aria-hidden="true" style="width: 72px; flex-shrink: 0; aspect-ratio: 16 / 10; border-radius: var(--ds-radius-xs); background: {{ h.bg }}"></div>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span class="label">{{ h.name }}</span>
+<span class="caption" style="color: var(--ds-text-muted)">{{ h.cup }}</span>
 </div>
+<span class="caption" style="color: var(--ds-text-muted)">{{ h.num }}</span>
+</li>
+</sc-for>
+</ol>
+</section>
+</sc-if>
+
+<sc-if value="{{ showSurvie }}" hint-placeholder-val="{{ false }}">
+<header style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2) var(--ds-space-6); align-items: flex-end; justify-content: space-between">
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-1)">
+<p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">Mode Survie · 6 courses d'affilée</p>
+<h1 class="display" style="margin: 0">Rallyes</h1>
+</div>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">Même mode de tirage que les circuits, compteurs à part.</p>
+</header>
+
+<section aria-live="polite" aria-label="Rallye tiré" style="display: flex; flex-wrap: wrap; gap: var(--ds-space-6); align-items: stretch; padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface-variant)">
+<div class="{{ rallyCls }}" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-4)">
+<div class="mk-scene" style="position: relative; aspect-ratio: 16 / 6; border-radius: var(--ds-radius-lg); overflow: hidden; background: {{ rallyStage.bg }}; box-shadow: var(--ds-shadow-2)">
+<sc-if value="{{ rallyStage.empty }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center">
+<span class="title" style="padding: var(--ds-space-2) var(--ds-space-4); border-radius: var(--ds-radius-full); background: var(--ds-background-surface); color: var(--ds-text-default); box-shadow: var(--ds-shadow-1)">?</span>
+</div>
+</sc-if>
+</div>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-2) var(--ds-space-4)">
+<sc-for list="{{ rallyStage.stops }}" as="st" hint-placeholder-count="0">
+<li style="display: flex; align-items: center; gap: var(--ds-space-2); min-width: 0">
+<span aria-hidden="true" style="width: 44px; flex-shrink: 0; aspect-ratio: 16 / 10; border-radius: 4px; background: {{ st.bg }}"></span>
+<span style="display: flex; flex-direction: column; min-width: 0">
+<span class="caption" style="color: var(--ds-text-muted)">{{ st.label }}</span>
+<span class="label">{{ st.name }}</span>
+</span>
+</li>
+</sc-for>
+</ol>
+</div>
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<p class="caption" style="margin: 0; color: var(--ds-text-muted); text-transform: uppercase">{{ rallyStage.kicker }}</p>
+<h2 class="headline" style="margin: 0">{{ rallyStage.name }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2); align-items: center">
+<sc-if value="{{ rallyStage.showMeta }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="brand">{{ rallyStage.cup }}</rds-badge>
+<rds-badge tone="neutral">{{ rallyStage.countLabel }}</rds-badge>
+</sc-if>
+<sc-if value="{{ rallyStage.isNew }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="success" appearance="bold">Nouveau</rds-badge>
+</sc-if>
+<sc-if value="{{ rallyStage.empty }}" hint-placeholder-val="{{ true }}">
+<p class="body" style="margin: 0; color: var(--ds-text-muted)">{{ rallyStage.hint }}</p>
+</sc-if>
+</div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: var(--ds-space-2); padding-top: var(--ds-space-4)">
+<rds-primary-button size="lg" icon-before="{{ rallyBtn.icon }}" onClick="{{ rallyBtn.action }}" disabled="{{ rallyBtn.disabled }}">{{ rallyBtn.label }}</rds-primary-button>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ rallyStat }}</p>
+</div>
+</div>
+</section>
+
+<section aria-label="Tous les rallyes" style="display: flex; flex-direction: column; gap: var(--ds-space-4)">
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2) var(--ds-space-4); align-items: center; justify-content: space-between">
+<h2 class="headline" style="margin: 0">Les 14 rallyes</h2>
+<sc-if value="{{ hasRallyNew }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="success" dot="">{{ rallyNewLine }}</rds-badge>
+</sc-if>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ds-space-4)">
+<sc-for list="{{ rallies }}" as="r" hint-placeholder-count="6">
+<li class="{{ r.cls }}">
+<span class="mk-scene" aria-hidden="true" style="position: relative; display: block; aspect-ratio: 16 / 6; background: {{ r.bg }}">
+<sc-if value="{{ r.showCount }}" hint-placeholder-val="{{ false }}">
+<span class="caption" style="position: absolute; top: var(--ds-space-2); right: var(--ds-space-2); padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-full); background: var(--ds-background-tone-neutral-bold); color: var(--ds-text-tone-neutral-bold)">{{ r.countLabel }}</span>
+</sc-if>
+<sc-if value="{{ r.done }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; top: var(--ds-space-2); left: var(--ds-space-2); display: inline-flex; padding: 4px; border-radius: var(--ds-radius-full); background: var(--ds-background-tone-success-bold); color: var(--ds-text-tone-success-bold)"><rds-icon name="check" label="Déjà tiré dans ce cycle"></rds-icon></span>
+</sc-if>
+<sc-if value="{{ r.isNew }}" hint-placeholder-val="{{ false }}">
+<span class="caption" style="position: absolute; left: var(--ds-space-2); bottom: var(--ds-space-2); padding: 2px var(--ds-space-2); border-radius: var(--ds-radius-full); background: var(--ds-background-tone-success-bold); color: var(--ds-text-tone-success-bold)">Nouveau</span>
+</sc-if>
+</span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-3)">
+<span class="label">{{ r.name }}</span>
+<span class="caption" style="color: var(--ds-text-muted)">{{ r.ends }}</span>
+<span class="caption" style="color: var(--ds-text-muted)">{{ r.update }}</span>
+</span>
 </li>
 </sc-for>
 </ul>
 </section>
 
-<section aria-label="Historique" style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
-<h2 class="title" style="margin: 0">Derniers tirages</h2>
-<sc-if value="{{ noHistory }}" hint-placeholder-val="{{ true }}">
-<p class="body" style="margin: 0; color: var(--ds-text-muted)">Aucun tirage pour l'instant.</p>
+<section aria-label="Derniers rallyes" style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<h2 class="title" style="margin: 0">Derniers rallyes</h2>
+<sc-if value="{{ noRallyHistory }}" hint-placeholder-val="{{ true }}">
+<p class="body" style="margin: 0; color: var(--ds-text-muted)">Aucun rallye tiré pour l'instant.</p>
 </sc-if>
-<ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ds-space-2)">
-<sc-for list="{{ history }}" as="h" hint-placeholder-count="0">
-<li class="label" style="display: inline-flex; gap: var(--ds-space-2); align-items: center; padding: var(--ds-space-1) var(--ds-space-3); border-radius: var(--ds-radius-full); background: var(--ds-background-surface-variant); color: var(--ds-text-default)"><span style="color: var(--ds-text-muted)">{{ h.num }}</span>{{ h.name }}</li>
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--ds-space-2) var(--ds-space-4)">
+<sc-for list="{{ rallyHistory }}" as="h" hint-placeholder-count="0">
+<li style="display: flex; align-items: center; gap: var(--ds-space-3); padding: var(--ds-space-2); border-radius: var(--ds-input-radius); background: var(--ds-background-surface-variant)">
+<div aria-hidden="true" style="width: 96px; flex-shrink: 0; aspect-ratio: 16 / 6; border-radius: var(--ds-radius-xs); background: {{ h.bg }}"></div>
+<div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+<span class="label">{{ h.name }}</span>
+<span class="caption" style="color: var(--ds-text-muted)">{{ h.ends }}</span>
+</div>
+<span class="caption" style="color: var(--ds-text-muted)">{{ h.num }}</span>
+</li>
 </sc-for>
 </ol>
 </section>
+</sc-if>
 
+</main>
+</div>
+
+<rds-drawer heading="Réglages" placement="end" ref="{{ drawerRef }}">
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-6)">
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
+<h3 class="label" style="margin: 0">Mode de tirage</h3>
+<rds-segmented-control name="mode" label="Mode de tirage" full="" ref="{{ segRef }}">
+<option value="pure" selected="">Aléatoire</option>
+<option value="unique">Sans doublon</option>
+<option value="least">Moins tirés</option>
+</rds-segmented-control>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ modeHelp }}</p>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">S'applique aux circuits comme aux rallyes.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<h3 class="label" style="margin: 0">Circuits</h3>
+<rds-switch name="remix" checked="" ref="{{ remixRef }}">Inclure les 8 tracés alternatifs</rds-switch>
+<rds-switch name="retro" checked="" ref="{{ switchRef }}">Inclure les 10 circuits rétro SNES</rds-switch>
+<rds-switch name="exclure" ref="{{ editRef }}">Choisir les circuits à exclure</rds-switch>
+<sc-if value="{{ hasExcluded }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-2)">
+<span class="helper" style="color: var(--ds-text-muted)">{{ excludedLine }}</span>
+<rds-tertiary-button size="sm" icon-before="refresh-cw" onClick="{{ resetExclusions }}">Tout réintégrer</rds-tertiary-button>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-3)">
+<h3 class="label" style="margin: 0">Expérience</h3>
+<rds-switch name="sons" checked="" ref="{{ soundRef }}">Sons de la roulette</rds-switch>
+<rds-switch name="annonce" checked="" ref="{{ announceRef }}">Annonce en plein écran</rds-switch>
+<rds-switch name="secouer" ref="{{ shakeRef }}">Secouer l'appareil pour tirer</rds-switch>
+<rds-switch name="ecran" ref="{{ wakeRef }}">Garder l'écran allumé</rds-switch>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">La secousse ne fonctionne que sur téléphone ou tablette.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-2)">
+<h3 class="label" style="margin: 0">Affichage</h3>
+<rds-theme-switcher label="Ambiance" hide-mode="" hide-labels="" full=""></rds-theme-switcher>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">Le mode clair ou sombre se règle depuis l'en-tête.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-1); padding-top: var(--ds-space-4); border-top: 1px solid var(--ds-border-subtle)">
+<p class="label" style="margin: 0">{{ statLine }}</p>
+<p class="helper" style="margin: 0; color: var(--ds-text-muted)">{{ totalLine }}</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: var(--ds-space-1)">
+<h3 class="label" style="margin: 0 0 var(--ds-space-1)">Vos données</h3>
+<rds-tertiary-button icon-before="download" onClick="{{ exportData }}">Exporter mes données</rds-tertiary-button>
+<rds-tertiary-button icon-before="cloud-upload" onClick="{{ pickImport }}" disabled="{{ busyDisabled }}">Importer des données</rds-tertiary-button>
+<rds-tertiary-button icon-before="trash-2" onClick="{{ reset }}" disabled="{{ busyDisabled }}">Remettre les compteurs à zéro</rds-tertiary-button>
 </div>
 </div>
+</rds-drawer>
+
+<input type="file" accept="application/json,.json" class="mk-visually-hidden" tabindex="-1" aria-hidden="true" ref="{{ fileRef }}" onChange="{{ onFile }}">
+
+<sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+<div class="mk-scrim" aria-hidden="true" onClick="{{ cancelImport }}" style="position: fixed; inset: 0; z-index: 30; background: var(--ds-background-scrim, rgba(27, 22, 19, 0.5))"></div>
+<div style="position: fixed; inset: 0; z-index: 31; display: flex; align-items: center; justify-content: center; padding: var(--ds-space-6); pointer-events: none">
+<section class="mk-dialog" role="alertdialog" aria-modal="true" aria-labelledby="mk-confirm-title" style="pointer-events: auto; width: 100%; max-width: 440px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ds-space-4); padding: var(--ds-space-6); border-radius: var(--ds-radius-xl); background: var(--ds-background-surface); box-shadow: var(--ds-shadow-3)">
+<h2 id="mk-confirm-title" class="title" style="margin: 0">Remplacer vos données ?</h2>
+<p class="body" style="margin: 0; color: var(--ds-text-muted)">{{ confirmText }}</p>
+<div style="display: flex; justify-content: flex-end; gap: var(--ds-space-2)">
+<rds-tertiary-button onClick="{{ cancelImport }}">Annuler</rds-tertiary-button>
+<rds-primary-button icon-before="cloud-upload" onClick="{{ confirmImport }}">Remplacer</rds-primary-button>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{ announcing }}" hint-placeholder-val="{{ false }}">
+<section class="mk-announce" role="dialog" aria-modal="true" aria-label="Résultat du tirage" onClick="{{ closeAnnounce }}" style="position: fixed; inset: 0; z-index: 40; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; background: var(--ds-background-inverse, #2d211b)">
+<div class="mk-announce-scene" aria-hidden="true" style="position: absolute; inset: 0; background: {{ ann.bg }}">
+<div style="position: absolute; inset: 0; background: {{ ann.road }}; clip-path: polygon(47% 56%, 53% 56%, 80% 100%, 20% 100%)"></div>
+<sc-if value="{{ annCourse }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 49.7%; width: 0.6%; top: 60%; bottom: 0; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.85) 0 18px, transparent 18px 38px)"></div>
+</sc-if>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(27, 22, 19, 0.88) 85%)"></div>
+<div class="mk-announce-title" style="position: relative; box-sizing: border-box; width: 100%; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--ds-space-4); padding: var(--ds-space-8) var(--ds-space-6) var(--ds-space-12); color: var(--ds-text-inverse, #f5ebdd)">
+<sc-if value="{{ annCourse }}" hint-placeholder-val="{{ true }}">
+<p class="label" style="margin: 0; text-transform: uppercase; letter-spacing: 0.08em">Prochaine course</p>
+</sc-if>
+<sc-if value="{{ annRally }}" hint-placeholder-val="{{ false }}">
+<p class="label" style="margin: 0; text-transform: uppercase; letter-spacing: 0.08em">Survie · prochain rallye</p>
+</sc-if>
+<h2 class="display" style="margin: 0; font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1">{{ ann.name }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: var(--ds-space-2)">
+<rds-badge tone="brand" appearance="bold">{{ ann.cup }}</rds-badge>
+<sc-if value="{{ ann.isNew }}" hint-placeholder-val="{{ false }}">
+<rds-badge tone="success" appearance="bold">Nouveau</rds-badge>
+</sc-if>
+</div>
+<sc-if value="{{ annRally }}" hint-placeholder-val="{{ false }}">
+<ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-2) var(--ds-space-4); max-width: 900px">
+<sc-for list="{{ ann.stops }}" as="st" hint-placeholder-count="6">
+<li style="display: flex; align-items: center; gap: var(--ds-space-2); min-width: 0">
+<span aria-hidden="true" style="width: 56px; flex-shrink: 0; aspect-ratio: 16 / 10; border-radius: 6px; background: {{ st.bg }}"></span>
+<span style="display: flex; flex-direction: column; min-width: 0">
+<span class="caption" style="opacity: 0.8">{{ st.label }}</span>
+<span class="label">{{ st.name }}</span>
+</span>
+</li>
+</sc-for>
+</ol>
+</sc-if>
+<div style="display: flex; align-items: center; gap: var(--ds-space-3); margin-top: var(--ds-space-2)">
+<rds-secondary-button icon-before="check" onClick="{{ closeAnnounce }}">C'est parti</rds-secondary-button>
+<span class="caption" style="opacity: 0.85">ou cliquez n'importe où</span>
+</div>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ hasNote }}" hint-placeholder-val="{{ false }}">
+<div role="status" class="helper" style="position: fixed; z-index: 50; right: var(--ds-space-6); bottom: var(--ds-space-6); max-width: 360px; padding: var(--ds-space-3) var(--ds-space-4); border-radius: var(--ds-input-radius); background: var(--ds-background-inverse, #2d211b); color: var(--ds-text-inverse, #f5ebdd); box-shadow: var(--ds-shadow-3)">{{ note }}</div>
+</sc-if>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2900}}'>
 var MK_ROAD = '#4a4a4a';
 var MK_COURSES = [
   { id: 'mbc', name: 'Circuit Mario Bros.', cup: 'Coupe Champignon', sky1: '#6fbfee', sky2: '#d6efff', ground: '#4caf50', sun: '#ffd54f' },
@@ -176,14 +437,14 @@ var MK_COURSES = [
   { id: 'cch', name: 'Chemin du chêne', cup: 'Coupe Spéciale', sky1: '#8ac6e6', sky2: '#e9f6fc', ground: '#7a9a4a', sun: '#ffe082' },
   { id: 'cma', name: 'Circuit Mario', cup: 'Coupe Spéciale', sky1: '#79c3e6', sky2: '#e3f4fb', ground: '#43a047', sun: '#ffd54f' },
   { id: 'rac', name: 'Route Arc-en-ciel', cup: 'Coupe Spéciale', sky1: '#0e0a24', sky2: '#3a2b6e', ground: '#1a1440', sun: '#fff6c8', road: 'linear-gradient(90deg, #ff5c5c, #ffb347, #ffe66d, #7bd389, #5ab9ea, #a78bfa)' },
-  { id: 'mbc2', name: 'Circuit Mario Bros. 2', cup: 'Tracé alternatif', remix: true, sky1: '#6fbfee', sky2: '#d6efff', ground: '#4caf50', sun: '#ffd54f' },
-  { id: 'dso2', name: 'Désert du soleil 2', cup: 'Tracé alternatif', remix: true, sky1: '#ff9f43', sky2: '#ffe0a3', ground: '#e2a95b', sun: '#fff3b0' },
-  { id: 'sma2', name: 'Souk Maskass 2', cup: 'Tracé alternatif', remix: true, sky1: '#f4a261', sky2: '#ffd9a8', ground: '#c68b59', sun: '#fff1c1' },
-  { id: 'swa2', name: 'Stade Wario 2', cup: 'Tracé alternatif', remix: true, sky1: '#f6c94b', sky2: '#fff6c2', ground: '#8b5e3c', sun: '#ffffff' },
-  { id: 'bvo2', name: 'Bateau volant 2', cup: 'Tracé alternatif', remix: true, sky1: '#5f9ed6', sky2: '#cfe6fa', ground: '#5b4636', sun: '#ffe082', road: '#7a5a3a' },
-  { id: 'adk2', name: 'Alpes DK 2', cup: 'Tracé alternatif', remix: true, sky1: '#a9d4f2', sky2: '#f2f9ff', ground: '#e9eff5', sun: '#fff8d6', road: '#6f7c88' },
-  { id: 'pko2', name: 'Plage Koopa 2', cup: 'Tracé alternatif', remix: true, sky1: '#6fd0f3', sky2: '#e0f7ff', ground: '#f2d79b', sun: '#ffe066', road: '#c9a96e' },
-  { id: 'cfs2', name: 'Cité Fleur-de-sel 2', cup: 'Tracé alternatif', remix: true, sky1: '#94d0d3', sky2: '#f1faee', ground: '#d4c5a9', sun: '#ffe082' },
+  { id: 'mbc2', name: 'Circuit Mario Bros. 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#6fbfee', sky2: '#d6efff', ground: '#4caf50', sun: '#ffd54f' },
+  { id: 'dso2', name: 'Désert du soleil 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#ff9f43', sky2: '#ffe0a3', ground: '#e2a95b', sun: '#fff3b0' },
+  { id: 'sma2', name: 'Souk Maskass 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#f4a261', sky2: '#ffd9a8', ground: '#c68b59', sun: '#fff1c1' },
+  { id: 'swa2', name: 'Stade Wario 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#f6c94b', sky2: '#fff6c2', ground: '#8b5e3c', sun: '#ffffff' },
+  { id: 'bvo2', name: 'Bateau volant 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#5f9ed6', sky2: '#cfe6fa', ground: '#5b4636', sun: '#ffe082', road: '#7a5a3a' },
+  { id: 'adk2', name: 'Alpes DK 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#a9d4f2', sky2: '#f2f9ff', ground: '#e9eff5', sun: '#fff8d6', road: '#6f7c88' },
+  { id: 'pko2', name: 'Plage Koopa 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#6fd0f3', sky2: '#e0f7ff', ground: '#f2d79b', sun: '#ffe066', road: '#c9a96e' },
+  { id: 'cfs2', name: 'Cité Fleur-de-sel 2', cup: 'Tracé alternatif', remix: true, isNew: true, sky1: '#94d0d3', sky2: '#f1faee', ground: '#d4c5a9', sun: '#ffe082' },
   { id: 'smc1', name: 'SNES Circuit Mario 1', cup: 'Rétro SNES', retro: true, sky1: '#8fd4ff', sky2: '#e3f4ff', ground: '#e0b070', sun: '#ffe066', road: '#8c8c8c' },
   { id: 'smc2', name: 'SNES Circuit Mario 2', cup: 'Rétro SNES', retro: true, sky1: '#8fd4ff', sky2: '#e3f4ff', ground: '#d9a35f', sun: '#ffe066', road: '#8c8c8c' },
   { id: 'smc3', name: 'SNES Circuit Mario 3', cup: 'Rétro SNES', retro: true, sky1: '#8fd4ff', sky2: '#e3f4ff', ground: '#cf9a55', sun: '#ffe066', road: '#8c8c8c' },
@@ -197,6 +458,24 @@ var MK_COURSES = [
 ];
 var MK_BY_ID = {};
 MK_COURSES.forEach(function (c) { MK_BY_ID[c.id] = c; });
+var MK_RALLIES = [
+  { id: 'turbo', name: 'Rallye Turbo', stops: ['dso', 'mbc', 'mch', 'pmm', 'cma', 'cch'] },
+  { id: 'glace', name: 'Rallye Glace', stops: ['cso', 'pob', 'gpi', 'ccc', 'spe', 'tro'] },
+  { id: 'lune', name: 'Rallye Lune', stops: ['cbw', 'uto', 'pmm', 'gpi', 'ccc', 'ssa'] },
+  { id: 'epines', name: 'Rallye Épines', stops: ['cbo', 'pob', 'adk', 'cfs', 'ppe', 'gwa'] },
+  { id: 'cerises', name: 'Rallye Cerises', stops: ['ppe', 'jdd', 'pko', 'sdk', 'mtt', 'dso'] },
+  { id: 'gland', name: 'Rallye Gland', stops: ['uto', 'swa', 'mch', 'spe', 'ccc', 'adk'] },
+  { id: 'nuage', name: 'Rallye Nuage', stops: ['bvo', 'sma', 'mbc', 'tro', 'ssa', 'bqa'] },
+  { id: 'coeur', name: 'Rallye Cœur', stops: ['sma', 'bvo', 'fos', 'cma', 'pmm', 'spe'] },
+  { id: 'foreuse', name: 'Rallye Foreuse', update: '1.7.0', stops: ['gwa', 'adk', 'gpi', 'cma', 'fos', 'cbw'] },
+  { id: 'boomerang', name: 'Rallye Boomerang', update: '1.7.0', stops: ['cfs', 'ccc', 'pmm', 'mch', 'mbc', 'mtt'] },
+  { id: 'helice', name: 'Rallye Hélice', update: '1.8.0', stops: ['cch', 'cbo', 'gpi', 'pmm', 'uto', 'bvo'] },
+  { id: 'navet', name: 'Rallye Navet', update: '1.8.0', stops: ['adk', 'ccc', 'spe', 'mch', 'swa', 'sma'] },
+  { id: 'plume', name: 'Rallye Plume', update: '1.9.0', isNew: true, stops: ['mbc', 'swa', 'uto', 'cma', 'cch', 'cbo'] },
+  { id: 'maneki', name: 'Rallye Maneki-Neko', update: '1.9.0', isNew: true, stops: ['bqa', 'cfs', 'ccc', 'gpi', 'pob', 'cso'] }
+];
+var MK_RALLY_BY_ID = {};
+MK_RALLIES.forEach(function (r) { MK_RALLY_BY_ID[r.id] = r; });
 var MK_STORE = 'mkw-tirage-v1';
 var MK_MODES = {
   pure: { label: 'Aléatoire', help: 'Chaque circuit a la même chance à chaque tirage, même s’il vient de sortir.' },
@@ -209,47 +488,148 @@ function mkScene(c) {
     + 'linear-gradient(180deg, ' + c.sky1 + ' 0%, ' + c.sky2 + ' 58%, transparent 58%), '
     + 'linear-gradient(180deg, ' + c.ground + ' 0%, color-mix(in srgb, ' + c.ground + ' 70%, #000) 100%)';
 }
+/* Bandeau d'un rallye : les six circuits côte à côte, ciel au-dessus, sol en dessous. */
+function mkStrip(r) {
+  var sky = [], ground = [];
+  r.stops.forEach(function (id, i) {
+    var c = MK_BY_ID[id] || MK_COURSES[0];
+    var a = (i * 100 / 6).toFixed(3) + '%', b = ((i + 1) * 100 / 6).toFixed(3) + '%';
+    sky.push(c.sky1 + ' ' + a, c.sky2 + ' ' + b);
+    ground.push(c.ground + ' ' + a, c.ground + ' ' + b);
+  });
+  return 'linear-gradient(90deg, rgba(255,255,255,0.55) 0 0.4%, transparent 0.4% 16.27%, rgba(255,255,255,0.55) 16.27% 16.93%, transparent 16.93% 32.93%, rgba(255,255,255,0.55) 32.93% 33.6%, transparent 33.6% 49.6%, rgba(255,255,255,0.55) 49.6% 50.27%, transparent 50.27% 66.27%, rgba(255,255,255,0.55) 66.27% 66.93%, transparent 66.93% 82.93%, rgba(255,255,255,0.55) 82.93% 83.6%, transparent 83.6% 99.6%, rgba(255,255,255,0.55) 99.6%) 0 0 / 100% 100% no-repeat, '
+    + 'linear-gradient(90deg, ' + sky.join(', ') + ') 0 0 / 100% 58% no-repeat, '
+    + 'linear-gradient(90deg, ' + ground.join(', ') + ') 0 100% / 100% 42% no-repeat';
+}
+function mkRoute(r) { return r.stops.map(function (id) { return MK_BY_ID[id] ? MK_BY_ID[id].name : id; }).join(' → '); }
 function mkPlural(n, one, many) { return n + ' ' + (n > 1 ? many : one); }
+function mkBuzz(ms) { try { if (navigator.vibrate) { navigator.vibrate(ms); } } catch (e) { /* pas de vibration */ } }
+var MK_AUDIO = null;
+function mkAudio() {
+  try {
+    if (!MK_AUDIO) { var Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) { return null; } MK_AUDIO = new Ctx(); }
+    if (MK_AUDIO.state === 'suspended') { MK_AUDIO.resume(); }
+    return MK_AUDIO;
+  } catch (e) { return null; }
+}
+/* Sons de repli synthétisés (originaux) : un clic par saut de la roulette, un petit arpège à l'arrivée. */
+function mkTick(p) {
+  var ctx = mkAudio(); if (!ctx) { return; }
+  var t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(1100 - 380 * p, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+  o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.06);
+}
+function mkFanfare() {
+  var ctx = mkAudio(); if (!ctx) { return; }
+  [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+    var t = ctx.currentTime + i * 0.09, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = i === 3 ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + (i === 3 ? 0.5 : 0.22));
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.55);
+  });
+}
+function mkReduced() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } }
 
 class Component extends DCLogic {
   constructor() {
     super(...arguments);
-    this.state = { mode: 'pure', retro: true, remix: true, counts: {}, used: [], history: [], total: 0, spinning: false, hit: null, picked: null, flip: false, note: '' };
+    this.state = {
+      mode: 'pure', retro: true, remix: true, excluded: [],
+      counts: {}, used: [], history: [], total: 0,
+      spinning: false, spinKind: null, hit: null, picked: null, flip: false,
+      rallyCounts: {}, rallyUsed: [], rallyHistory: [], rallyTotal: 0, rallyHit: null, rallyPicked: null, rallyFlip: false, lastKind: 'course',
+      note: '', view: 'circuits', settings: false, editExcl: false, pressing: null,
+      pendingImport: null,
+      sound: true, announce: true, shake: false, wakeLock: false, announcing: false
+    };
     this._timers = [];
+    this._noteTimer = null;
     var self = this;
     this.draw = function () { self.startDraw(); };
-    this.reset = function () {
-      self.setState({ counts: {}, used: [], history: [], total: 0, picked: null, note: '' }, function () { self.save(); });
+    this.drawRally = function () { self.startRallyDraw(); };
+    this.openSettings = function () {
+      self.setState({ settings: true });
+      try { if (self._drawer && self._drawer.show) { self._drawer.show(); } } catch (e) { /* tiroir indisponible */ }
     };
-    this.segRef = function (el) {
-      self._seg = el;
+    this.closeSettings = function () { self.setState({ settings: false }); self.closeDrawer(); };
+    /* Bureau : les réglages vivent dans un rds-drawer. */
+    this.drawerRef = function (el) {
+      self._drawer = el;
+      if (!el || el.__mk) { return; }
+      el.__mk = true;
+      var onClose = function () { if (self.state.settings) { self.setState({ settings: false }); } };
+      ['rds-dialog:close', 'rds-drawer:close', 'close'].forEach(function (ev) { el.addEventListener(ev, onClose); });
+    };
+    this.reset = function () {
+      self.setState({ counts: {}, used: [], history: [], total: 0, picked: null, rallyCounts: {}, rallyUsed: [], rallyHistory: [], rallyTotal: 0, rallyPicked: null }, function () { self.save(); self.flash('Compteurs remis à zéro.'); });
+    };
+    this.resetExclusions = function () {
+      self.setState({ excluded: [] }, function () { self.save(); self.flash('Tous les circuits sont de nouveau en jeu.'); });
+    };
+    this.finishEdit = function () { self.setState({ editExcl: false }); };
+    this.exportData = function () { self.doExport(); };
+    this.pickImport = function () { if (self._file) { self._file.value = ''; self._file.click(); } };
+    this.fileRef = function (el) { self._file = el; };
+    this.onFile = function (e) { self.readImport(e && e.target && e.target.files ? e.target.files[0] : null); };
+    this.cancelImport = function () { self.setState({ pendingImport: null }); };
+    this.confirmImport = function () { self.applyImport(); };
+    this.closeAnnounce = function () { clearTimeout(self._annTimer); self.setState({ announcing: false }); };
+    this._onMotion = function (e) { self.handleMotion(e); };
+    this._onVisible = function () {
+      if (document.visibilityState === 'visible' && self.state.wakeLock && !self._lock) { self.lockOn(true); }
+    };
+    this.segRef = this.makeSegRef('_seg', 'mode', function (v) { return !!MK_MODES[v]; });
+    this.viewRef = this.makeSegRef('_view', 'view', function (v) { return v === 'circuits' || v === 'historique' || v === 'survie'; });
+    this.switchRef = this.makeSwitchRef('_sw', 'retro');
+    this.remixRef = this.makeSwitchRef('_rx', 'remix');
+    this.editRef = this.makeSwitchRef('_ed', 'editExcl', function (on) {
+      if (on) { self.setState({ settings: false, view: 'circuits' }); self.closeDrawer(); }
+    });
+    this.soundRef = this.makeSwitchRef('_so', 'sound', function (on) { if (on) { mkTick(0.5); } });
+    this.announceRef = this.makeSwitchRef('_an', 'announce');
+    this.shakeRef = this.makeSwitchRef('_sh', 'shake', function (on) { if (!on) { self.motionOff(); } }, function (on) { if (on) { self.motionOn(true); } });
+    this.wakeRef = this.makeSwitchRef('_wk', 'wakeLock', function (on) { if (on) { self.lockOn(false); } else { self.lockOff(); } });
+  }
+
+  closeDrawer() {
+    try { if (this._drawer && this._drawer.close && this._drawer.hasAttribute('open')) { this._drawer.close(); } } catch (e) { /* tiroir indisponible */ }
+  }
+
+  makeSegRef(slot, key, valid, cast) {
+    var self = this;
+    return function (el) {
+      self[slot] = el;
       if (!el || el.__mk) { return; }
       el.__mk = true;
       var onChange = function (e) {
-        var v = (e && e.detail && e.detail.value) || el.value;
-        if (v && MK_MODES[v] && v !== self.state.mode) { self.setState({ mode: v, note: '' }, function () { self.save(); }); }
+        var raw = (e && e.detail && e.detail.value) || el.value;
+        if (!raw || !valid(raw)) { return; }
+        var v = cast ? cast(raw) : raw;
+        if (v !== self.state[key]) {
+          var patch = {}; patch[key] = v;
+          self.setState(patch, function () { self.save(); });
+        }
       };
       el.addEventListener('change', onChange);
       el.addEventListener('rds-segmented-control:change', onChange);
       self.syncControls();
     };
-    this.switchRef = function (el) {
-      self._sw = el;
+  }
+
+  makeSwitchRef(slot, key, after, before) {
+    var self = this;
+    return function (el) {
+      self[slot] = el;
       if (!el || el.__mk) { return; }
       el.__mk = true;
       el.addEventListener('change', function () {
         var v = !!el.checked;
-        if (v !== self.state.retro) { self.setState({ retro: v, note: '' }, function () { self.save(); }); }
-      });
-      self.syncControls();
-    };
-    this.remixRef = function (el) {
-      self._rx = el;
-      if (!el || el.__mk) { return; }
-      el.__mk = true;
-      el.addEventListener('change', function () {
-        var v = !!el.checked;
-        if (v !== self.state.remix) { self.setState({ remix: v, note: '' }, function () { self.save(); }); }
+        if (v !== self.state[key]) {
+          if (before) { before(v); }
+          var patch = {}; patch[key] = v;
+          self.setState(patch, function () { self.save(); if (after) { after(v); } });
+        }
       });
       self.syncControls();
     };
@@ -258,69 +638,225 @@ class Component extends DCLogic {
   componentDidMount() {
     try {
       var raw = window.localStorage.getItem(MK_STORE);
-      if (raw) {
-        var s = JSON.parse(raw);
-        this.setState({
-          mode: MK_MODES[s.mode] ? s.mode : 'pure',
-          retro: s.retro !== false,
-          remix: s.remix !== false,
-          counts: s.counts || {},
-          used: Array.isArray(s.used) ? s.used : [],
-          history: Array.isArray(s.history) ? s.history : [],
-          total: s.total || 0
-        }, () => this.syncControls());
+      var data = raw ? this.decode(JSON.parse(raw)) : null;
+      if (data) {
+        this.setState(data, () => {
+          this.syncControls();
+          if (this.state.shake) { this.motionOn(false); }
+          if (this.state.wakeLock) { this.lockOn(true); }
+        });
       }
     } catch (e) { /* stockage indisponible : on repart de zéro */ }
+    try { document.addEventListener('visibilitychange', this._onVisible); } catch (e) { /* hors navigateur */ }
+    /* Raccourci d'icône de l'application : ?action=tirer ou #tirer lance un tirage à l'ouverture. */
+    try {
+      var q = String(window.location.search || '') + String(window.location.hash || '');
+      if (/(action=tirer|#tirer)/.test(q)) { var self = this; this._timers.push(setTimeout(function () { self.startDraw(); }, 500)); }
+    } catch (e) { /* adresse inaccessible */ }
   }
 
   componentDidUpdate() { this.syncControls(); }
 
-  componentWillUnmount() { this._timers.forEach(clearTimeout); }
+  componentWillUnmount() {
+    this._timers.forEach(clearTimeout); clearTimeout(this._noteTimer); clearTimeout(this._press); clearTimeout(this._annTimer);
+    this.motionOff(); this.lockOff();
+    try { document.removeEventListener('visibilitychange', this._onVisible); } catch (e) { /* hors navigateur */ }
+  }
+
+  /* --- Secouer pour tirer --- */
+  motionOn(ask) {
+    var self = this;
+    var attach = function () { self.motionOff(); window.addEventListener('devicemotion', self._onMotion); self._motionOn = true; };
+    try {
+      if (typeof DeviceMotionEvent === 'undefined') { if (ask) { this.flash('Cet appareil ne détecte pas les secousses.'); } return; }
+      if (ask && typeof DeviceMotionEvent.requestPermission === 'function') {
+        DeviceMotionEvent.requestPermission().then(function (r) {
+          if (r === 'granted') { attach(); } else { self.setState({ shake: false }, function () { self.save(); }); self.flash('Accès aux mouvements refusé.'); }
+        }, function () { self.flash('Accès aux mouvements indisponible.'); });
+        return;
+      }
+      attach();
+    } catch (e) { /* capteur indisponible */ }
+  }
+
+  motionOff() {
+    try { window.removeEventListener('devicemotion', this._onMotion); } catch (e) { /* hors navigateur */ }
+    this._motionOn = false;
+  }
+
+  handleMotion(e) {
+    var a = e && (e.accelerationIncludingGravity || e.acceleration);
+    if (!a || a.x === null) { return; }
+    var mag = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+    var delta = Math.abs(mag - (this._lastMag || mag));
+    this._lastMag = mag;
+    var now = Date.now();
+    var s = this.state;
+    if (delta < 18 || now - (this._lastShake || 0) < 1500) { return; }
+    if (s.spinning || s.settings || s.pendingImport || s.editExcl) { return; }
+    this._lastShake = now;
+    if (s.announcing) { this.closeAnnounce(); }
+    if (s.view === 'survie') { this.startRallyDraw(); } else { this.startDraw(); }
+  }
+
+  /* --- Écran allumé (Wake Lock) --- */
+  lockOn(silent) {
+    var self = this;
+    try {
+      if (!navigator.wakeLock) { if (!silent) { this.flash('Votre navigateur ne permet pas de garder l\u2019écran allumé.'); } return; }
+      navigator.wakeLock.request('screen').then(function (lock) {
+        self._lock = lock;
+        lock.addEventListener('release', function () { self._lock = null; });
+        if (!silent) { self.flash('L\u2019écran restera allumé tant que l\u2019application est ouverte.'); }
+      }, function () { if (!silent) { self.flash('Impossible de garder l\u2019écran allumé pour le moment.'); } });
+    } catch (e) { /* API absente */ }
+  }
+
+  lockOff() {
+    try { if (this._lock) { this._lock.release(); } } catch (e) { /* déjà libéré */ }
+    this._lock = null;
+  }
 
   syncControls() {
+    var s = this.state;
     try {
-      if (this._seg && this._seg.value !== this.state.mode) { this._seg.value = this.state.mode; }
-      if (this._sw && !!this._sw.checked !== this.state.retro) { this._sw.checked = this.state.retro; }
-      if (this._rx && !!this._rx.checked !== this.state.remix) { this._rx.checked = this.state.remix; }
+      if (this._seg && this._seg.value !== s.mode) { this._seg.value = s.mode; }
+      if (this._view && this._view.value !== s.view) { this._view.value = s.view; }
+      if (this._sw && !!this._sw.checked !== s.retro) { this._sw.checked = s.retro; }
+      if (this._rx && !!this._rx.checked !== s.remix) { this._rx.checked = s.remix; }
+      if (this._ed && !!this._ed.checked !== s.editExcl) { this._ed.checked = s.editExcl; }
+      if (this._so && !!this._so.checked !== s.sound) { this._so.checked = s.sound; }
+      if (this._an && !!this._an.checked !== s.announce) { this._an.checked = s.announce; }
+      if (this._sh && !!this._sh.checked !== s.shake) { this._sh.checked = s.shake; }
+      if (this._wk && !!this._wk.checked !== s.wakeLock) { this._wk.checked = s.wakeLock; }
     } catch (e) { /* composant pas encore défini */ }
   }
 
+  /* --- Persistance (champs additifs, repli par défaut) --- */
+  persisted() {
+    var s = this.state;
+    return { version: 1, mode: s.mode, retro: s.retro, remix: s.remix, excluded: s.excluded, counts: s.counts, used: s.used, history: s.history, total: s.total, sound: s.sound, announce: s.announce, shake: s.shake, wakeLock: s.wakeLock, rallyCounts: s.rallyCounts, rallyUsed: s.rallyUsed, rallyHistory: s.rallyHistory, rallyTotal: s.rallyTotal };
+  }
+
+  decode(s) {
+    if (!s || typeof s !== 'object' || (s.counts && typeof s.counts !== 'object')) { return null; }
+    return {
+      mode: MK_MODES[s.mode] ? s.mode : 'pure',
+      retro: s.retro !== false,
+      remix: s.remix !== false,
+      excluded: Array.isArray(s.excluded) ? s.excluded.filter(function (x) { return typeof x === 'string'; }) : [],
+      counts: s.counts || {},
+      used: Array.isArray(s.used) ? s.used : [],
+      history: Array.isArray(s.history) ? s.history : [],
+      total: typeof s.total === 'number' ? s.total : 0,
+      sound: s.sound !== false,
+      announce: s.announce !== false,
+      shake: s.shake === true,
+      wakeLock: s.wakeLock === true,
+      rallyCounts: s.rallyCounts && typeof s.rallyCounts === 'object' ? s.rallyCounts : {},
+      rallyUsed: Array.isArray(s.rallyUsed) ? s.rallyUsed : [],
+      rallyHistory: Array.isArray(s.rallyHistory) ? s.rallyHistory : [],
+      rallyTotal: typeof s.rallyTotal === 'number' ? s.rallyTotal : 0
+    };
+  }
+
   save() {
+    try { window.localStorage.setItem(MK_STORE, JSON.stringify(this.persisted())); } catch (e) { /* stockage indisponible */ }
+  }
+
+  flash(msg) {
+    var self = this;
+    clearTimeout(this._noteTimer);
+    this.setState({ note: msg });
+    this._noteTimer = setTimeout(function () { self.setState({ note: '' }); }, 3500);
+  }
+
+  /* --- Export / import --- */
+  doExport() {
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var name = 'tirage-mkw-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    var content = JSON.stringify({ app: 'mkw-tirage', exportedAt: d.toISOString(), data: this.persisted() }, null, 2);
     try {
-      var s = this.state;
-      window.localStorage.setItem(MK_STORE, JSON.stringify({ mode: s.mode, retro: s.retro, remix: s.remix, counts: s.counts, used: s.used, history: s.history, total: s.total }));
-    } catch (e) { /* stockage indisponible */ }
+      var blob = new Blob([content], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      this.flash('Fichier « ' + name + ' » exporté.');
+    } catch (e) {
+      this.flash('L’export n’a pas pu se faire sur cet appareil.');
+    }
+  }
+
+  readImport(file) {
+    if (!file) { return; }
+    var self = this;
+    file.text().then(function (text) {
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch (e) { parsed = null; }
+      var data = parsed && parsed.app === 'mkw-tirage' ? self.decode(parsed.data) : null;
+      if (!data) { self.flash('Ce fichier n’est pas une sauvegarde valide du tirage.'); return; }
+      self.setState({ pendingImport: data, settings: false });
+      self.closeDrawer();
+    }, function () { self.flash('Le fichier n’a pas pu être lu.'); });
+  }
+
+  applyImport() {
+    var data = this.state.pendingImport;
+    if (!data || this.state.spinning) { return; }
+    var patch = Object.assign({}, data, { pendingImport: null, picked: null, rallyPicked: null });
+    this.setState(patch, () => { this.save(); this.flash('Données importées.'); });
+  }
+
+  /* --- Pool et exclusions --- */
+  categoryPool() {
+    var s = this.state;
+    return MK_COURSES.filter(function (c) { return (s.retro || !c.retro) && (s.remix || !c.remix); });
   }
 
   pool() {
-    var retro = this.state.retro;
-    var remix = this.state.remix;
-    return MK_COURSES.filter(function (c) { return (retro || !c.retro) && (remix || !c.remix); });
+    var ex = this.state.excluded;
+    return this.categoryPool().filter(function (c) { return ex.indexOf(c.id) < 0; });
   }
 
-  candidates() {
-    var pool = this.pool();
+  toggleExcluded(id) {
+    var s = this.state;
+    var c = MK_BY_ID[id];
+    var isEx = s.excluded.indexOf(id) >= 0;
+    if (!isEx && this.pool().length <= 1) { this.flash('Au moins un circuit doit rester en jeu.'); return; }
+    var next = isEx ? s.excluded.filter(function (x) { return x !== id; }) : s.excluded.concat([id]);
+    mkBuzz(15);
+    this.setState({ excluded: next }, () => {
+      this.save();
+      this.flash('« ' + c.name + ' » ' + (isEx ? 'réintégré au tirage.' : 'exclu du tirage.'));
+    });
+  }
+
+  /* --- Tirage --- */
+  candidates(pool, counts, used) {
     var s = this.state;
     if (s.mode === 'unique') {
-      var left = pool.filter(function (c) { return s.used.indexOf(c.id) < 0; });
+      var left = pool.filter(function (c) { return used.indexOf(c.id) < 0; });
       return left.length ? { list: left, newCycle: false } : { list: pool, newCycle: true };
     }
     if (s.mode === 'least') {
       var min = Infinity;
-      pool.forEach(function (c) { min = Math.min(min, s.counts[c.id] || 0); });
-      return { list: pool.filter(function (c) { return (s.counts[c.id] || 0) === min; }), newCycle: false };
+      pool.forEach(function (c) { min = Math.min(min, counts[c.id] || 0); });
+      return { list: pool.filter(function (c) { return (counts[c.id] || 0) === min; }), newCycle: false };
     }
     return { list: pool, newCycle: false };
   }
 
   startDraw() {
     if (this.state.spinning) { return; }
-    var cand = this.candidates();
+    var cand = this.candidates(this.pool(), this.state.counts, this.state.used);
     var list = cand.list;
     var target = list[Math.floor(Math.random() * list.length)].id;
-    var reduce = false;
-    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
-    if (reduce) { this.finish(target, cand.newCycle); return; }
+    if (this.state.sound) { mkAudio(); }
+    if (this.state.announcing) { clearTimeout(this._annTimer); this.setState({ announcing: false }); }
+    if (mkReduced()) { this.finish(target, cand.newCycle); return; }
 
     var spinList = list.length > 1 ? list : this.pool();
     var n = 16 + Math.floor(Math.random() * 7);
@@ -338,13 +874,15 @@ class Component extends DCLogic {
     var self = this;
     this._timers.forEach(clearTimeout);
     this._timers = [];
-    this.setState({ spinning: true, hit: steps[0], note: '' });
+    this.setState({ spinning: true, spinKind: 'course', hit: steps[0], view: this.state.view === 'survie' ? 'circuits' : this.state.view === 'historique' ? 'circuits' : this.state.view });
     var t = 0;
     steps.forEach(function (sid, k) {
       var p = k / (steps.length - 1);
       t += 45 + 320 * Math.pow(p, 2.6);
       self._timers.push(setTimeout(function () {
         self.setState({ hit: sid });
+        if (self.state.sound) { mkTick(p); }
+        if (p > 0.55) { mkBuzz(6); }
         if (k === steps.length - 1) {
           self._timers.push(setTimeout(function () { self.finish(target, cand.newCycle); }, 380));
         }
@@ -359,56 +897,236 @@ class Component extends DCLogic {
     var used = newCycle ? [] : s.used.slice();
     if (s.mode === 'unique') { used.push(target); }
     var total = s.total + 1;
-    var history = [{ id: target, num: total }].concat(s.history).slice(0, 12);
+    var entry = { id: target, num: total };
+    var history = [entry].concat(s.history).slice(0, 30);
+    mkBuzz([20, 40, 60]);
+    if (s.sound) { mkFanfare(); }
+    var self = this;
     this.setState({
-      spinning: false, hit: null, picked: target, flip: !s.flip,
+      spinning: false, spinKind: null, hit: null, picked: target, flip: !s.flip, lastKind: 'course',
       counts: counts, used: used, history: history, total: total,
-      note: newCycle ? 'Tous les circuits sont passés : un nouveau cycle commence.' : ''
-    }, () => this.save());
+      announcing: s.announce
+    }, () => {
+      this.save();
+      if (newCycle) { this.flash('Tous les circuits sont passés : nouveau cycle.'); }
+      if (s.announce) {
+        clearTimeout(this._annTimer);
+        this._annTimer = setTimeout(function () { self.setState({ announcing: false }); }, 5000);
+      }
+    });
   }
 
-  renderVals() {
+  /* --- Survie : tirage d'un rallye (mêmes modes, compteurs séparés) --- */
+  startRallyDraw() {
+    if (this.state.spinning) { return; }
+    var cand = this.candidates(MK_RALLIES, this.state.rallyCounts, this.state.rallyUsed);
+    var list = cand.list;
+    var target = list[Math.floor(Math.random() * list.length)].id;
+    if (this.state.sound) { mkAudio(); }
+    if (this.state.announcing) { clearTimeout(this._annTimer); this.setState({ announcing: false }); }
+    if (mkReduced()) { this.finishRally(target, cand.newCycle); return; }
+    var spinList = list.length > 1 ? list : MK_RALLIES;
+    var n = 14 + Math.floor(Math.random() * 6);
+    var steps = [];
+    var prev = null;
+    for (var i = 0; i < n - 1; i++) {
+      var id = prev;
+      var guard = 0;
+      while ((id === prev || id === null) && guard < 10) { id = spinList[Math.floor(Math.random() * spinList.length)].id; guard++; }
+      steps.push(id);
+      prev = id;
+    }
+    steps.push(target);
+    var self = this;
+    this._timers.forEach(clearTimeout);
+    this._timers = [];
+    this.setState({ spinning: true, spinKind: 'rally', rallyHit: steps[0], view: this.state.view === 'historique' || this.state.view === 'circuits' ? this.state.view : 'survie' });
+    var t = 0;
+    steps.forEach(function (sid, k) {
+      var p = k / (steps.length - 1);
+      t += 55 + 340 * Math.pow(p, 2.6);
+      self._timers.push(setTimeout(function () {
+        self.setState({ rallyHit: sid });
+        if (self.state.sound) { mkTick(p); }
+        if (p > 0.55) { mkBuzz(6); }
+        if (k === steps.length - 1) {
+          self._timers.push(setTimeout(function () { self.finishRally(target, cand.newCycle); }, 380));
+        }
+      }, t));
+    });
+  }
+
+  finishRally(target, newCycle) {
     var s = this.state;
+    var counts = Object.assign({}, s.rallyCounts);
+    counts[target] = (counts[target] || 0) + 1;
+    var used = newCycle ? [] : s.rallyUsed.slice();
+    if (s.mode === 'unique') { used.push(target); }
+    var total = s.rallyTotal + 1;
+    var history = [{ id: target, num: total }].concat(s.rallyHistory).slice(0, 20);
+    mkBuzz([20, 40, 60]);
+    if (s.sound) { mkFanfare(); }
+    var self = this;
+    this.setState({
+      spinning: false, spinKind: null, rallyHit: null, rallyPicked: target, rallyFlip: !s.rallyFlip, lastKind: 'rally',
+      rallyCounts: counts, rallyUsed: used, rallyHistory: history, rallyTotal: total,
+      announcing: s.announce
+    }, () => {
+      this.save();
+      if (newCycle) { this.flash('Tous les rallyes sont passés : nouveau cycle.'); }
+      if (s.announce) {
+        clearTimeout(this._annTimer);
+        this._annTimer = setTimeout(function () { self.setState({ announcing: false }); }, 6000);
+      }
+    });
+  }
+
+  /* --- Rendu --- */
+  renderVals() {
+    var self = this;
+    var s = this.state;
+    var catPool = this.categoryPool();
     var pool = this.pool();
     var poolIds = pool.map(function (c) { return c.id; });
     var used = s.used.filter(function (id) { return poolIds.indexOf(id) >= 0; });
     var min = Infinity;
     pool.forEach(function (c) { min = Math.min(min, s.counts[c.id] || 0); });
     if (min === Infinity) { min = 0; }
+    var excludedHere = catPool.length - pool.length;
 
-    var tiles = pool.map(function (c) {
+    var tiles = catPool.map(function (c) {
       var count = s.counts[c.id] || 0;
-      var done = s.mode === 'unique' && used.indexOf(c.id) >= 0;
-      var out = s.mode === 'least' && count > min;
+      var excluded = s.excluded.indexOf(c.id) >= 0;
+      var done = !excluded && s.mode === 'unique' && used.indexOf(c.id) >= 0;
+      var out = !excluded && s.mode === 'least' && count > min;
       var cls = 'mk-tile';
       if (s.hit === c.id) { cls += ' is-hit'; }
       else if (!s.spinning && s.picked === c.id) { cls += ' is-picked'; }
       if (done) { cls += ' is-done'; }
       if (out) { cls += ' is-out'; }
+      if (excluded) { cls += ' is-excluded'; }
+      if (s.editExcl) { cls += ' is-editing'; }
+      if (s.pressing === c.id) { cls += ' is-pressing'; }
       return {
-        id: c.id, name: c.name, cup: c.cup, cls: cls,
-        bg: mkScene(c), road: c.road || MK_ROAD,
-        done: done, showCount: count > 0, countLabel: '×' + count
+        id: c.id, name: c.name, cup: c.cup, cls: cls, bg: mkScene(c), road: c.road || MK_ROAD,
+        done: done, excluded: excluded, showCount: count > 0, countLabel: '×' + count,
+        isNew: !!c.isNew && count === 0 && !excluded,
+        pressed: s.editExcl ? (excluded ? 'true' : 'false') : null,
+        aria: c.name + (excluded ? ', exclu' : '') + (s.editExcl ? '' : '. Appui long pour ' + (excluded ? 'réintégrer' : 'exclure')),
+        click: function () {
+          if (self._longFired) { self._longFired = false; return; }
+          if (s.editExcl && !s.spinning) { self.toggleExcluded(c.id); }
+        },
+        down: function () {
+          if (s.spinning || s.editExcl) { return; }
+          self._longFired = false;
+          clearTimeout(self._press);
+          self.setState({ pressing: c.id });
+          self._press = setTimeout(function () {
+            self._longFired = true;
+            self.setState({ pressing: null });
+            self.toggleExcluded(c.id);
+          }, 500);
+        },
+        up: function () { clearTimeout(self._press); if (self.state.pressing) { self.setState({ pressing: null }); } },
+        menu: function (e) { if (e && e.preventDefault) { e.preventDefault(); } }
       };
     });
 
-    var shownId = s.spinning ? s.hit : s.picked;
-    var shown = shownId ? MK_BY_ID[shownId] : null;
+    /* Carte du résultat */
     var stage;
+    var stageKicker;
+    var shownId = s.spinning && s.spinKind === 'course' ? s.hit : s.picked;
+    var shown = shownId ? MK_BY_ID[shownId] : null;
     if (shown) {
       var n = s.counts[shown.id] || 0;
+      var cSpin = s.spinning && s.spinKind === 'course';
       stage = {
-        empty: false, name: shown.name, cup: shown.cup, retro: !!shown.retro && !s.spinning, remix: !!shown.remix && !s.spinning,
-        showMeta: !s.spinning, countLabel: 'Tiré ' + mkPlural(n, 'fois', 'fois'),
+        empty: false, name: shown.name, cup: shown.cup, hint: '',
+        retro: !!shown.retro && !cSpin,
+        isNew: !!shown.isNew && !cSpin && n <= 1,
+        remix: !!shown.remix && !cSpin && !(shown.isNew && n <= 1),
+        showMeta: !cSpin, countLabel: 'Tiré ' + n + ' fois',
         bg: mkScene(shown), road: shown.road || MK_ROAD
       };
+      stageKicker = s.spinning && s.spinKind === 'course' ? 'Tirage en cours…' : 'Prochaine course';
     } else {
       stage = {
-        empty: true, name: 'Prêt à tirer', cup: '', retro: false, remix: false, showMeta: false, countLabel: '',
-        bg: 'linear-gradient(180deg, var(--ds-background-surface-strong) 0%, var(--ds-background-surface-variant) 58%, var(--ds-background-tone-neutral) 58%, var(--ds-background-surface-strong) 100%)',
+        empty: true, name: 'Prêt à tirer', cup: '', retro: false, remix: false, isNew: false, showMeta: false, countLabel: '',
+        hint: 'Appuyez sur « Tirer » pour commencer.',
+        bg: 'linear-gradient(180deg, var(--ds-background-surface-strong) 0%, var(--ds-background-surface) 58%, var(--ds-background-tone-neutral) 58%, var(--ds-background-surface-strong) 100%)',
         road: 'var(--ds-border-strong)'
       };
+      stageKicker = 'En attente';
     }
+
+    /* Bouton du pied d'écran, selon le contexte */
+    var footer;
+    if (s.editExcl && s.view === 'circuits') {
+      footer = { label: 'Terminer la sélection', icon: 'check', action: this.finishEdit, disabled: null };
+    } else if (s.view === 'survie') {
+      footer = { label: 'Tirer un rallye', icon: 'refresh-cw', action: this.drawRally, disabled: s.spinning ? true : null };
+    } else {
+      footer = { label: 'Tirer un circuit', icon: 'refresh-cw', action: this.draw, disabled: s.spinning ? true : null };
+    }
+    var drawCourseBtn = { label: s.editExcl ? 'Terminer la sélection' : 'Tirer un circuit', icon: s.editExcl ? 'check' : 'refresh-cw', action: s.editExcl ? this.finishEdit : this.draw, disabled: s.spinning ? true : null };
+
+    /* Survie */
+    var rMin = Infinity;
+    MK_RALLIES.forEach(function (r) { rMin = Math.min(rMin, s.rallyCounts[r.id] || 0); });
+    var rUsed = s.rallyUsed;
+    var rallies = MK_RALLIES.map(function (r) {
+      var count = s.rallyCounts[r.id] || 0;
+      var done = s.mode === 'unique' && rUsed.indexOf(r.id) >= 0;
+      var out = s.mode === 'least' && count > rMin;
+      var cls = 'mk-tile mk-rally';
+      if (s.rallyHit === r.id) { cls += ' is-hit'; }
+      else if (!s.spinning && s.rallyPicked === r.id) { cls += ' is-picked'; }
+      if (done) { cls += ' is-done'; }
+      if (out) { cls += ' is-out'; }
+      var first = MK_BY_ID[r.stops[0]], last = MK_BY_ID[r.stops[5]];
+      return {
+        id: r.id, name: r.name, cls: cls, bg: mkStrip(r), done: done,
+        showCount: count > 0, countLabel: '×' + count, isNew: !!r.isNew && count === 0,
+        ends: (first ? first.name : '') + ' → ' + (last ? last.name : ''),
+        update: r.update ? 'Mise à jour ' + r.update : 'Jeu de base'
+      };
+    });
+    var rShownId = s.spinning && s.spinKind === 'rally' ? s.rallyHit : s.rallyPicked;
+    var rShown = rShownId ? MK_RALLY_BY_ID[rShownId] : null;
+    var rSpin = s.spinning && s.spinKind === 'rally';
+    var rallyStage;
+    if (rShown) {
+      var rn = s.rallyCounts[rShown.id] || 0;
+      rallyStage = {
+        empty: false, name: rShown.name, bg: mkStrip(rShown), road: 'transparent', cup: 'Survie · 6 courses',
+        kicker: rSpin ? 'Tirage en cours…' : 'Prochain rallye',
+        route: mkRoute(rShown), showMeta: !rSpin, countLabel: 'Tiré ' + rn + ' fois',
+        isNew: !!rShown.isNew && !rSpin && rn <= 1, retro: false, remix: false,
+        stops: rShown.stops.map(function (id, i) { var c = MK_BY_ID[id]; return { num: i + 1, name: c ? c.name : id, bg: c ? mkScene(c) : '', label: i === 0 ? 'Départ' : i === 5 ? 'Arrivée' : 'Étape ' + i }; }),
+        hint: ''
+      };
+    } else {
+      rallyStage = {
+        empty: true, name: 'Prêt à tirer', bg: stage.empty ? stage.bg : 'linear-gradient(180deg, var(--ds-background-surface-strong) 0%, var(--ds-background-surface) 58%, var(--ds-background-tone-neutral) 58%, var(--ds-background-surface-strong) 100%)',
+        road: 'transparent', cup: '', kicker: 'En attente', route: '', showMeta: false, countLabel: '', isNew: false, retro: false, remix: false, stops: [],
+        hint: 'Tirez un rallye pour une Survie au hasard.'
+      };
+    }
+    var rRemaining = MK_RALLIES.filter(function (r) { return rUsed.indexOf(r.id) < 0; }).length;
+    var rNbMin = MK_RALLIES.filter(function (r) { return (s.rallyCounts[r.id] || 0) === rMin; }).length;
+    var rallyStat;
+    if (s.mode === 'unique') { rallyStat = mkPlural(rRemaining, 'rallye restant', 'rallyes restants') + ' sur ' + MK_RALLIES.length + ' dans ce cycle'; }
+    else if (s.mode === 'least') { rallyStat = mkPlural(rNbMin, 'rallye', 'rallyes') + ' au plus bas (' + mkPlural(rMin, 'tirage', 'tirages') + ')'; }
+    else { rallyStat = 'Chances égales : 1 sur ' + MK_RALLIES.length; }
+    var rallyHistory = s.rallyHistory.map(function (h) {
+      var r = MK_RALLY_BY_ID[h.id];
+      return { num: '#' + h.num, name: r ? r.name : h.id, bg: r ? mkStrip(r) : 'var(--ds-background-surface-strong)', ends: r ? mkRoute(r) : '' };
+    });
+    var inSurvie = s.view === 'survie';
+    var mStage = inSurvie ? rallyStage : stage;
+    var annRally = s.lastKind === 'rally' && !!rShown;
+    var ann = annRally ? rallyStage : stage;
 
     var remaining = pool.length - used.length;
     var nbMin = pool.filter(function (c) { return (s.counts[c.id] || 0) === min; }).length;
@@ -417,30 +1135,73 @@ class Component extends DCLogic {
     else if (s.mode === 'least') { statLine = mkPlural(nbMin, 'circuit', 'circuits') + ' au plus bas (' + mkPlural(min, 'tirage', 'tirages') + ')'; }
     else { statLine = 'Chances égales : 1 sur ' + pool.length; }
 
+    var summary = MK_MODES[s.mode].label + ' · ' + mkPlural(pool.length, 'circuit', 'circuits');
+    if (s.mode === 'unique') { summary += ' · ' + remaining + ' restants'; }
+
     var history = s.history.map(function (h) {
       var c = MK_BY_ID[h.id];
-      return { num: '#' + h.num, name: c ? c.name : h.id };
+      return { num: '#' + h.num, name: c ? c.name : h.id, cup: c ? c.cup : '', bg: c ? mkScene(c) : 'var(--ds-background-surface-strong)' };
     });
 
+    var pending = s.pendingImport;
+
+    var newCount = catPool.filter(function (c) { return c.isNew && !(s.counts[c.id] > 0) && s.excluded.indexOf(c.id) < 0; }).length;
+
     return {
-      segRef: this.segRef,
-      switchRef: this.switchRef,
-      draw: this.draw,
-      reset: this.reset,
-      drawDisabled: s.spinning ? true : null,
+      segRef: this.segRef, viewRef: this.viewRef,
+      soundRef: this.soundRef, announceRef: this.announceRef, shakeRef: this.shakeRef, wakeRef: this.wakeRef,
+      announcing: s.announcing && !s.spinning && (annRally || !!shown),
+      ann: ann, annRally: annRally, annCourse: !annRally,
+      closeAnnounce: this.closeAnnounce,
+      newLine: newCount > 0 ? mkPlural(newCount, 'nouveau circuit à découvrir', 'nouveaux circuits à découvrir') : '',
+      hasNew: newCount > 0,
+      switchRef: this.switchRef, remixRef: this.remixRef, editRef: this.editRef,
+      fileRef: this.fileRef, onFile: this.onFile,
+      reset: this.reset, resetExclusions: this.resetExclusions,
+      exportData: this.exportData, pickImport: this.pickImport, cancelImport: this.cancelImport, confirmImport: this.confirmImport,
+      openSettings: this.openSettings, closeSettings: this.closeSettings, drawerRef: this.drawerRef,
+      settingsOpen: s.settings,
+      busyDisabled: s.spinning ? true : null,
+      summary: summary,
       modeHelp: MK_MODES[s.mode].help,
       statLine: statLine,
-      totalLine: mkPlural(s.total, 'tirage', 'tirages') + ' depuis la dernière remise à zéro',
+      totalLine: mkPlural(s.total, 'circuit tiré', 'circuits tirés') + ' et ' + mkPlural(s.rallyTotal, 'rallye tiré', 'rallyes tirés') + ' depuis la dernière remise à zéro',
+      hasExcluded: s.excluded.length > 0,
+      excludedLine: mkPlural(s.excluded.length, 'circuit exclu', 'circuits exclus'),
       hasNote: !!s.note,
       note: s.note,
       stage: stage,
-      stageKicker: s.spinning ? 'Tirage en cours…' : (shown ? 'Prochaine course' : 'En attente'),
-      stageCls: s.spinning ? 'mk-spin' : (s.flip ? 'mk-reveal-a' : 'mk-reveal-b'),
-      poolLine: mkPlural(pool.length, 'circuit', 'circuits') + ' : 30 du jeu de base' + (s.remix ? ', 8 tracés alternatifs' : '') + (s.retro ? ', 10 rétro SNES' : ''),
-      remixRef: this.remixRef,
+      stageKicker: stageKicker,
+      stageCls: s.spinning && s.spinKind === 'course' ? 'mk-spin' : (s.flip ? 'mk-reveal-a' : 'mk-reveal-b'),
+      mStage: mStage,
+      mKicker: inSurvie ? rallyStage.kicker : stageKicker,
+      mStageCls: inSurvie ? (rSpin ? 'mk-spin' : (s.rallyFlip ? 'mk-reveal-a' : 'mk-reveal-b')) : (s.spinning && s.spinKind === 'course' ? 'mk-spin' : (s.flip ? 'mk-reveal-a' : 'mk-reveal-b')),
+      mIsRally: inSurvie && !rallyStage.empty,
+      mIsCourse: !inSurvie || rallyStage.empty,
+      rallyStage: rallyStage,
+      rallyCls: rSpin ? 'mk-spin' : (s.rallyFlip ? 'mk-reveal-a' : 'mk-reveal-b'),
+      rallies: rallies,
+      rallyStat: rallyStat,
+      rallyHistory: rallyHistory,
+      noRallyHistory: rallyHistory.length === 0,
+      rallyNewLine: rallies.filter(function (r) { return r.isNew; }).length > 0 ? mkPlural(rallies.filter(function (r) { return r.isNew; }).length, 'nouveau rallye à découvrir', 'nouveaux rallyes à découvrir') : '',
+      hasRallyNew: rallies.some(function (r) { return r.isNew; }),
+      showSurvie: inSurvie,
+      showDeskCircuits: !inSurvie,
+      drawRally: this.drawRally,
+      drawCourseBtn: drawCourseBtn,
+      rallyBtn: { label: 'Tirer un rallye', icon: 'refresh-cw', action: this.drawRally, disabled: s.spinning ? true : null },
+      showCircuits: s.view === 'circuits',
+      showHistory: s.view === 'historique',
+      editExcl: s.editExcl,
+      showLongPressTip: !s.editExcl && s.excluded.length === 0,
+      poolLine: mkPlural(pool.length, 'circuit', 'circuits') + ' en jeu' + (excludedHere > 0 ? ' · ' + mkPlural(excludedHere, 'exclu', 'exclus') : ''),
       tiles: tiles,
       history: history,
-      noHistory: history.length === 0
+      noHistory: history.length === 0,
+      footer: footer,
+      confirmOpen: !!pending,
+      confirmText: pending ? 'Le fichier contient ' + mkPlural(pending.total + (pending.rallyTotal || 0), 'tirage', 'tirages') + '. Vos compteurs, votre historique et vos réglages actuels seront remplacés.' : ''
     };
   }
 }

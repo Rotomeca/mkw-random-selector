@@ -7,6 +7,7 @@ import type { View } from './View';
 const TAB_LABELS: Readonly<Record<AppView, string>> = {
   circuits: APP_LABELS.tabCircuits,
   history: APP_LABELS.tabHistory,
+  survie: APP_LABELS.tabSurvie,
 };
 
 function isAppView(value: string): value is AppView {

@@ -1,6 +1,7 @@
 import { DEFAULT_SNAPSHOT, type Snapshot } from '../application/AppState';
 import { DEFAULT_SETTINGS, isDrawMode } from '../domain/DrawSettings';
 import { HISTORY_LIMIT, type HistoryEntry } from '../domain/DrawState';
+import { RALLY_HISTORY_LIMIT } from '../domain/RallyDrawState';
 
 export const STORAGE_VERSION = 1;
 export const EXPORT_APP_ID = 'mkw-tirage';
@@ -12,7 +13,6 @@ export interface PersistedState {
   retro: boolean;
   remix: boolean;
   excluded?: string[];
-  challenges?: boolean;
   sound?: boolean;
   announce?: boolean;
   shake?: boolean;
@@ -21,6 +21,11 @@ export interface PersistedState {
   used: string[];
   history: HistoryEntry[];
   total: number;
+  // Mode Survie (v3) : champs additifs et optionnels, absents des anciens états.
+  rallyCounts?: Record<string, number>;
+  rallyUsed?: string[];
+  rallyHistory?: HistoryEntry[];
+  rallyTotal?: number;
 }
 
 interface ExportEnvelope {
@@ -56,20 +61,16 @@ function readUsed(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
 }
 
-function readHistory(value: unknown): HistoryEntry[] {
+function readHistory(value: unknown, limit: number = HISTORY_LIMIT): HistoryEntry[] {
   if (!Array.isArray(value)) return [];
   const entries: HistoryEntry[] = [];
   for (const item of value as unknown[]) {
     if (isRecord(item) && typeof item['id'] === 'string' && isCount(item['num'])) {
-      const challengeId = item['challengeId'];
-      entries.push(
-        typeof challengeId === 'string'
-          ? { id: item['id'], num: item['num'], challengeId }
-          : { id: item['id'], num: item['num'] },
-      );
+      // `challengeId` (défis retirés en v3) est ignoré : un ancien état se relit sans erreur.
+      entries.push({ id: item['id'], num: item['num'] });
     }
   }
-  return entries.slice(0, HISTORY_LIMIT);
+  return entries.slice(0, limit);
 }
 
 /**
@@ -85,7 +86,6 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       retro: readBoolean(raw['retro'], DEFAULT_SETTINGS.retro),
       remix: readBoolean(raw['remix'], DEFAULT_SETTINGS.remix),
       excluded: readUsed(raw['excluded']),
-      challenges: readBoolean(raw['challenges'], DEFAULT_SETTINGS.challenges),
       sound: readBoolean(raw['sound'], DEFAULT_SETTINGS.sound),
       announce: readBoolean(raw['announce'], DEFAULT_SETTINGS.announce),
       shake: readBoolean(raw['shake'], DEFAULT_SETTINGS.shake),
@@ -97,17 +97,22 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       history: readHistory(raw['history']),
       total: isCount(raw['total']) ? raw['total'] : 0,
     },
+    rally: {
+      counts: readCounts(raw['rallyCounts']),
+      used: readUsed(raw['rallyUsed']),
+      history: readHistory(raw['rallyHistory'], RALLY_HISTORY_LIMIT),
+      total: isCount(raw['rallyTotal']) ? raw['rallyTotal'] : 0,
+    },
   };
 }
 
-export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedState {
+export function snapshotToPersisted({ settings, draw, rally }: Snapshot): PersistedState {
   return {
     version: STORAGE_VERSION,
     mode: settings.mode,
     retro: settings.retro,
     remix: settings.remix,
     excluded: [...settings.excluded],
-    challenges: settings.challenges,
     sound: settings.sound,
     announce: settings.announce,
     shake: settings.shake,
@@ -116,6 +121,10 @@ export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedStat
     used: [...draw.used],
     history: draw.history.map((entry) => ({ ...entry })),
     total: draw.total,
+    rallyCounts: { ...rally.counts },
+    rallyUsed: [...rally.used],
+    rallyHistory: rally.history.map((entry) => ({ ...entry })),
+    rallyTotal: rally.total,
   };
 }
 

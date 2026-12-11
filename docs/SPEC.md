@@ -170,13 +170,13 @@ Accorder les pluriels (1 circuit, 2 circuits).
 
 ## 6. Écrans larges (≥ 900 px)
 
-Référence : `docs/maquettes/Desktop.dc.html`. Même logique, disposition différente :
+Référence : `docs/maquettes/Desktop.dc.html`. Même logique, disposition différente (en-tête, onglets et tiroir : voir 14.6) :
 
-- un en-tête éditorial (surligne, titre `.display`, introduction `.body-lg`) ;
-- deux colonnes : à gauche, les réglages en panneau toujours visible (environ 400 px) ; à droite, la carte du résultat en grand ;
-- en dessous, la grille de tous les circuits (`repeat(auto-fill, minmax(168px, 1fr))`), puis l'historique en pastilles.
+- un `rds-header` collant (marque, choix « Que tirer ? », mode clair ou sombre, bouton des réglages) ;
+- un titre de page, puis la carte du résultat en grand (scène à gauche, informations, bouton principal et statistiques à droite) ;
+- en dessous, la grille de tous les circuits (`repeat(auto-fill, minmax(168px, 1fr))`), puis « Derniers circuits ».
 
-Le bouton « Tirer » est dans le panneau des réglages. Pas de panneau qui monte du bas, pas d'onglets.
+Les réglages ne sont plus un panneau fixe : ils s'ouvrent dans un tiroir à droite. Pas de panneau qui monte du bas.
 
 Entre les deux formats, le passage se fait en CSS (media queries ou container queries) sur un seul jeu de composants. Pas deux applications.
 
@@ -308,15 +308,9 @@ Critères d'acceptation :
 - Impossible d'exclure le dernier circuit en jeu.
 - Les exclusions survivent au rechargement et à la remise à zéro des compteurs.
 
-### 13.3 Défi aléatoire
+### 13.3 Défis (retirés en v3)
 
-- `data/challenges.json` (liste d'`id` stables et de libellés), validé au chargement comme `courses.json`.
-- `DrawSettings.challenges` (défaut faux). Quand l'option est active, `DrawService.plan` tire un défi avec le même aléa injectable que le circuit ; `HistoryEntry.challengeId` le conserve. Une ancienne entrée sans `challengeId` se lit toujours.
-- Interface : interrupteur « Ajouter un défi à chaque tirage » (section « Défis »), badge « Défi : … » dans la carte du résultat, ligne « Défi : … » dans l'historique, « · défis » dans le résumé de l'en-tête, défi annoncé dans la zone `aria-live`.
-
-Critères d'acceptation :
-- Défis activés : chaque tirage affiche un défi, qui reste visible dans l'historique après rechargement.
-- Défis désactivés : aucun défi, aucune mention.
+La fonction est abandonnée : plus de `data/challenges.json`, de `DrawSettings.challenges` ni de `HistoryEntry.challengeId`, et plus aucune mention dans l'interface. Un état ou un fichier exporté ancien qui contient `challenges` ou `challengeId` se relit sans erreur : les champs sont ignorés.
 
 ### 13.4 Badge « Nouveau »
 
@@ -339,7 +333,7 @@ Critères d'acceptation :
 
 ### 13.6 Annonce en plein écran
 
-- Après chaque tirage, si `DrawSettings.announce` (défaut vrai) : calque `position: fixed; inset: 0` (`role="dialog"`, `aria-modal`) avec la scène ou la capture du circuit (zoom lent de 1,12 à 1 en 5 s), un dégradé sombre en bas, la surligne « Prochaine course », le nom en `.display` (2,75 rem sur mobile, `clamp(3rem, 7vw, 5.5rem)` sur bureau, entrée de 520 ms), les badges (coupe, « Nouveau », défi), le bouton « C'est parti » et la mention « ou touchez l'écran » (« ou cliquez n'importe où » sur bureau).
+- Après chaque tirage, si `DrawSettings.announce` (défaut vrai) : calque `position: fixed; inset: 0` (`role="dialog"`, `aria-modal`) avec la scène ou la capture du circuit (zoom lent de 1,12 à 1 en 5 s), un dégradé sombre en bas, la surligne « Prochaine course », le nom en `.display` (2,75 rem sur mobile, `clamp(3rem, 7vw, 5.5rem)` sur bureau, entrée de 520 ms), les badges (coupe, « Nouveau »), le bouton « C'est parti » et la mention « ou touchez l'écran » (« ou cliquez n'importe où » sur bureau).
 - Fermeture : toucher ou clic n'importe où, bouton, touche Échap, automatiquement après 5 s (`DrawController`), ou nouveau tirage (bouton ou secousse). Le focus va sur « C'est parti », puis revient au bouton « Tirer » visible. Avec `prefers-reduced-motion`, aucune animation mais l'annonce reste affichée.
 - Plein écran natif : si `document.fullscreenEnabled` et que l'utilisateur vient d'agir (`navigator.userActivation.isActive`, ce qui exclut un tirage déclenché par une secousse), `requestFullscreen()` est appelé sur le calque à son ouverture ; `exitFullscreen()` à la fermeture. Écart avec le plan initial : l'appel se fait à l'ouverture de l'annonce, dans la fenêtre d'activation du clic, et non dans le gestionnaire du clic, car le calque n'existe pas encore à ce moment.
 - Interrupteur « Annonce en plein écran » (section « Expérience »).
@@ -361,8 +355,58 @@ Critères d'acceptation (à vérifier sur appareil) :
 
 ### 13.8 Parité bureau
 
-Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Panneau de gauche toujours visible : mode de tirage, bouton principal (« Tirer un circuit » ou « Terminer la sélection »), statistiques, puis les sections Circuits (interrupteurs, exclusion, « Tout réintégrer »), Défis, Expérience (sons, annonce, secousse, écran allumé) et Vos données. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, défi, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
+Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Réglages dans un tiroir (14.6) ; le bouton principal (« Tirer un circuit » ou « Terminer la sélection ») est dans la carte du résultat. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
 
 ### 13.9 Roulette calée sur le son
 
 Quand `roulette.mp3` est chargé et les sons activés, la roulette suit le fichier : une étape par clic (un clic toutes les 100 ms jusqu'à 3,1 s, puis toutes les 300 ms jusqu'à 5,4 s), la cible apparaissant sur le « ting » à 5,9 s. Elle dure alors environ 6 secondes, au lieu de 3 secondes avec le rythme habituel, utilisé sans fichier, avec les sons coupés ou en mouvement réduit. Le tirage de la cible est inchangé : seule l'animation est calée (`RouletteInput.timeline`, `SoundPlayer.rouletteTimeline`).
+
+## 14. Mode Survie (v3)
+
+Tirer au hasard un **rallye** : 6 circuits enchaînés, du départ à l'arrivée. Référence visuelle : `docs/maquettes/Mobile.dc.html`.
+
+### 14.1 Données
+
+- `data/rallies.json` : 14 rallyes (`id`, `name`, `addedIn`, `stops` = 6 `id` de `courses.json`, dans l'ordre) et `latestUpdate` (`"1.9.0"`). Le nom du Rallye Navet est le nom québécois, modifiable dans les données.
+- `src/domain/Rally.ts` et `RallyParser.ts` : une entrée sans exactement 6 étapes, avec un circuit inconnu ou un `id` en double est ignorée et signalée en console.
+
+### 14.2 Domaine
+
+- Les stratégies `pure`, `unique` et `least` sont génériques (tout élément `{ id }`) : un seul code pour les circuits et les rallyes. Le **mode de tirage est commun**.
+- Compteurs, cycle et historique des rallyes sont séparés (`RallyDrawState` : `counts`, `used`, `history` limité à 20, `total`). Un cycle « Sans doublon » terminé affiche « Tous les rallyes sont passés : nouveau cycle. ».
+- Le pool est toujours les 14 rallyes (ni exclusion ni interrupteur de catégorie).
+- `isNew` est commun aux circuits et aux rallyes (`addedIn === latestUpdate` et jamais tiré).
+- `buildRoulette` prend un profil : circuits (16 à 22 étapes) ou rallyes (14 à 19 étapes, délais `55 + 340 × p^2,6` ms) ; si le son fournit une chronologie, elle prime.
+- La remise à zéro vide aussi les rallyes.
+
+### 14.3 Persistance
+
+Champs additifs et optionnels de `mkw-tirage-v1`, sans changement de version : `rallyCounts`, `rallyUsed`, `rallyHistory`, `rallyTotal`. Absents d'un ancien état ou fichier, ils prennent leur valeur par défaut. L'export et l'import les incluent ; la confirmation d'import annonce la somme des tirages de circuits et de rallyes.
+
+### 14.4 Interface
+
+- Troisième onglet « Survie » (mobile) : la carte du haut montre le bandeau du rallye, la surligne (« Prochain rallye » ou « Tirage en cours… »), le nom, le parcours complet « A → B → … → F » en `.caption` et les badges « Survie · 6 courses », « Tiré N fois » et « Nouveau ».
+- Bouton du bas : « Tirer un rallye ». Un tirage de rallye affiche l'onglet Survie ; un tirage de circuit affiche l'onglet Circuits.
+- Contenu : ligne de statistiques et badge des nouveautés, grille de 2 colonnes (bandeau, nom, « Départ → Arrivée », compteur, coche du cycle, pastille « Nouveau »), puis « Derniers rallyes ».
+- Statistiques : « Chances égales : 1 sur 14 », « R rallyes restants sur 14 dans ce cycle », « K rallyes au plus bas (M tirages) ».
+- Annonce plein écran : « Survie · prochain rallye », nom, badge « Survie · 6 courses » (+ « Nouveau »), liste des 6 étapes (mini vignette, « Départ », « Étape 1 » à « Étape 4 », « Arrivée »), fermeture après 6 s, pas de ligne de route.
+- Secousse : un rallye dans l'onglet Survie, un circuit ailleurs.
+- Ligne de total des réglages : « X circuits tirés et Y rallyes tirés depuis la dernière remise à zéro ».
+
+### 14.5 Visuel d'un rallye et icônes officielles
+
+- **Bandeau de couleurs** (repli) : les 6 scènes côte à côte, ciel sur les 58 % du haut, sol sur les 42 % du bas, filets clairs entre elles (`stripBackground`). Format 16:7 dans les vignettes mobiles, 16:6 sur bureau.
+- **Captures des circuits** : les 6 captures (`course.image`) sont juxtaposées par-dessus le bandeau, case par case ; une capture absente laisse voir la couleur de sa case. Les miniatures d'étapes (annonce, carte bureau) affichent aussi la capture.
+- **Icône officielle** (facultative) : `public/rallies/<id>.webp`, posée par-dessus les captures, centrée sans `transform` et jamais animée (la secousse de la roulette ne touche que le fond ; l'ancienne icône reste affichée jusqu'au chargement de la suivante). Absente ou cassée, le bandeau seul s'affiche, sans erreur. Ces images appartiennent à Nintendo et **ne sont pas versionnées** (`.gitignore`) ; `pnpm fetch:rallies` les télécharge depuis le Super Mario Wiki (voir `public/rallies/README.md`).
+- Le service worker met ces icônes en cache à l'usage (`CacheFirst`), sans les précacher.
+
+### 14.6 Bureau : en-tête, onglets et tiroir de réglages
+
+Référence : `docs/maquettes/Desktop.dc.html`.
+
+- **En-tête** `rds-header sticky` : lien « Tirage du circuit » (`.title`, icône `refresh-cw`) ; puis un `rds-flexbox` avec, dans l'ordre, le contrôle segmenté « Que tirer ? » (« Circuits » / « Rallyes », 240 px minimum), un `rds-theme-switcher` réduit au mode clair, sombre ou système, et le bouton « Réglages du tirage ». Sous 768 px, `rds-header` replie ses actions derrière son bouton menu.
+- **Onglets** : l'onglet actif est la même vue que sur mobile (`circuits` ou `survie`).
+  - Circuits : titre de page (surligne « Courses en 3 tours · jamais de routes », `.display` « Circuits », résumé à droite), carte du résultat en 16:9 avec le bouton `size="lg"` et la ligne de statistiques, grille « Les circuits en jeu », « Derniers circuits ».
+  - Rallyes : titre de page (surligne « Mode Survie · 6 courses d'affilée », « Rallyes », mention « Même mode de tirage que les circuits, compteurs à part. »), carte à bandeau 16:6 suivi des 6 étapes sur 3 colonnes, grille « Les 14 rallyes » (`auto-fill, minmax(260px, 1fr)` : bandeau, nom, « Départ → Arrivée », version « Jeu de base » ou « Mise à jour 1.x.0 »), « Derniers rallyes ».
+- **Tiroir** `rds-drawer heading="Réglages" placement="end"`, ouvert par `show()`. Sa fermeture (`rds-dialog:close` et `close`) remet `settingsOpen` à faux, sinon la secousse resterait bloquée. Le contenu du panneau de réglages passe de la feuille mobile au tiroir selon la largeur. Sections : Mode de tirage (+ « S'applique aux circuits comme aux rallyes. »), Circuits (activer l'exclusion ferme le tiroir et affiche l'onglet Circuits), Expérience, Affichage (sélecteur d'ambiance, aide « Le mode clair ou sombre se règle depuis l'en-tête. »), Statistiques, Vos données. L'import ferme le tiroir avant la confirmation.
+- **Mobile** : l'en-tête ne change pas ; le sélecteur d'ambiance n'y figure pas (piste hors v3).

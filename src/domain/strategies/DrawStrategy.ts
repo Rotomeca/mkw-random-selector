@@ -1,16 +1,17 @@
-import type { Course } from '../Course';
 import type { DrawMode } from '../DrawSettings';
-import type { DrawState } from '../DrawState';
+import type { CycleState } from '../DrawState';
+import type { Identifiable } from '../Identifiable';
 
-export interface DrawCandidates {
-  readonly list: readonly Course[];
+export interface DrawCandidates<T extends Identifiable> {
+  readonly list: readonly T[];
   /** Vrai quand tout le pool a été tiré : un nouveau cycle commence. */
   readonly startsNewCycle: boolean;
 }
 
+/** Une stratégie sert aussi bien aux circuits qu'aux rallyes : elle ne lit que `id`, les compteurs et `used`. */
 export interface DrawStrategy {
   readonly mode: DrawMode;
-  candidates(pool: readonly Course[], state: DrawState): DrawCandidates;
-  /** Nouvelle liste `used` après le tirage de `courseId`. */
-  usedAfterDraw(used: readonly string[], courseId: string, startsNewCycle: boolean): readonly string[];
+  candidates<T extends Identifiable>(pool: readonly T[], state: CycleState): DrawCandidates<T>;
+  /** Nouvelle liste `used` après le tirage de `id`. */
+  usedAfterDraw(used: readonly string[], id: string, startsNewCycle: boolean): readonly string[];
 }

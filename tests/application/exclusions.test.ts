@@ -33,7 +33,7 @@ describe('exclusions', () => {
 
   it('ignore les exclusions pendant la roulette', () => {
     const { store, actions } = setup();
-    store.patch({ roulette: { spinning: true, hitId: 'c1' } });
+    store.patch({ roulette: { spinning: true, kind: 'course', hitId: 'c1' } });
     actions.toggleExcluded('c0');
     expect(store.state.settings.excluded).toEqual([]);
   });
