@@ -5,6 +5,7 @@
 import sharp from 'sharp';
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const API = 'https://www.mariowiki.com/api.php';
@@ -14,7 +15,7 @@ const outDir = fileURLToPath(new URL('../public/rallies/', import.meta.url));
 
 /** id du rallye (data/rallies.json) → nom du fichier sur le wiki ; `null` : aucune icône connue (repli). */
 const WIKI_NAMES = {
-  turbo: null,
+  turbo: 'Golden', // « Golden Rally » sur le wiki : mêmes 6 étapes que le Rallye Turbo
   glace: 'Ice',
   lune: 'Moon',
   epines: 'Spiny',
@@ -31,6 +32,13 @@ const WIKI_NAMES = {
 };
 
 const fileTitle = (name) => `File:Mario Kart World ${name} Rally Icon.png`;
+
+/** URL de l'hébergeur d'images, déduite du nom (chemin MediaWiki : 1er puis 2 premiers caractères du MD5). */
+function galleryUrl(name) {
+  const file = `Mario_Kart_World_${name.replaceAll(' ', '_')}_Rally_Icon.png`;
+  const hash = createHash('md5').update(file).digest('hex');
+  return `https://mario.wiki.gallery/images/${hash[0]}/${hash.slice(0, 2)}/${file}`;
+}
 
 async function fetchJson(url) {
   const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
@@ -81,7 +89,8 @@ if (wanted.length > 0) {
   }
 
   for (const [id, name] of wanted) {
-    const url = urls.get(fileTitle(name));
+    // Si l'API du wiki est injoignable (proxy, blocage), on tente directement l'hébergeur d'images.
+    const url = urls.get(fileTitle(name)) ?? galleryUrl(name);
     if (!url) {
       console.warn(`! ${id} : image introuvable (${fileTitle(name)})`);
       failures += 1;

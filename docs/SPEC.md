@@ -397,7 +397,7 @@ Champs additifs et optionnels de `mkw-tirage-v1`, sans changement de version : `
 
 - **Bandeau de couleurs** (repli) : les 6 scènes côte à côte, ciel sur les 58 % du haut, sol sur les 42 % du bas, filets clairs entre elles (`stripBackground`). Format 16:7 dans les vignettes mobiles, 16:6 sur bureau.
 - **Captures des circuits** : les 6 captures (`course.image`) sont juxtaposées par-dessus le bandeau, case par case ; une capture absente laisse voir la couleur de sa case. Les miniatures d'étapes (annonce, carte bureau) affichent aussi la capture.
-- **Icône officielle** (facultative) : `public/rallies/<id>.webp`, posée par-dessus les captures, centrée sans `transform` et jamais animée (la secousse de la roulette ne touche que le fond ; l'ancienne icône reste affichée jusqu'au chargement de la suivante). Absente ou cassée, le bandeau seul s'affiche, sans erreur. Ces images appartiennent à Nintendo et **ne sont pas versionnées** (`.gitignore`) ; `pnpm fetch:rallies` les télécharge depuis le Super Mario Wiki (voir `public/rallies/README.md`). Le Rallye Turbo n'a pas d'icône connue : il reste en repli.
+- **Icône officielle** (facultative) : `public/rallies/<id>.webp`, posée par-dessus les captures, centrée sans `transform` et jamais animée (la secousse de la roulette ne touche que le fond ; l'ancienne icône reste affichée jusqu'au chargement de la suivante). Absente ou cassée, le bandeau seul s'affiche, sans erreur. Ces images appartiennent à Nintendo et **ne sont pas versionnées** (`.gitignore`) ; `pnpm fetch:rallies` les télécharge depuis le Super Mario Wiki (voir `public/rallies/README.md`).
 - Le service worker met ces icônes en cache à l'usage (`CacheFirst`), sans les précacher.
 
 ### 14.6 Bureau : en-tête, onglets et tiroir de réglages
