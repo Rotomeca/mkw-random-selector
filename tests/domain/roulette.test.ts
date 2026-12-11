@@ -12,7 +12,7 @@ describe('buildRoulette', () => {
       const steps = buildRoulette({ candidates: pool, pool, target, random: seededRandom(seed) });
       expect(steps.length).toBeGreaterThanOrEqual(16);
       expect(steps.length).toBeLessThanOrEqual(22);
-      expect(steps.at(-1)?.courseId).toBe(target.id);
+      expect(steps.at(-1)?.itemId).toBe(target.id);
     }
   });
 
@@ -20,7 +20,7 @@ describe('buildRoulette', () => {
     for (let seed = 0; seed < 50; seed++) {
       const target = pool[3];
       if (!target) throw new Error('fixture');
-      const ids = buildRoulette({ candidates: pool, pool, target, random: seededRandom(seed) }).map((s) => s.courseId);
+      const ids = buildRoulette({ candidates: pool, pool, target, random: seededRandom(seed) }).map((s) => s.itemId);
       ids.slice(1).forEach((id, index) => expect(id).not.toBe(ids[index]));
     }
   });
@@ -29,12 +29,12 @@ describe('buildRoulette', () => {
     const target = pool[2];
     if (!target) throw new Error('fixture');
     const single = buildRoulette({ candidates: [target], pool, target, random: seededRandom(7) });
-    expect(new Set(single.map((s) => s.courseId)).size).toBeGreaterThan(1);
+    expect(new Set(single.map((s) => s.itemId)).size).toBeGreaterThan(1);
 
     const subset = pool.slice(0, 3);
     const some = buildRoulette({ candidates: subset, pool, target: subset[0] ?? target, random: seededRandom(9) });
     const allowed = new Set(subset.map((c) => c.id));
-    some.forEach((step) => expect(allowed.has(step.courseId)).toBe(true));
+    some.forEach((step) => expect(allowed.has(step.itemId)).toBe(true));
   });
 
   it('ralentit : les écarts entre étapes augmentent, durée proche de 2,5 s', () => {
@@ -69,12 +69,12 @@ describe('roulette calée sur une chronologie', () => {
     if (!target) throw new Error('fixture');
     const steps = buildRoulette({ candidates: pool, pool, target, random: seededRandom(3), timeline });
     expect(steps.map((step) => step.atMs)).toEqual(timeline);
-    expect(steps.at(-1)?.courseId).toBe(target.id);
+    expect(steps.at(-1)?.itemId).toBe(target.id);
   });
 
   it('ne répète jamais deux fois le même circuit de suite', () => {
     if (!target) throw new Error('fixture');
     const steps = buildRoulette({ candidates: pool, pool, target, random: seededRandom(5), timeline });
-    steps.slice(1).forEach((step, index) => expect(step.courseId).not.toBe(steps[index]?.courseId));
+    steps.slice(1).forEach((step, index) => expect(step.itemId).not.toBe(steps[index]?.itemId));
   });
 });

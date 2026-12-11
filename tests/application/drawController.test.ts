@@ -5,7 +5,7 @@ import { Store } from '../../src/application/Store';
 import { DrawService } from '../../src/domain/DrawService';
 import { StrategyRegistry } from '../../src/domain/strategies/StrategyRegistry';
 import { createActions, FakeHaptics, FakeMotion, FakeScheduler } from '../helpers';
-import { makeCourses, seededRandom } from '../fixtures';
+import { makeCourses, makeRallies, seededRandom } from '../fixtures';
 
 function setup(reduced = false): ReturnType<typeof createSetup> {
   return createSetup(reduced);
@@ -23,6 +23,7 @@ function createSetup(reduced: boolean) {
   const controller = new DrawController({
     store,
     courses,
+    rallies: makeRallies(),
     drawService: new DrawService(StrategyRegistry.createDefault(), random),
     random,
     scheduler,
@@ -203,7 +204,7 @@ describe('drawFromShake', () => {
     ['les réglages sont ouverts', { settingsOpen: true }],
     ['une confirmation d’import est ouverte', { pendingImport: DEFAULT_SNAPSHOT }],
     ['la sélection d’exclusions est active', { selecting: true }],
-    ['la roulette tourne', { roulette: { spinning: true, hitId: 'c0' } }],
+    ['la roulette tourne', { roulette: { spinning: true, kind: 'course', hitId: 'c0' } }],
   ] as const)('est ignoré quand %s', (_label, patch) => {
     const { store, controller } = setup();
     store.patch(patch);
@@ -223,5 +224,77 @@ describe('drawFromShake', () => {
     expect(store.state.roulette.spinning).toBe(true);
     scheduler.advance(400);
     expect(store.state.roulette.spinning).toBe(false);
+  });
+
+  describe('mode Survie', () => {
+    it('tire un rallye dans ses propres compteurs et affiche l’onglet Survie', () => {
+      const { store, scheduler, controller } = setup();
+      controller.drawRally();
+      expect(store.state.roulette).toMatchObject({ spinning: true, kind: 'rally' });
+      expect(store.state.view).toBe('survie');
+      scheduler.advance(10_000);
+
+      expect(store.state.roulette).toEqual({ spinning: false, kind: null, hitId: null });
+      expect(store.state.rally.total).toBe(1);
+      expect(store.state.rally.history[0]?.id).toBe(store.state.pickedRallyId);
+      expect(store.state.lastKind).toBe('rally');
+      expect(store.state.draw.total).toBe(0);
+      expect(store.state.pickedId).toBeNull();
+    });
+
+    it('tirer un circuit depuis l’onglet Survie affiche l’onglet Circuits', () => {
+      const { store, scheduler, controller, actions } = setup();
+      actions.setView('survie');
+      controller.draw();
+      scheduler.advance(10_000);
+      expect(store.state.view).toBe('circuits');
+      expect(store.state.draw.total).toBe(1);
+      expect(store.state.rally.total).toBe(0);
+      expect(store.state.lastKind).toBe('course');
+    });
+
+    it('la secousse tire un rallye dans l’onglet Survie, un circuit ailleurs', () => {
+      const { store, scheduler, controller, actions } = setup(true);
+      actions.setView('survie');
+      controller.drawFromShake();
+      expect(store.state.rally.total).toBe(1);
+      expect(store.state.draw.total).toBe(0);
+      scheduler.advance(10_000);
+
+      actions.setView('history');
+      controller.drawFromShake();
+      expect(store.state.draw.total).toBe(1);
+      expect(store.state.rally.total).toBe(1);
+    });
+
+    it('signale la fin d’un cycle « Sans doublon » des rallyes avec son propre message', () => {
+      const { store, controller, actions } = setup(true);
+      actions.setMode('unique');
+      for (let index = 0; index < 14; index++) controller.drawRally();
+      expect(new Set(store.state.rally.history.map((entry) => entry.id)).size).toBe(14);
+      expect(store.state.notice).toBeNull();
+      controller.drawRally();
+      expect(store.state.notice).toBe('newRallyCycle');
+    });
+
+    it('ferme l’annonce d’un rallye après 6 s', () => {
+      const { store, scheduler, controller } = setup(true);
+      controller.drawRally();
+      expect(store.state.announcing).toBe(true);
+      scheduler.advance(5999);
+      expect(store.state.announcing).toBe(true);
+      scheduler.advance(2);
+      expect(store.state.announcing).toBe(false);
+    });
+
+    it('la remise à zéro vide aussi les rallyes', () => {
+      const { store, controller, actions } = setup(true);
+      controller.draw();
+      controller.drawRally();
+      actions.resetCounters();
+      expect(store.state.draw.total).toBe(0);
+      expect(store.state.rally.total).toBe(0);
+      expect(store.state.pickedRallyId).toBeNull();
+    });
   });
 });

@@ -47,8 +47,17 @@ ul, ol { list-style: none; padding: 0; }
 .mk-tabs { padding: var(--ds-space-3) var(--ds-space-4) var(--ds-space-2); }
 
 .mk-content { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: var(--ds-space-1) var(--ds-space-4) var(--ds-space-4); }
-.mk-app[data-view='circuits'] .mk-history,
+.mk-app[data-view='circuits'] .mk-history:not(.mk-rallies),
 .mk-app[data-view='history'] .mk-grid { display: none; }
+/* Onglet Survie : la carte rallye, la grille et l'historique des rallyes remplacent ceux des circuits. */
+.mk-rallies, .mk-result--rally { display: none; }
+.mk-app[data-view='survie'] .mk-result:not(.mk-result--rally),
+.mk-app[data-view='survie'] .mk-grid,
+.mk-app[data-view='survie'] .mk-history:not(.mk-rallies),
+.mk-app[data-view='circuits'] .mk-rallies,
+.mk-app[data-view='history'] .mk-rallies { display: none; }
+.mk-app[data-view='survie'] .mk-result--rally { display: flex; }
+.mk-app[data-view='survie'] .mk-rallies { display: block; }
 .mk-section-title { display: none; }
 
 .mk-footer { padding: var(--ds-space-3) var(--ds-space-4) calc(var(--ds-space-3) + env(safe-area-inset-bottom)); border-top: 1px solid var(--ds-border-subtle); background: var(--ds-background-surface); }
@@ -66,9 +75,17 @@ ul, ol { list-style: none; padding: 0; }
 .mk-visual__capture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
 .mk-visual__capture.is-loaded { opacity: 1; }
 
+/* Bandeau d'un rallye : mêmes fonds et animations que les scènes de circuits ; icône officielle par-dessus si elle existe. */
+.mk-visual--strip { aspect-ratio: 16 / 7; }
+.mk-visual__emblem { position: absolute; left: 50%; top: 50%; height: 82%; width: auto; aspect-ratio: 252 / 245; transform: translate(-50%, -50%); object-fit: contain; opacity: 0; filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--ds-text-default) 45%, transparent)); }
+.mk-visual__emblem.is-loaded { opacity: 1; }
+.mk-result__route { color: var(--ds-text-muted); }
+.mk-result--rally .mk-visual { aspect-ratio: 16 / 9; }
+
 /* Animations de la carte résultat */
 .mk-result__stage.is-spinning .mk-visual__scene,
-.mk-result__stage.is-spinning .mk-visual__capture { animation: mk-shake 120ms linear infinite; }
+.mk-result__stage.is-spinning .mk-visual__capture,
+.mk-result__stage.is-spinning .mk-visual__emblem { animation: mk-shake 120ms linear infinite; }
 .mk-result__stage.is-revealed { animation: mk-pop 560ms var(--ds-ease-emphasized-decelerate); }
 @keyframes mk-shake { 50% { transform: translateX(2px); } }
 @keyframes mk-pop {
@@ -109,6 +126,17 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
 .mk-tile.is-editing { cursor: pointer; }
 .mk-tile.is-editing:active { transform: scale(0.96); }
 .mk-tile.is-pressing { transform: scale(0.94); }
+
+/* Grille des rallyes */
+.mk-rally__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mk-rally { cursor: default; }
+.mk-rally .mk-visual { aspect-ratio: 16 / 7; }
+.mk-rally__text { display: flex; flex-direction: column; padding: var(--ds-space-1) var(--ds-space-2) var(--ds-space-2); }
+.mk-rally__ends, .mk-rally__version { color: var(--ds-text-muted); }
+.mk-rally__version { display: none; }
+.mk-rally__history-title { margin: var(--ds-space-4) 0 var(--ds-space-1); }
+.mk-rallies .mk-history__empty { margin: 0; text-align: start; }
+.mk-history__item--rally .mk-visual { width: 72px; aspect-ratio: 16 / 7; }
 
 /* Historique */
 .mk-history__empty { margin-top: var(--ds-space-4); color: var(--ds-text-muted); text-align: center; }
@@ -153,6 +181,12 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
 .mk-announce.is-playing .mk-announce__text { animation: mk-rise 520ms var(--ds-ease-emphasized-decelerate) both; }
 .mk-announce__kicker { text-transform: uppercase; letter-spacing: 0.08em; }
 .mk-announce__name { font-size: 2.75rem; line-height: 1.05; }
+.mk-announce--rally .mk-announce__scene .mk-visual--strip { aspect-ratio: auto; }
+.mk-announce--rally .mk-visual__emblem { top: 22%; height: 30%; }
+.mk-announce__stops { display: flex; flex-direction: column; gap: 6px; }
+.mk-announce__stop { display: flex; align-items: center; gap: var(--ds-space-2); }
+.mk-announce__stop-thumb { width: 40px; flex-shrink: 0; aspect-ratio: 16 / 10; border-radius: var(--ds-radius-xs); background: var(--ds-background-surface-strong); }
+.mk-announce__stop-label { width: 52px; flex-shrink: 0; opacity: 0.8; }
 .mk-announce__badges { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); }
 .mk-announce__actions { display: flex; align-items: center; gap: var(--ds-space-3); margin-top: var(--ds-space-2); }
 .mk-announce__hint { opacity: 0.85; }
@@ -217,11 +251,18 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
   .mk-history__item .mk-visual { width: 72px; }
   .mk-history__empty { margin: 0; text-align: start; }
   .mk-notice { bottom: var(--ds-space-6); left: auto; right: var(--ds-space-6); max-width: 24rem; }
+
+  .mk-app[data-view='survie'] .mk-grid,
+  .mk-app[data-view='survie'] .mk-history:not(.mk-rallies),
+  .mk-app:not([data-view='survie']) .mk-rallies { display: none; }
+  .mk-app[data-view='survie'] .mk-rallies { display: flex; flex-direction: column; gap: var(--ds-space-4); }
+  .mk-rally__list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .mk-rally__version { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .mk-tile, .mk-visual__scene { transition: none; }
   .mk-tile.is-hit { transform: none; }
   .mk-result__stage.is-revealed, .mk-result__stage.is-spinning .mk-visual__scene,
-  .mk-result__stage.is-spinning .mk-visual__capture, .mk-settings[open], .mk-settings::backdrop, .mk-dialog[open], .mk-announce.is-playing, .mk-announce.is-playing .mk-announce__scene, .mk-announce.is-playing .mk-announce__text { animation: none; }
+  .mk-result__stage.is-spinning .mk-visual__capture, .mk-result__stage.is-spinning .mk-visual__emblem, .mk-settings[open], .mk-settings::backdrop, .mk-dialog[open], .mk-announce.is-playing, .mk-announce.is-playing .mk-announce__scene, .mk-announce.is-playing .mk-announce__text { animation: none; }
 }

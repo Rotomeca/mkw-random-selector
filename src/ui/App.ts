@@ -9,6 +9,9 @@ import { CourseGrid } from './CourseGrid';
 import { DrawButton } from './DrawButton';
 import { h } from './dom';
 import { HistoryList } from './HistoryList';
+import { RallyCard } from './RallyCard';
+import { RallyGrid } from './RallyGrid';
+import { RallyHistory } from './RallyHistory';
 import { Notice } from './Notice';
 import { ResultCard } from './ResultCard';
 import { SettingsPanel } from './SettingsPanel';
@@ -29,6 +32,9 @@ export class App {
   private readonly element = h('div', { class: 'mk-app' });
   private readonly header: AppHeader;
   private readonly result = new ResultCard();
+  private readonly rallyResult = new RallyCard();
+  private readonly rallyGrid = new RallyGrid();
+  private readonly rallyHistory = new RallyHistory();
   private readonly settings: SettingsPanel;
   private readonly tabs: ViewTabs;
   private readonly grid: CourseGrid;
@@ -51,9 +57,10 @@ export class App {
     this.element.append(
       this.header.element,
       this.result.element,
+      this.rallyResult.element,
       this.settings.element,
       this.tabs.element,
-      h('main', { class: 'mk-content' }, this.grid.element, this.history.element),
+      h('main', { class: 'mk-content' }, this.grid.element, this.history.element, this.rallyGrid.element, this.rallyHistory.element),
       h('footer', { class: 'mk-footer' }, this.footerButton.element),
       this.notice.element,
       this.confirm.element,
@@ -77,11 +84,14 @@ export class App {
     this.element.dataset['view'] = model.view;
     this.header.render(model.header);
     this.result.render(model.stage);
+    this.rallyResult.render(model.rallyStage);
     this.settings.render(model.settings);
     this.tabs.render(model.view);
     this.grid.render(model.grid);
     this.history.render(model.history);
-    this.footerButton.render({ busy: model.busy, finishing: model.finishing });
+    this.rallyGrid.render(model.rallyGrid);
+    this.rallyHistory.render(model.rallyHistory);
+    this.footerButton.render({ busy: model.busy, finishing: model.finishing, kind: model.view === 'survie' ? 'rally' : 'course' });
     this.notice.render(model.notice);
     this.confirm.render(model.confirmText);
     this.announce.render(model.announce);

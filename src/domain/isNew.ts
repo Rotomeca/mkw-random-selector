@@ -1,15 +1,20 @@
-import type { Course } from './Course';
+import type { Identifiable } from './Identifiable';
 
-/** Le circuit date de la dernière mise à jour du jeu. */
-export function isFromLatestUpdate(course: Course, latestUpdate: string | null): boolean {
-  return latestUpdate !== null && course.addedIn === latestUpdate;
+/** Un élément daté par la version du jeu qui l'a ajouté (circuit ou rallye). */
+export interface Versioned extends Identifiable {
+  readonly addedIn?: string | undefined;
+}
+
+/** L'élément date de la dernière mise à jour du jeu. */
+export function isFromLatestUpdate(item: Versioned, latestUpdate: string | null): boolean {
+  return latestUpdate !== null && item.addedIn === latestUpdate;
 }
 
 /** « Nouveau » : ajouté par la dernière mise à jour et jamais tiré. */
 export function isNew(
-  course: Course,
+  item: Versioned,
   counts: Readonly<Record<string, number>>,
   latestUpdate: string | null,
 ): boolean {
-  return isFromLatestUpdate(course, latestUpdate) && (counts[course.id] ?? 0) === 0;
+  return isFromLatestUpdate(item, latestUpdate) && (counts[item.id] ?? 0) === 0;
 }

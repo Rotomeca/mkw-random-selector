@@ -62,7 +62,7 @@ export class SettingsPanel implements View<SettingsViewModel> {
     setText(this.totalLine, model.totalLine);
     setFlag(this.resetButton, 'disabled', model.busy);
     setFlag(this.importButton, 'disabled', model.busy);
-    this.drawButton.render({ busy: model.busy, finishing: model.selecting });
+    this.drawButton.render({ busy: model.busy, finishing: model.selecting, kind: model.drawKind });
     setText(this.shakeSwitch, this.viewport.isWide() ? APP_LABELS.shakeSwitchWide : APP_LABELS.shakeSwitchMobile);
     if (this.shakeSwitch.checked !== model.shake) this.shakeSwitch.checked = model.shake;
     if (this.wakeSwitch.checked !== model.wakeLock) this.wakeSwitch.checked = model.wakeLock;

@@ -1,16 +1,16 @@
-import type { Course } from '../Course';
-import { countOf, type DrawState } from '../DrawState';
+import { countOf, type CycleState } from '../DrawState';
 import { minimumCount } from '../DrawStats';
+import type { Identifiable } from '../Identifiable';
 import type { DrawCandidates, DrawStrategy } from './DrawStrategy';
 
-/** Moins tirés : seuls les circuits au compteur minimal du pool sont candidats. */
+/** Moins tirés : seuls les éléments au compteur minimal du pool sont candidats. */
 export class LeastDrawnStrategy implements DrawStrategy {
   readonly mode = 'least';
 
-  candidates(pool: readonly Course[], state: DrawState): DrawCandidates {
+  candidates<T extends Identifiable>(pool: readonly T[], state: CycleState): DrawCandidates<T> {
     const minCount = minimumCount(pool, state);
     return {
-      list: pool.filter((course) => countOf(state, course.id) === minCount),
+      list: pool.filter((item) => countOf(state, item.id) === minCount),
       startsNewCycle: false,
     };
   }

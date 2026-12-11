@@ -25,6 +25,7 @@ describe('LocalStorageStateRepository', () => {
     const snapshot: Snapshot = {
       settings: { mode: 'unique', remix: false, retro: true, excluded: ['x'], sound: true, announce: true, shake: false, wakeLock: false },
       draw: { counts: { a: 2, disparu: 1 }, used: ['a', 'disparu'], history: [{ id: 'a', num: 3 }], total: 3 },
+      rally: { counts: { turbo: 1, disparu: 2 }, used: ['turbo'], history: [{ id: 'turbo', num: 3 }], total: 3 },
     };
     repository.save(snapshot);
     expect(repository.load()).toEqual(snapshot);

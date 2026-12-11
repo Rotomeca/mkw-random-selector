@@ -1,10 +1,13 @@
-import type { AppState, View } from '../application/AppState';
+import type { AppState, DrawKind, View } from '../application/AppState';
 import type { Catalog } from '../domain/Catalog';
 import type { Course } from '../domain/Course';
+import type { Rally } from '../domain/Rally';
+import type { RallyCatalog } from '../domain/RallyCatalog';
 import { selectCategoryPool, selectPool, TOGGLEABLE_CATEGORIES, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { isFromLatestUpdate, isNew } from '../domain/isNew';
 import { countOf } from '../domain/DrawState';
-import { computeStats } from '../domain/DrawStats';
+import type { CourseScene } from '../domain/Course';
+import { computeStats, type DrawStats } from '../domain/DrawStats';
 import {
   APP_LABELS,
   CATEGORY_LABELS,
@@ -12,6 +15,11 @@ import {
   categoryBadge,
   drawnTimesLabel,
   newCoursesLine,
+  newRalliesLine,
+  rallyStatLine,
+  rallyVersionLabel,
+  routeLine,
+  stopLabel,
   excludedLine,
   poolLine,
   tileLabel,
@@ -21,6 +29,8 @@ import {
   summaryLine,
   totalLine,
 } from './Labels';
+import type { RallyVisualData } from './RallyVisual';
+import { stripBackground } from './sceneStyle';
 
 export interface HeaderViewModel {
   readonly summary: string;
@@ -69,6 +79,51 @@ export interface GridViewModel {
   readonly tiles: readonly TileViewModel[];
 }
 
+export interface RallyStageViewModel {
+  readonly rally: RallyVisualData | null;
+  readonly spinning: boolean;
+  readonly revealed: boolean;
+  readonly kicker: string;
+  readonly name: string;
+  /** Parcours complet « A → B → … → F » ; vide tant qu'aucun rallye n'est affiché. */
+  readonly route: string;
+  /** Badges ; `null` quand ils sont masqués. */
+  readonly meta: {
+    readonly badge: string;
+    readonly count: string;
+    /** Premier tirage d'un rallye de la dernière mise à jour. */
+    readonly isNew: boolean;
+  } | null;
+  readonly hint: string;
+  readonly announcement: string;
+}
+
+export interface RallyTileViewModel {
+  readonly rally: RallyVisualData;
+  /** « Départ → Arrivée ». */
+  readonly ends: string;
+  readonly version: string;
+  readonly count: string | null;
+  readonly hit: boolean;
+  readonly picked: boolean;
+  readonly done: boolean;
+  readonly out: boolean;
+  readonly isNew: boolean;
+}
+
+export interface RallyGridViewModel {
+  readonly statLine: string;
+  /** « N nouveaux rallyes à découvrir » ; `null` quand il n'y en a plus. */
+  readonly newLine: string | null;
+  readonly tiles: readonly RallyTileViewModel[];
+}
+
+export interface RallyHistoryItemViewModel {
+  readonly rally: RallyVisualData;
+  readonly route: string;
+  readonly num: string;
+}
+
 export interface HistoryItemViewModel {
   readonly course: Course;
   readonly num: string;
@@ -89,6 +144,8 @@ export interface SettingsViewModel {
   readonly totalLine: string;
   readonly busy: boolean;
   readonly selecting: boolean;
+  /** Ce que le bouton principal tire dans la vue courante. */
+  readonly drawKind: DrawKind;
   readonly sound: boolean;
   readonly announce: boolean;
   readonly shake: boolean;
@@ -97,12 +154,30 @@ export interface SettingsViewModel {
   readonly excludedLine: string | null;
 }
 
-export interface AnnounceViewModel {
+export interface CourseAnnounceViewModel {
+  readonly kind: 'course';
   readonly course: Course;
   readonly name: string;
   readonly cup: string;
   readonly isNew: boolean;
 }
+
+export interface RallyStopViewModel {
+  readonly label: string;
+  readonly name: string;
+  readonly scene: CourseScene | null;
+}
+
+export interface RallyAnnounceViewModel {
+  readonly kind: 'rally';
+  readonly rally: RallyVisualData;
+  readonly name: string;
+  readonly badge: string;
+  readonly isNew: boolean;
+  readonly stops: readonly RallyStopViewModel[];
+}
+
+export type AnnounceViewModel = CourseAnnounceViewModel | RallyAnnounceViewModel;
 
 export interface AppViewModel {
   readonly view: View;
@@ -112,8 +187,11 @@ export interface AppViewModel {
   readonly notice: string | null;
   readonly header: HeaderViewModel;
   readonly stage: StageViewModel;
+  readonly rallyStage: RallyStageViewModel;
   readonly grid: GridViewModel;
   readonly history: readonly HistoryItemViewModel[];
+  readonly rallyGrid: RallyGridViewModel;
+  readonly rallyHistory: readonly RallyHistoryItemViewModel[];
   readonly settings: SettingsViewModel;
   /** Annonce plein écran ; `null` quand elle est fermée. */
   readonly announce: AnnounceViewModel | null;
@@ -127,7 +205,12 @@ function announcement(course: Course): string {
 
 /** Transforme l'état de l'application en données prêtes à afficher : les vues n'ont rien à calculer. */
 export class ViewModelFactory {
-  constructor(private readonly catalog: Catalog) {}
+  private readonly visuals = new Map<string, RallyVisualData>();
+
+  constructor(
+    private readonly catalog: Catalog,
+    private readonly rallies: RallyCatalog,
+  ) {}
 
   create(state: AppState): AppViewModel {
     const categoryPool = selectCategoryPool(this.catalog.courses, state.settings);
@@ -140,15 +223,21 @@ export class ViewModelFactory {
     const busy = state.roulette.spinning;
 
     const stage = this.stage(state);
+    const rallyStats = computeStats(this.rallies.rallies, state.rally);
     return {
       view: state.view,
       busy,
       finishing: state.selecting,
       notice: state.notice === null ? null : noticeText(state.notice, this.noticeDetail(state)),
       announce: this.announce(state, stage),
-      confirmText: state.pendingImport ? importConfirmText(state.pendingImport.draw.total) : null,
+      confirmText: state.pendingImport
+        ? importConfirmText(state.pendingImport.draw.total + state.pendingImport.rally.total)
+        : null,
       header: { summary: summaryLine(mode, stats) },
       stage,
+      rallyStage: this.rallyStage(state),
+      rallyGrid: this.rallyGrid(state, rallyStats),
+      rallyHistory: this.rallyHistory(state),
       grid: {
         poolLine: poolLine(pool.length, categoryPool.length - pool.length),
         selecting: state.selecting,
@@ -167,9 +256,10 @@ export class ViewModelFactory {
           checked: state.settings[category],
         })),
         statLine: statLine(mode, stats),
-        totalLine: totalLine(state.draw.total),
+        totalLine: totalLine(state.draw.total, state.rally.total),
         busy,
         selecting: state.selecting,
+        drawKind: state.view === 'survie' ? 'rally' : 'course',
         sound: state.settings.sound,
         announce: state.settings.announce,
         shake: state.settings.shake,
@@ -180,7 +270,7 @@ export class ViewModelFactory {
   }
 
   private stage(state: AppState): StageViewModel {
-    const spinning = state.roulette.spinning;
+    const spinning = state.roulette.spinning && state.roulette.kind === 'course';
     const course = this.catalog.find(spinning ? state.roulette.hitId : state.pickedId) ?? null;
     const showMeta = course !== null && !spinning;
     const firstDrawOfNew =
@@ -204,13 +294,120 @@ export class ViewModelFactory {
   }
 
   private announce(state: AppState, stage: StageViewModel): AnnounceViewModel | null {
-    if (!state.announcing || stage.course === null || stage.meta === null) return null;
+    if (!state.announcing) return null;
+    if (state.lastKind === 'rally') return this.rallyAnnounce(state);
+    if (stage.course === null || stage.meta === null) return null;
+    return { kind: 'course', course: stage.course, name: stage.name, cup: stage.meta.cup, isNew: stage.meta.isNew };
+  }
+
+  private rallyAnnounce(state: AppState): RallyAnnounceViewModel | null {
+    const rally = this.rallies.find(state.pickedRallyId);
+    if (!rally) return null;
+    const stops = rally.stops.map((id, index) => {
+      const course = this.catalog.find(id);
+      return { label: stopLabel(index, rally.stops.length), name: course?.name ?? id, scene: course?.scene ?? null };
+    });
     return {
-      course: stage.course,
-      name: stage.name,
-      cup: stage.meta.cup,
-      isNew: stage.meta.isNew,
+      kind: 'rally',
+      rally: this.visual(rally),
+      name: rally.name,
+      badge: APP_LABELS.rallyBadge,
+      isNew: this.isFirstDrawOfNew(rally, countOf(state.rally, rally.id)),
+      stops,
     };
+  }
+
+  private isFirstDrawOfNew(rally: Rally, count: number): boolean {
+    return isFromLatestUpdate(rally, this.rallies.latestUpdate) && count <= 1;
+  }
+
+  /** Données de visuel d'un rallye, mises en cache : le bandeau ne change jamais. */
+  private visual(rally: Rally): RallyVisualData {
+    const cached = this.visuals.get(rally.id);
+    if (cached) return cached;
+    const scenes = rally.stops.flatMap((id) => {
+      const course = this.catalog.find(id);
+      return course ? [course.scene] : [];
+    });
+    const data = { id: rally.id, name: rally.name, strip: stripBackground(scenes) };
+    this.visuals.set(rally.id, data);
+    return data;
+  }
+
+  private courseNames(rally: Rally): string[] {
+    return rally.stops.map((id) => this.catalog.find(id)?.name ?? id);
+  }
+
+  private endsLine(rally: Rally): string {
+    const names = this.courseNames(rally);
+    return routeLine([names[0] ?? '', names[names.length - 1] ?? '']);
+  }
+
+  private rallyStage(state: AppState): RallyStageViewModel {
+    const spinning = state.roulette.spinning && state.roulette.kind === 'rally';
+    const rally = this.rallies.find(spinning ? state.roulette.hitId : state.pickedRallyId) ?? null;
+    if (rally === null) {
+      return {
+        rally: null,
+        spinning: false,
+        revealed: false,
+        kicker: APP_LABELS.stageIdle,
+        name: APP_LABELS.stageEmptyName,
+        route: '',
+        meta: null,
+        hint: APP_LABELS.rallyStageHint,
+        announcement: '',
+      };
+    }
+    const count = countOf(state.rally, rally.id);
+    return {
+      rally: this.visual(rally),
+      spinning,
+      revealed: !spinning && state.revealCount > 0,
+      kicker: spinning ? APP_LABELS.stageSpinning : APP_LABELS.rallyStageResult,
+      name: rally.name,
+      route: routeLine(this.courseNames(rally)),
+      meta: spinning
+        ? null
+        : { badge: APP_LABELS.rallyBadge, count: drawnTimesLabel(count), isNew: this.isFirstDrawOfNew(rally, count) },
+      hint: '',
+      announcement: spinning ? '' : `${APP_LABELS.rallyResultLabel} : ${rally.name}`,
+    };
+  }
+
+  private rallyGrid(state: AppState, stats: DrawStats): RallyGridViewModel {
+    const { mode } = state.settings;
+    const used = new Set(state.rally.used);
+    const hitId = state.roulette.kind === 'rally' ? state.roulette.hitId : null;
+    const spinning = state.roulette.spinning;
+    const tiles = this.rallies.rallies.map((rally): RallyTileViewModel => {
+      const count = countOf(state.rally, rally.id);
+      const hit = hitId === rally.id;
+      return {
+        rally: this.visual(rally),
+        ends: this.endsLine(rally),
+        version: rallyVersionLabel(rally.addedIn),
+        count: count > 0 ? `×${count}` : null,
+        hit,
+        picked: !hit && !spinning && state.pickedRallyId === rally.id,
+        done: mode === 'unique' && used.has(rally.id),
+        out: mode === 'least' && count > stats.minCount,
+        isNew: isNew(rally, state.rally.counts, this.rallies.latestUpdate),
+      };
+    });
+    const newCount = tiles.filter((tile) => tile.isNew).length;
+    return {
+      statLine: rallyStatLine(mode, stats),
+      newLine: newCount > 0 ? newRalliesLine(newCount) : null,
+      tiles,
+    };
+  }
+
+  private rallyHistory(state: AppState): RallyHistoryItemViewModel[] {
+    return state.rally.history.flatMap((entry) => {
+      const rally = this.rallies.find(entry.id);
+      return rally ? [{ rally: this.visual(rally), route: routeLine(this.courseNames(rally)), num: `#${entry.num}` }] : [];
+    });
   }
 
   /** Le nom du circuit pour les messages d'exclusion, tel quel pour les autres. */
@@ -230,7 +427,7 @@ export class ViewModelFactory {
     return categoryPool.map((course) => {
       const excluded = excludedIds.has(course.id);
       const count = countOf(state.draw, course.id);
-      const hit = state.roulette.hitId === course.id;
+      const hit = state.roulette.kind === 'course' && state.roulette.hitId === course.id;
       return {
         course,
         count: count > 0 ? `×${count}` : null,

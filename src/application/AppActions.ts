@@ -1,6 +1,7 @@
 import type { Course } from '../domain/Course';
 import { isDrawMode, toggleExcluded, type DrawMode, type ToggleableCategory } from '../domain/DrawSettings';
 import { EMPTY_DRAW_STATE } from '../domain/DrawState';
+import { EMPTY_RALLY_DRAW_STATE } from '../domain/RallyDrawState';
 import type { AppState, Notice, Snapshot, View } from './AppState';
 import type { CancelTask, FileTransfer, Haptics, ScreenWakeLock, Scheduler, ShakeDetector, SoundPlayer } from './ports';
 import type { Store } from './Store';
@@ -152,12 +153,12 @@ export class AppActions {
     this.store.patch({ settingsOpen: false });
   }
 
-  /** Vide compteurs, cycle, historique et total ; le mode et les interrupteurs sont conservés. */
+  /** Vide compteurs, cycle, historique et total des circuits et des rallyes ; mode et interrupteurs sont conservés. */
   resetCounters(): void {
     this.store.update((state) =>
       state.roulette.spinning
         ? state
-        : { ...state, draw: EMPTY_DRAW_STATE, pickedId: null, notice: null },
+        : { ...state, draw: EMPTY_DRAW_STATE, rally: EMPTY_RALLY_DRAW_STATE, pickedId: null, pickedRallyId: null, notice: null },
     );
   }
 
@@ -196,8 +197,8 @@ export class AppActions {
   async exportState(): Promise<void> {
     const exportedAt = this.deps.now();
     const fileName = exportFileName(exportedAt);
-    const { settings, draw } = this.store.state;
-    const content = this.deps.encode({ settings, draw }, exportedAt);
+    const { settings, draw, rally } = this.store.state;
+    const content = this.deps.encode({ settings, draw, rally }, exportedAt);
     const result = await this.deps.files.download(fileName, content);
     if (result === 'saved') this.flash('exported', fileName);
     else if (result === 'failed') this.flash('exportFailed');
@@ -233,10 +234,12 @@ export class AppActions {
       ...state,
       settings: pendingImport.settings,
       draw: pendingImport.draw,
+      rally: pendingImport.rally,
       pendingImport: null,
       selecting: false,
       announcing: false,
       pickedId: null,
+      pickedRallyId: null,
     }));
     this.flash('imported');
   }

@@ -360,3 +360,41 @@ Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la dispo
 ### 13.9 Roulette calée sur le son
 
 Quand `roulette.mp3` est chargé et les sons activés, la roulette suit le fichier : une étape par clic (un clic toutes les 100 ms jusqu'à 3,1 s, puis toutes les 300 ms jusqu'à 5,4 s), la cible apparaissant sur le « ting » à 5,9 s. Elle dure alors environ 6 secondes, au lieu de 3 secondes avec le rythme habituel, utilisé sans fichier, avec les sons coupés ou en mouvement réduit. Le tirage de la cible est inchangé : seule l'animation est calée (`RouletteInput.timeline`, `SoundPlayer.rouletteTimeline`).
+
+## 14. Mode Survie (v3)
+
+Tirer au hasard un **rallye** : 6 circuits enchaînés, du départ à l'arrivée. Référence visuelle : `docs/maquettes/Mobile.dc.html`.
+
+### 14.1 Données
+
+- `data/rallies.json` : 14 rallyes (`id`, `name`, `addedIn`, `stops` = 6 `id` de `courses.json`, dans l'ordre) et `latestUpdate` (`"1.9.0"`). Le nom du Rallye Navet est le nom québécois, modifiable dans les données.
+- `src/domain/Rally.ts` et `RallyParser.ts` : une entrée sans exactement 6 étapes, avec un circuit inconnu ou un `id` en double est ignorée et signalée en console.
+
+### 14.2 Domaine
+
+- Les stratégies `pure`, `unique` et `least` sont génériques (tout élément `{ id }`) : un seul code pour les circuits et les rallyes. Le **mode de tirage est commun**.
+- Compteurs, cycle et historique des rallyes sont séparés (`RallyDrawState` : `counts`, `used`, `history` limité à 20, `total`). Un cycle « Sans doublon » terminé affiche « Tous les rallyes sont passés : nouveau cycle. ».
+- Le pool est toujours les 14 rallyes (ni exclusion ni interrupteur de catégorie).
+- `isNew` est commun aux circuits et aux rallyes (`addedIn === latestUpdate` et jamais tiré).
+- `buildRoulette` prend un profil : circuits (16 à 22 étapes) ou rallyes (14 à 19 étapes, délais `55 + 340 × p^2,6` ms) ; si le son fournit une chronologie, elle prime.
+- La remise à zéro vide aussi les rallyes.
+
+### 14.3 Persistance
+
+Champs additifs et optionnels de `mkw-tirage-v1`, sans changement de version : `rallyCounts`, `rallyUsed`, `rallyHistory`, `rallyTotal`. Absents d'un ancien état ou fichier, ils prennent leur valeur par défaut. L'export et l'import les incluent ; la confirmation d'import annonce la somme des tirages de circuits et de rallyes.
+
+### 14.4 Interface
+
+- Troisième onglet « Survie » (mobile) : la carte du haut montre le bandeau du rallye, la surligne (« Prochain rallye » ou « Tirage en cours… »), le nom, le parcours complet « A → B → … → F » en `.caption` et les badges « Survie · 6 courses », « Tiré N fois » et « Nouveau ».
+- Bouton du bas : « Tirer un rallye ». Un tirage de rallye affiche l'onglet Survie ; un tirage de circuit affiche l'onglet Circuits.
+- Contenu : ligne de statistiques et badge des nouveautés, grille de 2 colonnes (bandeau, nom, « Départ → Arrivée », compteur, coche du cycle, pastille « Nouveau »), puis « Derniers rallyes ».
+- Statistiques : « Chances égales : 1 sur 14 », « R rallyes restants sur 14 dans ce cycle », « K rallyes au plus bas (M tirages) ».
+- Annonce plein écran : « Survie · prochain rallye », nom, badge « Survie · 6 courses » (+ « Nouveau »), liste des 6 étapes (mini vignette, « Départ », « Étape 1 » à « Étape 4 », « Arrivée »), fermeture après 6 s, pas de ligne de route.
+- Secousse : un rallye dans l'onglet Survie, un circuit ailleurs.
+- Ligne de total des réglages : « X circuits tirés et Y rallyes tirés depuis la dernière remise à zéro ».
+
+### 14.5 Visuel d'un rallye et icônes officielles
+
+- **Bandeau fait maison** (toujours présent) : les 6 scènes côte à côte, ciel sur les 58 % du haut, sol sur les 42 % du bas, filets clairs entre elles (`stripBackground`). Format 16:7 dans les vignettes.
+- **Icône officielle** (facultative) : `public/rallies/<id>.webp`, posée par-dessus le bandeau. Absente ou cassée, le bandeau seul s'affiche, sans erreur. Ces images appartiennent à Nintendo et **ne sont pas versionnées** (`.gitignore`) ; `pnpm fetch:rallies` les télécharge depuis le Super Mario Wiki (voir `public/rallies/README.md`). Le Rallye Turbo n'a pas d'icône connue : il reste en repli.
+- Le service worker met ces icônes en cache à l'usage (`CacheFirst`), sans les précacher.

@@ -7,6 +7,7 @@ import { createActions, FIXED_DATE } from '../helpers';
 const imported = {
   settings: { mode: 'unique' as const, remix: false, retro: false, excluded: ['a'], sound: true, announce: true, shake: false, wakeLock: false },
   draw: { counts: { a: 4 }, used: ['a'], history: [{ id: 'a', num: 4 }], total: 4 },
+  rally: { counts: { turbo: 2 }, used: [], history: [{ id: 'turbo', num: 2 }], total: 2 },
 };
 const validFile = encodeSnapshot(imported, FIXED_DATE);
 
@@ -61,8 +62,23 @@ describe('import', () => {
     actions.confirmImport();
     expect(store.state.settings).toEqual(imported.settings);
     expect(store.state.draw).toEqual(imported.draw);
+    expect(store.state.rally).toEqual(imported.rally);
     expect(store.state.pendingImport).toBeNull();
     expect(store.state.notice).toBe('imported');
+  });
+
+  it('exporte puis réimporte les rallyes : remise à zéro, import, rallyes restaurés', async () => {
+    const { store, actions, files } = setup();
+    actions.confirmImport();
+    actions.importState(validFile);
+    actions.confirmImport();
+    await actions.exportState();
+    actions.resetCounters();
+    expect(store.state.rally.total).toBe(0);
+
+    actions.importState(files.downloads[0]?.content ?? '');
+    actions.confirmImport();
+    expect(store.state.rally).toEqual(imported.rally);
   });
 
   it('abandonne l’import sur annulation', () => {
@@ -75,7 +91,7 @@ describe('import', () => {
 
   it('est interdit pendant la roulette', () => {
     const { store, actions } = setup();
-    store.patch({ roulette: { spinning: true, hitId: 'a' } });
+    store.patch({ roulette: { spinning: true, kind: 'course', hitId: 'a' } });
     actions.importState(validFile);
     expect(store.state.pendingImport).toBeNull();
   });

@@ -5,6 +5,7 @@ import { decodeSnapshot, encodeSnapshot } from '../../src/infrastructure/snapsho
 const snapshot: Snapshot = {
   settings: { mode: 'least', remix: false, retro: true, excluded: ['x'], sound: true, announce: true, shake: false, wakeLock: false },
   draw: { counts: { a: 2, disparu: 1 }, used: ['a'], history: [{ id: 'disparu', num: 3 }, { id: 'a', num: 2 }], total: 3 },
+  rally: { counts: { turbo: 2, inconnu: 1 }, used: ['turbo'], history: [{ id: 'inconnu', num: 3 }, { id: 'turbo', num: 2 }], total: 3 },
 };
 
 describe('snapshotCodec', () => {
@@ -46,5 +47,6 @@ describe('snapshotCodec', () => {
     expect(decoded?.settings).toMatchObject({ mode: 'unique', retro: false, excluded: ['x'], sound: false });
     expect(decoded?.settings).not.toHaveProperty('challenges');
     expect(decoded?.draw).toEqual({ counts: { a: 2 }, used: ['a'], history: [{ id: 'a', num: 2 }, { id: 'b', num: 1 }], total: 2 });
+    expect(decoded?.rally).toEqual({ counts: {}, used: [], history: [], total: 0 });
   });
 });
