@@ -12,5 +12,5 @@ docs/
 #public/officiel/
 
 # Icônes officielles des rallyes (images Nintendo) : récupérées en local, le bandeau sert de repli
-public/rallies/*
-!public/rallies/README.md
+#public/rallies/*
+#!public/rallies/README.md
