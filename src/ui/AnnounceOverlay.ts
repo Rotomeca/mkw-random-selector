@@ -15,7 +15,6 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
   private readonly name = h('h2', { class: 'display mk-announce__name' });
   private readonly cupBadge = h('rds-badge', { tone: 'brand', appearance: 'bold' });
   private readonly newBadge = h('rds-badge', { tone: 'success', appearance: 'bold' }, APP_LABELS.newBadge);
-  private readonly challengeBadge = h('rds-badge', { tone: 'warning', appearance: 'bold', icon: 'star' });
   private readonly closeButton = h('rds-secondary-button', { 'icon-before': 'check' }, APP_LABELS.announceClose);
   private open = false;
   private returnFocusTo: HTMLElement | null = null;
@@ -27,7 +26,7 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
     private readonly findDrawButton: () => HTMLElement | null,
   ) {
     const scene = h('div', { class: 'mk-announce__scene', 'aria-hidden': 'true' }, this.visual.element);
-    const badges = h('div', { class: 'mk-announce__badges' }, this.cupBadge, this.newBadge, this.challengeBadge);
+    const badges = h('div', { class: 'mk-announce__badges' }, this.cupBadge, this.newBadge);
     const hint = h(
       'span',
       { class: 'caption mk-announce__hint' },
@@ -69,8 +68,6 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
     setText(this.name, model.name);
     setText(this.cupBadge, model.cup);
     setFlag(this.newBadge, 'hidden', !model.isNew);
-    setText(this.challengeBadge, model.challenge ?? '');
-    setFlag(this.challengeBadge, 'hidden', model.challenge === null);
     if (!this.open) this.show();
   }
 

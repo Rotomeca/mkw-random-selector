@@ -12,7 +12,6 @@ export interface PersistedState {
   retro: boolean;
   remix: boolean;
   excluded?: string[];
-  challenges?: boolean;
   sound?: boolean;
   announce?: boolean;
   shake?: boolean;
@@ -61,12 +60,8 @@ function readHistory(value: unknown): HistoryEntry[] {
   const entries: HistoryEntry[] = [];
   for (const item of value as unknown[]) {
     if (isRecord(item) && typeof item['id'] === 'string' && isCount(item['num'])) {
-      const challengeId = item['challengeId'];
-      entries.push(
-        typeof challengeId === 'string'
-          ? { id: item['id'], num: item['num'], challengeId }
-          : { id: item['id'], num: item['num'] },
-      );
+      // `challengeId` (défis retirés en v3) est ignoré : un ancien état se relit sans erreur.
+      entries.push({ id: item['id'], num: item['num'] });
     }
   }
   return entries.slice(0, HISTORY_LIMIT);
@@ -85,7 +80,6 @@ export function persistedToSnapshot(raw: unknown): Snapshot | null {
       retro: readBoolean(raw['retro'], DEFAULT_SETTINGS.retro),
       remix: readBoolean(raw['remix'], DEFAULT_SETTINGS.remix),
       excluded: readUsed(raw['excluded']),
-      challenges: readBoolean(raw['challenges'], DEFAULT_SETTINGS.challenges),
       sound: readBoolean(raw['sound'], DEFAULT_SETTINGS.sound),
       announce: readBoolean(raw['announce'], DEFAULT_SETTINGS.announce),
       shake: readBoolean(raw['shake'], DEFAULT_SETTINGS.shake),
@@ -107,7 +101,6 @@ export function snapshotToPersisted({ settings, draw }: Snapshot): PersistedStat
     retro: settings.retro,
     remix: settings.remix,
     excluded: [...settings.excluded],
-    challenges: settings.challenges,
     sound: settings.sound,
     announce: settings.announce,
     shake: settings.shake,

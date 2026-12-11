@@ -23,7 +23,7 @@ function createSetup(reduced: boolean) {
   const controller = new DrawController({
     store,
     courses,
-    drawService: new DrawService(StrategyRegistry.createDefault(), random, [{ id: 'no-items', label: 'Sans objets' }]),
+    drawService: new DrawService(StrategyRegistry.createDefault(), random),
     random,
     scheduler,
     haptics,
@@ -113,24 +113,7 @@ describe('DrawController', () => {
     actions.setCategoryEnabled('retro', false);
     controller.draw();
     actions.resetCounters();
-    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], challenges: false, sound: true, announce: true, shake: false, wakeLock: false });
-  });
-
-  it('associe un défi au tirage quand l’option est active, et le garde dans l’historique', () => {
-    const { store, scheduler, controller, actions } = setup(true);
-    actions.setChallengesEnabled(true);
-    controller.draw();
-    scheduler.advance(10_000);
-    expect(store.state.pickedChallengeId).toBe('no-items');
-    expect(store.state.draw.history[0]?.challengeId).toBe('no-items');
-  });
-
-  it('ne tire aucun défi quand l’option est coupée', () => {
-    const { store, scheduler, controller } = setup(true);
-    controller.draw();
-    scheduler.advance(10_000);
-    expect(store.state.pickedChallengeId).toBeNull();
-    expect(store.state.draw.history[0]?.challengeId).toBeUndefined();
+    expect(store.state.settings).toEqual({ mode: 'least', remix: true, retro: false, excluded: [], sound: true, announce: true, shake: false, wakeLock: false });
   });
 
   it('joue un tic par étape, le son de roulette une fois et une seule arrivée', () => {

@@ -4,7 +4,7 @@ import { APP_LABELS } from './Labels';
 import type { View } from './View';
 import type { HistoryItemViewModel } from './viewModels';
 
-function createItem({ course, num, challenge }: HistoryItemViewModel): HTMLElement {
+function createItem({ course, num }: HistoryItemViewModel): HTMLElement {
   const visual = new CourseVisual({ loading: 'lazy', centerLine: false });
   visual.show(course);
   return h(
@@ -16,9 +16,6 @@ function createItem({ course, num, challenge }: HistoryItemViewModel): HTMLEleme
       { class: 'mk-history__text' },
       h('span', { class: 'label mk-history__name' }, course.name),
       h('span', { class: 'caption mk-history__cup' }, course.cup),
-      ...(challenge === null
-        ? []
-        : [h('span', { class: 'caption mk-history__challenge' }, h('rds-icon', { name: 'star' }), challenge)]),
     ),
     h('span', { class: 'caption mk-history__num' }, num),
   );
@@ -42,7 +39,7 @@ export class HistoryList implements View<readonly HistoryItemViewModel[]> {
 
   render(items: readonly HistoryItemViewModel[]): void {
     setFlag(this.empty, 'hidden', items.length > 0);
-    const key = items.map((item) => `${item.course.id}${item.num}${item.challenge ?? ''}`).join('|');
+    const key = items.map((item) => `${item.course.id}${item.num}`).join('|');
     if (key === this.lastKey) return;
     this.lastKey = key;
     this.list.replaceChildren(...items.map(createItem));

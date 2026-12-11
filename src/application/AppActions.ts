@@ -58,14 +58,6 @@ export class AppActions {
     );
   }
 
-  setChallengesEnabled(enabled: boolean): void {
-    this.store.update((state) =>
-      state.settings.challenges === enabled
-        ? state
-        : { ...state, settings: { ...state.settings, challenges: enabled }, notice: null },
-    );
-  }
-
   /** Active ou coupe les sons ; l'activer joue un court son de contrôle (geste de l'utilisateur). */
   setSoundEnabled(enabled: boolean): void {
     const { settings } = this.store.state;
@@ -165,7 +157,7 @@ export class AppActions {
     this.store.update((state) =>
       state.roulette.spinning
         ? state
-        : { ...state, draw: EMPTY_DRAW_STATE, pickedId: null, pickedChallengeId: null, notice: null },
+        : { ...state, draw: EMPTY_DRAW_STATE, pickedId: null, notice: null },
     );
   }
 
@@ -245,7 +237,6 @@ export class AppActions {
       selecting: false,
       announcing: false,
       pickedId: null,
-      pickedChallengeId: null,
     }));
     this.flash('imported');
   }

@@ -10,6 +10,7 @@
     "prebuild": "node scripts/generate-icons.mjs --officiel-only",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "fetch:rallies": "node scripts/fetch-rally-images.mjs",
     "test": "vitest run",
     "lint": "tsc --noEmit && eslint ."
   },

@@ -26,7 +26,6 @@ export class SettingsPanel implements View<SettingsViewModel> {
   private readonly resetButton = h('rds-tertiary-button', { 'icon-before': 'trash-2' }, APP_LABELS.reset);
   private readonly exportButton = h('rds-tertiary-button', { 'icon-before': 'download' }, APP_LABELS.export);
   private readonly importButton = h('rds-tertiary-button', { 'icon-before': 'cloud-upload' }, APP_LABELS.import);
-  private readonly challengeSwitch = h('rds-switch', { name: 'defis' }, APP_LABELS.challengesSwitch);
   private readonly soundSwitch = h('rds-switch', { name: 'sons' }, APP_LABELS.soundSwitch);
   private readonly announceSwitch = h('rds-switch', { name: 'annonce' }, APP_LABELS.announceSwitch);
   private readonly shakeSwitch = h('rds-switch', { name: 'secouer' });
@@ -69,7 +68,6 @@ export class SettingsPanel implements View<SettingsViewModel> {
     if (this.wakeSwitch.checked !== model.wakeLock) this.wakeSwitch.checked = model.wakeLock;
     if (this.announceSwitch.checked !== model.announce) this.announceSwitch.checked = model.announce;
     if (this.soundSwitch.checked !== model.sound) this.soundSwitch.checked = model.sound;
-    if (this.challengeSwitch.checked !== model.challenges) this.challengeSwitch.checked = model.challenges;
     setFlag(this.selectSwitch, 'disabled', model.busy);
     if (this.selectSwitch.checked !== model.selecting) this.selectSwitch.checked = model.selecting;
     setFlag(this.excludedRow, 'hidden', model.excludedLine === null);
@@ -104,7 +102,6 @@ export class SettingsPanel implements View<SettingsViewModel> {
     this.wakeSwitch.addEventListener('change', () => void this.actions.setWakeLockEnabled(this.wakeSwitch.checked));
     this.announceSwitch.addEventListener('change', () => this.actions.setAnnounceEnabled(this.announceSwitch.checked));
     this.soundSwitch.addEventListener('change', () => this.actions.setSoundEnabled(this.soundSwitch.checked));
-    this.challengeSwitch.addEventListener('change', () => this.actions.setChallengesEnabled(this.challengeSwitch.checked));
     this.selectSwitch.addEventListener('change', () => this.actions.setSelecting(this.selectSwitch.checked));
 
     return h(
@@ -113,11 +110,6 @@ export class SettingsPanel implements View<SettingsViewModel> {
       h('div', { class: 'mk-settings__head' }, h('h2', { class: 'mk-settings__title' }, APP_LABELS.settingsTitle), closeButton),
       h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
       this.section(APP_LABELS.coursesTitle, ...this.switches.values(), this.selectSwitch, this.excludedRow),
-      this.section(
-        APP_LABELS.challengesTitle,
-        this.challengeSwitch,
-        h('p', { class: 'helper mk-settings__muted' }, APP_LABELS.challengesHelp),
-      ),
       this.section(
         APP_LABELS.experienceTitle,
         this.soundSwitch,

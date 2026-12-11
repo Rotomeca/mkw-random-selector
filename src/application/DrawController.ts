@@ -40,7 +40,7 @@ export class DrawController {
     this.closeAnnounce();
 
     const pool = selectPool(courses, settings);
-    const plan = drawService.plan(pool, draw, settings.mode, settings.challenges);
+    const plan = drawService.plan(pool, draw, settings.mode);
 
     if (motion.prefersReducedMotion()) {
       this.complete(plan, false);
@@ -77,7 +77,6 @@ export class DrawController {
       ...state,
       view: 'circuits',
       notice: null,
-      pickedChallengeId: null,
       roulette: { spinning: true, hitId: first.courseId },
     }));
 
@@ -108,7 +107,6 @@ export class DrawController {
       roulette: { spinning: false, hitId: null },
       announcing: state.settings.announce,
       pickedId: plan.target.id,
-      pickedChallengeId: plan.challenge?.id ?? null,
       revealCount: state.revealCount + 1,
       notice: plan.startsNewCycle ? 'newCycle' : null,
     }));

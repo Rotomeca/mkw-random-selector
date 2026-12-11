@@ -1,8 +1,0 @@
-[
-  { "id": "no-items", "label": "Sans objets" },
-  { "id": "shells-only", "label": "Uniquement des carapaces" },
-  { "id": "driver", "label": "Pilote imposé" },
-  { "id": "vehicle", "label": "Véhicule imposé" },
-  { "id": "last-start", "label": "Dernier au départ" },
-  { "id": "no-tricks", "label": "Sans figures en saut" }
-]

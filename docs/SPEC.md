@@ -308,15 +308,9 @@ Critères d'acceptation :
 - Impossible d'exclure le dernier circuit en jeu.
 - Les exclusions survivent au rechargement et à la remise à zéro des compteurs.
 
-### 13.3 Défi aléatoire
+### 13.3 Défis (retirés en v3)
 
-- `data/challenges.json` (liste d'`id` stables et de libellés), validé au chargement comme `courses.json`.
-- `DrawSettings.challenges` (défaut faux). Quand l'option est active, `DrawService.plan` tire un défi avec le même aléa injectable que le circuit ; `HistoryEntry.challengeId` le conserve. Une ancienne entrée sans `challengeId` se lit toujours.
-- Interface : interrupteur « Ajouter un défi à chaque tirage » (section « Défis »), badge « Défi : … » dans la carte du résultat, ligne « Défi : … » dans l'historique, « · défis » dans le résumé de l'en-tête, défi annoncé dans la zone `aria-live`.
-
-Critères d'acceptation :
-- Défis activés : chaque tirage affiche un défi, qui reste visible dans l'historique après rechargement.
-- Défis désactivés : aucun défi, aucune mention.
+La fonction est abandonnée : plus de `data/challenges.json`, de `DrawSettings.challenges` ni de `HistoryEntry.challengeId`, et plus aucune mention dans l'interface. Un état ou un fichier exporté ancien qui contient `challenges` ou `challengeId` se relit sans erreur : les champs sont ignorés.
 
 ### 13.4 Badge « Nouveau »
 
@@ -339,7 +333,7 @@ Critères d'acceptation :
 
 ### 13.6 Annonce en plein écran
 
-- Après chaque tirage, si `DrawSettings.announce` (défaut vrai) : calque `position: fixed; inset: 0` (`role="dialog"`, `aria-modal`) avec la scène ou la capture du circuit (zoom lent de 1,12 à 1 en 5 s), un dégradé sombre en bas, la surligne « Prochaine course », le nom en `.display` (2,75 rem sur mobile, `clamp(3rem, 7vw, 5.5rem)` sur bureau, entrée de 520 ms), les badges (coupe, « Nouveau », défi), le bouton « C'est parti » et la mention « ou touchez l'écran » (« ou cliquez n'importe où » sur bureau).
+- Après chaque tirage, si `DrawSettings.announce` (défaut vrai) : calque `position: fixed; inset: 0` (`role="dialog"`, `aria-modal`) avec la scène ou la capture du circuit (zoom lent de 1,12 à 1 en 5 s), un dégradé sombre en bas, la surligne « Prochaine course », le nom en `.display` (2,75 rem sur mobile, `clamp(3rem, 7vw, 5.5rem)` sur bureau, entrée de 520 ms), les badges (coupe, « Nouveau »), le bouton « C'est parti » et la mention « ou touchez l'écran » (« ou cliquez n'importe où » sur bureau).
 - Fermeture : toucher ou clic n'importe où, bouton, touche Échap, automatiquement après 5 s (`DrawController`), ou nouveau tirage (bouton ou secousse). Le focus va sur « C'est parti », puis revient au bouton « Tirer » visible. Avec `prefers-reduced-motion`, aucune animation mais l'annonce reste affichée.
 - Plein écran natif : si `document.fullscreenEnabled` et que l'utilisateur vient d'agir (`navigator.userActivation.isActive`, ce qui exclut un tirage déclenché par une secousse), `requestFullscreen()` est appelé sur le calque à son ouverture ; `exitFullscreen()` à la fermeture. Écart avec le plan initial : l'appel se fait à l'ouverture de l'annonce, dans la fenêtre d'activation du clic, et non dans le gestionnaire du clic, car le calque n'existe pas encore à ce moment.
 - Interrupteur « Annonce en plein écran » (section « Expérience »).
@@ -361,7 +355,7 @@ Critères d'acceptation (à vérifier sur appareil) :
 
 ### 13.8 Parité bureau
 
-Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Panneau de gauche toujours visible : mode de tirage, bouton principal (« Tirer un circuit » ou « Terminer la sélection »), statistiques, puis les sections Circuits (interrupteurs, exclusion, « Tout réintégrer »), Défis, Expérience (sons, annonce, secousse, écran allumé) et Vos données. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, défi, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
+Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Panneau de gauche toujours visible : mode de tirage, bouton principal (« Tirer un circuit » ou « Terminer la sélection »), statistiques, puis les sections Circuits (interrupteurs, exclusion, « Tout réintégrer »), Expérience (sons, annonce, secousse, écran allumé) et Vos données. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
 
 ### 13.9 Roulette calée sur le son
 
