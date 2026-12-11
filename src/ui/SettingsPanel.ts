@@ -5,20 +5,23 @@ import {
   TOGGLEABLE_CATEGORIES,
   type ToggleableCategory,
 } from '../domain/DrawSettings';
-import { DrawButton } from './DrawButton';
-import type { DrawController } from '../application/DrawController';
 import { h, setFlag, setText } from './dom';
 import { APP_LABELS, MODE_LABELS } from './Labels';
+import { SettingsDrawer } from './SettingsDrawer';
 import type { View } from './View';
 import type { WideViewport } from './WideViewport';
 import type { SettingsViewModel } from './viewModels';
 
 /**
  * Réglages du tirage. Sur mobile : feuille modale qui monte du bas (`<dialog>` natif).
- * Sur écran large : panneau toujours visible, non modal. Le même DOM sert aux deux.
+ * Sur écran large : tiroir (`rds-drawer`, voir `SettingsDrawer`). Le même contenu sert aux deux
+ * et passe de l'un à l'autre quand la largeur change.
  */
 export class SettingsPanel implements View<SettingsViewModel> {
   readonly element: HTMLDialogElement;
+  /** Tiroir du bureau : à insérer dans la page à côté de `element`. */
+  readonly drawer: SettingsDrawer;
+  private readonly content: HTMLElement;
   private readonly modeControl = h('rds-segmented-control', { name: 'mode', label: APP_LABELS.modeTitle, full: true });
   private readonly help = h('p', { class: 'helper mk-settings__muted' });
   private readonly statLine = h('p', { class: 'label mk-settings__stat' });
@@ -34,23 +37,17 @@ export class SettingsPanel implements View<SettingsViewModel> {
   private readonly selectSwitch = h('rds-switch', { name: 'exclure' }, APP_LABELS.selectLabel);
   private readonly excludedText = h('span', { class: 'helper mk-settings__muted' });
   private readonly excludedRow = h('div', { class: 'mk-settings__row' });
-  private readonly drawButton: DrawButton;
   private readonly switches = new Map<ToggleableCategory, HTMLElementTagNameMap['rds-switch']>();
   private open = false;
 
-  /** Le bouton « Tirer » du panneau (visible sur écran large). */
-  get drawButtonElement(): HTMLElement {
-    return this.drawButton.element;
-  }
-
   constructor(
     private readonly actions: AppActions,
-    controller: DrawController,
     private readonly viewport: WideViewport,
   ) {
-    this.drawButton = new DrawButton(controller, actions);
     this.element = h('dialog', { class: 'mk-settings', 'aria-label': APP_LABELS.openSettings });
-    this.element.append(this.buildContent());
+    this.drawer = new SettingsDrawer(actions);
+    this.content = this.buildContent();
+    this.element.append(this.content);
     this.bindEvents();
   }
 
@@ -62,7 +59,6 @@ export class SettingsPanel implements View<SettingsViewModel> {
     setText(this.totalLine, model.totalLine);
     setFlag(this.resetButton, 'disabled', model.busy);
     setFlag(this.importButton, 'disabled', model.busy);
-    this.drawButton.render({ busy: model.busy, finishing: model.selecting, kind: model.drawKind });
     setText(this.shakeSwitch, this.viewport.isWide() ? APP_LABELS.shakeSwitchWide : APP_LABELS.shakeSwitchMobile);
     if (this.shakeSwitch.checked !== model.shake) this.shakeSwitch.checked = model.shake;
     if (this.wakeSwitch.checked !== model.wakeLock) this.wakeSwitch.checked = model.wakeLock;
@@ -108,7 +104,14 @@ export class SettingsPanel implements View<SettingsViewModel> {
       'div',
       { class: 'mk-settings__inner' },
       h('div', { class: 'mk-settings__head' }, h('h2', { class: 'mk-settings__title' }, APP_LABELS.settingsTitle), closeButton),
-      h('div', { class: 'mk-settings__group' }, h('span', { class: 'label' }, APP_LABELS.modeTitle), this.modeControl, this.help),
+      h(
+        'div',
+        { class: 'mk-settings__group' },
+        h('span', { class: 'label' }, APP_LABELS.modeTitle),
+        this.modeControl,
+        this.help,
+        h('p', { class: 'helper mk-settings__muted' }, APP_LABELS.modeApplies),
+      ),
       this.section(APP_LABELS.coursesTitle, ...this.switches.values(), this.selectSwitch, this.excludedRow),
       this.section(
         APP_LABELS.experienceTitle,
@@ -118,8 +121,15 @@ export class SettingsPanel implements View<SettingsViewModel> {
         this.shakeHelp,
         this.wakeSwitch,
       ),
+      // Le sélecteur d'ambiance n'existe que dans le tiroir du bureau (piste mobile : hors v3).
+      h(
+        'div',
+        { class: 'mk-settings__switches mk-settings__display' },
+        h('h3', { class: 'label mk-settings__subtitle' }, APP_LABELS.displayTitle),
+        h('rds-theme-switcher', { label: APP_LABELS.ambianceLabel, 'hide-mode': true, 'hide-labels': true, full: true }),
+        h('p', { class: 'helper mk-settings__muted' }, APP_LABELS.displayHelp),
+      ),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
-      h('div', { class: 'mk-settings__actions' }, h('div', { class: 'mk-settings__draw' }, this.drawButton.element)),
       h(
         'div',
         { class: 'mk-settings__data' },
@@ -158,16 +168,18 @@ export class SettingsPanel implements View<SettingsViewModel> {
     });
   }
 
+  /** Feuille modale sur mobile, tiroir sur écran large : le contenu va là où la largeur le demande. */
   private syncDialog(): void {
     const dialog = this.element;
     if (this.viewport.isWide()) {
-      if (dialog.matches(':modal')) dialog.close();
-      if (!dialog.open) dialog.show();
-    } else if (this.open) {
-      if (dialog.open && !dialog.matches(':modal')) dialog.close();
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
+      if (dialog.open) dialog.close();
+      this.drawer.host(this.content);
+      this.drawer.setOpen(this.open);
+      return;
     }
+    this.drawer.setOpen(false);
+    if (this.content.parentElement !== dialog) dialog.append(this.content);
+    if (this.open && !dialog.open) dialog.showModal();
+    else if (!this.open && dialog.open) dialog.close();
   }
 }

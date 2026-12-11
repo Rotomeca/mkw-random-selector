@@ -29,11 +29,20 @@ import {
   summaryLine,
   totalLine,
 } from './Labels';
+import type { DrawButtonModel } from './DrawButton';
 import type { RallyVisualData } from './RallyVisual';
 import { stripBackground } from './sceneStyle';
 
+/** Titre de page du bureau : change avec l'onglet (circuits ou rallyes). */
+export interface PageHeaderViewModel {
+  readonly kicker: string;
+  readonly title: string;
+  readonly note: string;
+}
+
 export interface HeaderViewModel {
   readonly summary: string;
+  readonly page: PageHeaderViewModel;
 }
 
 export interface StageViewModel {
@@ -52,6 +61,9 @@ export interface StageViewModel {
   } | null;
   /** Texte annoncé aux lecteurs d'écran une fois le tirage validé. */
   readonly announcement: string;
+  /** Bouton principal et ligne de statistiques de la carte (bureau). */
+  readonly draw: DrawButtonModel;
+  readonly statLine: string;
 }
 
 export interface TileViewModel {
@@ -96,6 +108,10 @@ export interface RallyStageViewModel {
   } | null;
   readonly hint: string;
   readonly announcement: string;
+  /** Les 6 étapes, affichées sous le bandeau sur bureau. */
+  readonly stops: readonly RallyStopViewModel[];
+  readonly draw: DrawButtonModel;
+  readonly statLine: string;
 }
 
 export interface RallyTileViewModel {
@@ -144,8 +160,6 @@ export interface SettingsViewModel {
   readonly totalLine: string;
   readonly busy: boolean;
   readonly selecting: boolean;
-  /** Ce que le bouton principal tire dans la vue courante. */
-  readonly drawKind: DrawKind;
   readonly sound: boolean;
   readonly announce: boolean;
   readonly shake: boolean;
@@ -233,9 +247,9 @@ export class ViewModelFactory {
       confirmText: state.pendingImport
         ? importConfirmText(state.pendingImport.draw.total + state.pendingImport.rally.total)
         : null,
-      header: { summary: summaryLine(mode, stats) },
-      stage,
-      rallyStage: this.rallyStage(state),
+      header: { summary: summaryLine(mode, stats), page: this.pageHeader(state, summaryLine(mode, stats)) },
+      stage: { ...stage, draw: this.drawModel(state, 'course'), statLine: statLine(mode, stats) },
+      rallyStage: { ...this.rallyStage(state), draw: this.drawModel(state, 'rally'), statLine: rallyStatLine(mode, rallyStats) },
       rallyGrid: this.rallyGrid(state, rallyStats),
       rallyHistory: this.rallyHistory(state),
       grid: {
@@ -259,7 +273,6 @@ export class ViewModelFactory {
         totalLine: totalLine(state.draw.total, state.rally.total),
         busy,
         selecting: state.selecting,
-        drawKind: state.view === 'survie' ? 'rally' : 'course',
         sound: state.settings.sound,
         announce: state.settings.announce,
         shake: state.settings.shake,
@@ -269,7 +282,7 @@ export class ViewModelFactory {
     };
   }
 
-  private stage(state: AppState): StageViewModel {
+  private stage(state: AppState): Omit<StageViewModel, 'draw' | 'statLine'> {
     const spinning = state.roulette.spinning && state.roulette.kind === 'course';
     const course = this.catalog.find(spinning ? state.roulette.hitId : state.pickedId) ?? null;
     const showMeta = course !== null && !spinning;
@@ -293,7 +306,7 @@ export class ViewModelFactory {
     };
   }
 
-  private announce(state: AppState, stage: StageViewModel): AnnounceViewModel | null {
+  private announce(state: AppState, stage: Omit<StageViewModel, 'draw' | 'statLine'>): AnnounceViewModel | null {
     if (!state.announcing) return null;
     if (state.lastKind === 'rally') return this.rallyAnnounce(state);
     if (stage.course === null || stage.meta === null) return null;
@@ -303,10 +316,7 @@ export class ViewModelFactory {
   private rallyAnnounce(state: AppState): RallyAnnounceViewModel | null {
     const rally = this.rallies.find(state.pickedRallyId);
     if (!rally) return null;
-    const stops = rally.stops.map((id, index) => {
-      const course = this.catalog.find(id);
-      return { label: stopLabel(index, rally.stops.length), name: course?.name ?? id, scene: course?.scene ?? null };
-    });
+    const stops = this.stops(rally);
     return {
       kind: 'rally',
       rally: this.visual(rally),
@@ -315,6 +325,23 @@ export class ViewModelFactory {
       isNew: this.isFirstDrawOfNew(rally, countOf(state.rally, rally.id)),
       stops,
     };
+  }
+
+  private stops(rally: Rally): RallyStopViewModel[] {
+    return rally.stops.map((id, index) => {
+      const course = this.catalog.find(id);
+      return { label: stopLabel(index, rally.stops.length), name: course?.name ?? id, scene: course?.scene ?? null };
+    });
+  }
+
+  private drawModel(state: AppState, kind: DrawKind): DrawButtonModel {
+    return { busy: state.roulette.spinning, finishing: kind === 'course' && state.selecting, kind };
+  }
+
+  private pageHeader(state: AppState, summary: string): PageHeaderViewModel {
+    return state.view === 'survie'
+      ? { kicker: APP_LABELS.pageKickerRallies, title: APP_LABELS.pageTitleRallies, note: APP_LABELS.pageNoteRallies }
+      : { kicker: APP_LABELS.pageKickerCourses, title: APP_LABELS.pageTitleCourses, note: summary };
   }
 
   private isFirstDrawOfNew(rally: Rally, count: number): boolean {
@@ -343,7 +370,7 @@ export class ViewModelFactory {
     return routeLine([names[0] ?? '', names[names.length - 1] ?? '']);
   }
 
-  private rallyStage(state: AppState): RallyStageViewModel {
+  private rallyStage(state: AppState): Omit<RallyStageViewModel, 'draw' | 'statLine'> {
     const spinning = state.roulette.spinning && state.roulette.kind === 'rally';
     const rally = this.rallies.find(spinning ? state.roulette.hitId : state.pickedRallyId) ?? null;
     if (rally === null) {
@@ -357,6 +384,7 @@ export class ViewModelFactory {
         meta: null,
         hint: APP_LABELS.rallyStageHint,
         announcement: '',
+        stops: [],
       };
     }
     const count = countOf(state.rally, rally.id);
@@ -372,6 +400,7 @@ export class ViewModelFactory {
         : { badge: APP_LABELS.rallyBadge, count: drawnTimesLabel(count), isNew: this.isFirstDrawOfNew(rally, count) },
       hint: '',
       announcement: spinning ? '' : `${APP_LABELS.rallyResultLabel} : ${rally.name}`,
+      stops: this.stops(rally),
     };
   }
 

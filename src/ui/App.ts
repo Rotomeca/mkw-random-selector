@@ -4,6 +4,8 @@ import type { DrawController } from '../application/DrawController';
 import type { Store } from '../application/Store';
 import { AnnounceOverlay } from './AnnounceOverlay';
 import { AppHeader } from './AppHeader';
+import { DesktopHeader } from './DesktopHeader';
+import { PageHeader } from './PageHeader';
 import { ConfirmDialog } from './ConfirmDialog';
 import { CourseGrid } from './CourseGrid';
 import { DrawButton } from './DrawButton';
@@ -31,8 +33,10 @@ export interface AppDeps {
 export class App {
   private readonly element = h('div', { class: 'mk-app' });
   private readonly header: AppHeader;
-  private readonly result = new ResultCard();
-  private readonly rallyResult = new RallyCard();
+  private readonly desktopHeader: DesktopHeader;
+  private readonly pageHeader = new PageHeader();
+  private readonly result: ResultCard;
+  private readonly rallyResult: RallyCard;
   private readonly rallyGrid = new RallyGrid();
   private readonly rallyHistory = new RallyHistory();
   private readonly settings: SettingsPanel;
@@ -47,7 +51,10 @@ export class App {
   constructor(private readonly deps: AppDeps) {
     const { actions, controller, viewport } = deps;
     this.header = new AppHeader(actions);
-    this.settings = new SettingsPanel(actions, controller, viewport);
+    this.desktopHeader = new DesktopHeader(actions);
+    this.result = new ResultCard(controller, actions);
+    this.rallyResult = new RallyCard(controller, actions);
+    this.settings = new SettingsPanel(actions, viewport);
     this.tabs = new ViewTabs(actions);
     this.grid = new CourseGrid(actions);
     this.footerButton = new DrawButton(controller, actions);
@@ -55,13 +62,16 @@ export class App {
     this.announce = new AnnounceOverlay(actions, () => this.visibleDrawButton());
 
     this.element.append(
+      this.desktopHeader.element,
       this.header.element,
+      this.pageHeader.element,
       this.result.element,
       this.rallyResult.element,
-      this.settings.element,
       this.tabs.element,
       h('main', { class: 'mk-content' }, this.grid.element, this.history.element, this.rallyGrid.element, this.rallyHistory.element),
       h('footer', { class: 'mk-footer' }, this.footerButton.element),
+      this.settings.element,
+      this.settings.drawer.element,
       this.notice.element,
       this.confirm.element,
       this.announce.element,
@@ -74,15 +84,18 @@ export class App {
     this.deps.store.subscribe((state) => this.render(state));
   }
 
-  /** Le bouton « Tirer » affiché : celui du pied d'écran (mobile) ou du panneau de gauche (bureau). */
+  /** Le bouton « Tirer » affiché : celui du pied d'écran (mobile) ou celui de la carte du résultat (bureau). */
   private visibleDrawButton(): HTMLElement | null {
-    return [this.footerButton.element, this.settings.drawButtonElement].find((button) => button.offsetParent !== null) ?? null;
+    const buttons = [this.footerButton.element, this.result.drawButton.element, this.rallyResult.drawButton.element];
+    return buttons.find((button) => button.offsetParent !== null) ?? null;
   }
 
   private render(state: AppState): void {
     const model = this.deps.viewModels.create(state);
     this.element.dataset['view'] = model.view;
     this.header.render(model.header);
+    this.desktopHeader.render(model.view);
+    this.pageHeader.render(model.header.page);
     this.result.render(model.stage);
     this.rallyResult.render(model.rallyStage);
     this.settings.render(model.settings);

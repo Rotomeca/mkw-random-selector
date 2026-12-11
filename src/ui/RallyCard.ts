@@ -1,5 +1,9 @@
+import type { AppActions } from '../application/AppActions';
+import type { DrawController } from '../application/DrawController';
+import { DrawButton } from './DrawButton';
 import { h, setClass, setFlag, setText } from './dom';
 import { APP_LABELS } from './Labels';
+import { sceneBackground } from './sceneStyle';
 import { RallyVisual } from './RallyVisual';
 import type { View } from './View';
 import type { RallyStageViewModel } from './viewModels';
@@ -17,14 +21,20 @@ export class RallyCard implements View<RallyStageViewModel> {
   private readonly newBadge = h('rds-badge', { tone: 'success', appearance: 'bold' }, APP_LABELS.newBadge);
   private readonly hint = h('p', { class: 'helper mk-result__hint' });
   private readonly announcer = h('p', { class: 'mk-visually-hidden', 'aria-live': 'polite' });
+  private readonly stops = h('ol', { class: 'mk-result__stops' });
+  private readonly statLine = h('p', { class: 'helper mk-result__stat' });
+  readonly drawButton: DrawButton;
 
-  constructor() {
+  constructor(controller: DrawController, actions: AppActions) {
+    this.drawButton = new DrawButton(controller, actions);
     const placeholder = h('span', { class: 'title mk-result__placeholder', 'aria-hidden': 'true' }, '?');
     this.visual.element.append(placeholder);
-    this.stage = h('div', { class: 'mk-result__stage' }, this.visual.element);
+    const visualBox = h('div', { class: 'mk-result__visual' }, this.visual.element);
+    this.stage = h('div', { class: 'mk-result__stage' }, visualBox, this.stops);
 
     const badges = h('div', { class: 'mk-result__badges' }, this.rallyBadge, this.countBadge, this.newBadge, this.hint);
-    const info = h('div', { class: 'mk-result__info' }, this.kicker, this.name, this.route, badges);
+    const buttons = h('div', { class: 'mk-result__actions' }, this.drawButton.element, this.statLine);
+    const info = h('div', { class: 'mk-result__info' }, this.kicker, this.name, this.route, badges, buttons);
     this.element = h(
       'section',
       { class: 'mk-result mk-result--rally', 'aria-label': APP_LABELS.rallyResultLabel },
@@ -52,5 +62,31 @@ export class RallyCard implements View<RallyStageViewModel> {
     setText(this.hint, model.hint);
     setFlag(this.hint, 'hidden', model.hint === '');
     setText(this.announcer, model.announcement);
+    this.renderStops(model);
+    this.drawButton.render(model.draw);
+    setText(this.statLine, model.statLine);
+  }
+
+  private stopsKey = '';
+
+  /** Les 6 étapes (grille de 3 colonnes sur bureau) : vignette, libellé, nom. */
+  private renderStops({ stops }: RallyStageViewModel): void {
+    const key = stops.map((stop) => `${stop.label}${stop.name}`).join('|');
+    if (key === this.stopsKey) return;
+    this.stopsKey = key;
+    this.stops.replaceChildren(
+      ...stops.map((stop) =>
+        h(
+          'li',
+          { class: 'mk-result__stop' },
+          h('span', {
+            class: 'mk-result__stop-thumb',
+            'aria-hidden': 'true',
+            ...(stop.scene ? { style: `background: ${sceneBackground(stop.scene)}` } : {}),
+          }),
+          h('span', { class: 'mk-result__stop-text' }, h('span', { class: 'caption mk-result__stop-label' }, stop.label), h('span', { class: 'label' }, stop.name)),
+        ),
+      ),
+    );
   }
 }

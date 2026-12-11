@@ -170,13 +170,13 @@ Accorder les pluriels (1 circuit, 2 circuits).
 
 ## 6. Écrans larges (≥ 900 px)
 
-Référence : `docs/maquettes/Desktop.dc.html`. Même logique, disposition différente :
+Référence : `docs/maquettes/Desktop.dc.html`. Même logique, disposition différente (en-tête, onglets et tiroir : voir 14.6) :
 
-- un en-tête éditorial (surligne, titre `.display`, introduction `.body-lg`) ;
-- deux colonnes : à gauche, les réglages en panneau toujours visible (environ 400 px) ; à droite, la carte du résultat en grand ;
-- en dessous, la grille de tous les circuits (`repeat(auto-fill, minmax(168px, 1fr))`), puis l'historique en pastilles.
+- un `rds-header` collant (marque, choix « Que tirer ? », mode clair ou sombre, bouton des réglages) ;
+- un titre de page, puis la carte du résultat en grand (scène à gauche, informations, bouton principal et statistiques à droite) ;
+- en dessous, la grille de tous les circuits (`repeat(auto-fill, minmax(168px, 1fr))`), puis « Derniers circuits ».
 
-Le bouton « Tirer » est dans le panneau des réglages. Pas de panneau qui monte du bas, pas d'onglets.
+Les réglages ne sont plus un panneau fixe : ils s'ouvrent dans un tiroir à droite. Pas de panneau qui monte du bas.
 
 Entre les deux formats, le passage se fait en CSS (media queries ou container queries) sur un seul jeu de composants. Pas deux applications.
 
@@ -355,7 +355,7 @@ Critères d'acceptation (à vérifier sur appareil) :
 
 ### 13.8 Parité bureau
 
-Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Panneau de gauche toujours visible : mode de tirage, bouton principal (« Tirer un circuit » ou « Terminer la sélection »), statistiques, puis les sections Circuits (interrupteurs, exclusion, « Tout réintégrer »), Expérience (sons, annonce, secousse, écran allumé) et Vos données. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
+Le bureau (≥ 900 px) offre les mêmes fonctions que le mobile ; seule la disposition change, avec les mêmes composants. Réglages dans un tiroir (14.6) ; le bouton principal (« Tirer un circuit » ou « Terminer la sélection ») est dans la carte du résultat. En dessous : la grille, avec le bandeau du mode sélection et son propre bouton « Terminer la sélection » ; l'appui long fonctionne à la souris. Historique en grille de cartes (vignette de 72 px, nom, coupe, numéro). La confirmation d'import, l'annonce et les messages temporaires sont en `position: fixed` (messages en bas à droite). Libellés propres au bureau : « Secouer l'appareil pour tirer », avec l'aide « La secousse ne fonctionne que sur téléphone ou tablette. ».
 
 ### 13.9 Roulette calée sur le son
 
@@ -398,3 +398,14 @@ Champs additifs et optionnels de `mkw-tirage-v1`, sans changement de version : `
 - **Bandeau fait maison** (toujours présent) : les 6 scènes côte à côte, ciel sur les 58 % du haut, sol sur les 42 % du bas, filets clairs entre elles (`stripBackground`). Format 16:7 dans les vignettes.
 - **Icône officielle** (facultative) : `public/rallies/<id>.webp`, posée par-dessus le bandeau. Absente ou cassée, le bandeau seul s'affiche, sans erreur. Ces images appartiennent à Nintendo et **ne sont pas versionnées** (`.gitignore`) ; `pnpm fetch:rallies` les télécharge depuis le Super Mario Wiki (voir `public/rallies/README.md`). Le Rallye Turbo n'a pas d'icône connue : il reste en repli.
 - Le service worker met ces icônes en cache à l'usage (`CacheFirst`), sans les précacher.
+
+### 14.6 Bureau : en-tête, onglets et tiroir de réglages
+
+Référence : `docs/maquettes/Desktop.dc.html`.
+
+- **En-tête** `rds-header sticky` : lien « Tirage du circuit » (`.title`, icône `refresh-cw`) ; puis un `rds-flexbox` avec, dans l'ordre, le contrôle segmenté « Que tirer ? » (« Circuits » / « Rallyes », 240 px minimum), un `rds-theme-switcher` réduit au mode clair, sombre ou système, et le bouton « Réglages du tirage ». Sous 768 px, `rds-header` replie ses actions derrière son bouton menu.
+- **Onglets** : l'onglet actif est la même vue que sur mobile (`circuits` ou `survie`).
+  - Circuits : titre de page (surligne « Courses en 3 tours · jamais de routes », `.display` « Circuits », résumé à droite), carte du résultat en 16:9 avec le bouton `size="lg"` et la ligne de statistiques, grille « Les circuits en jeu », « Derniers circuits ».
+  - Rallyes : titre de page (surligne « Mode Survie · 6 courses d'affilée », « Rallyes », mention « Même mode de tirage que les circuits, compteurs à part. »), carte à bandeau 16:6 suivi des 6 étapes sur 3 colonnes, grille « Les 14 rallyes » (`auto-fill, minmax(260px, 1fr)` : bandeau, nom, « Départ → Arrivée », version « Jeu de base » ou « Mise à jour 1.x.0 »), « Derniers rallyes ».
+- **Tiroir** `rds-drawer heading="Réglages" placement="end"`, ouvert par `show()`. Sa fermeture (`rds-dialog:close` et `close`) remet `settingsOpen` à faux, sinon la secousse resterait bloquée. Le contenu du panneau de réglages passe de la feuille mobile au tiroir selon la largeur. Sections : Mode de tirage (+ « S'applique aux circuits comme aux rallyes. »), Circuits (activer l'exclusion ferme le tiroir et affiche l'onglet Circuits), Expérience, Affichage (sélecteur d'ambiance, aide « Le mode clair ou sombre se règle depuis l'en-tête. »), Statistiques, Vos données. L'import ferme le tiroir avant la confirmation.
+- **Mobile** : l'en-tête ne change pas ; le sélecteur d'ambiance n'y figure pas (piste hors v3).
