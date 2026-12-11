@@ -121,6 +121,16 @@ export class SettingsPanel implements View<SettingsViewModel> {
         this.shakeHelp,
         this.wakeSwitch,
       ),
+      // Sur bureau, le mode clair ou sombre est dans l'en-tête : cette section n'est affichée que sur mobile.
+      this.sectionWithClass(
+        'mk-settings__switches mk-settings__display',
+        APP_LABELS.displayTitle,
+        h('rds-theme-switcher', {
+          label: APP_LABELS.themeLabel,
+          'hide-ambiance': true,
+          full: true,
+        }),
+      ),
       h('div', { class: 'mk-settings__stats' }, this.statLine, this.totalLine),
       h(
         'div',
@@ -135,7 +145,11 @@ export class SettingsPanel implements View<SettingsViewModel> {
 
   /** Section de réglages : un titre, puis ses contrôles. */
   private section(title: string, ...controls: HTMLElement[]): HTMLElement {
-    return h('div', { class: 'mk-settings__switches' }, h('h3', { class: 'label mk-settings__subtitle' }, title), ...controls);
+    return this.sectionWithClass('mk-settings__switches', title, ...controls);
+  }
+
+  private sectionWithClass(className: string, title: string, ...controls: HTMLElement[]): HTMLElement {
+    return h('div', { class: className }, h('h3', { class: 'label mk-settings__subtitle' }, title), ...controls);
   }
 
   private bindEvents(): void {

@@ -212,7 +212,7 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
 /* ───── Disposition bureau (≥ 900 px) : en-tête du design system, page centrée, réglages dans un tiroir ───── */
 @media (min-width: 900px) {
   .mk-app { display: block; height: auto; min-height: 100dvh; overflow: visible; padding-bottom: var(--ds-space-12); }
-  .mk-header, .mk-tabs, .mk-footer, .mk-settings__close, .mk-settings__head { display: none; }
+  .mk-header, .mk-tabs, .mk-footer, .mk-settings__close, .mk-settings__head, .mk-settings__display { display: none; }
   .mk-desk-header { display: block; }
 
   .mk-page-header, .mk-result, .mk-content { width: min(1152px, calc(100% - 2 * var(--ds-space-6))); margin-inline: auto; }

@@ -13,6 +13,7 @@ export const APP_LABELS = {
   deskTabsLabel: 'Que tirer ?',
   deskTabCourses: 'Circuits',
   deskTabRallies: 'Survie',
+  displayTitle: 'Affichage',
   themeLabel: "Mode d'affichage",
   pageKickerCourses: 'Courses en 3 tours · jamais de routes',
   pageTitleCourses: 'Circuits',
