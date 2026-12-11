@@ -121,7 +121,7 @@ export class SettingsPanel implements View<SettingsViewModel> {
         this.shakeHelp,
         this.wakeSwitch,
       ),
-      // Le sélecteur d'ambiance n'existe que dans le tiroir du bureau (piste mobile : hors v3).
+      // Le choix de l'ambiance n'existe que dans le tiroir du bureau ; le mode clair ou sombre est dans les deux en-têtes.
       h(
         'div',
         { class: 'mk-settings__switches mk-settings__display' },
