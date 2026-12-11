@@ -404,7 +404,7 @@ Champs additifs et optionnels de `mkw-tirage-v1`, sans changement de version : `
 
 Référence : `docs/maquettes/Desktop.dc.html`.
 
-- **En-tête** `rds-header sticky` : lien « Tirage du circuit » (`.title`, icône `refresh-cw`) ; puis un `rds-flexbox` avec, dans l'ordre, le contrôle segmenté « Que tirer ? » (« Circuits » / « Rallyes », 240 px minimum), un `rds-theme-switcher` réduit au mode clair, sombre ou système, et le bouton « Réglages du tirage ». Sous 768 px, `rds-header` replie ses actions derrière son bouton menu.
+- **En-tête** `rds-header sticky` : lien « Tirage du circuit » (`.title`, icône `refresh-cw`) ; puis un `rds-flexbox` avec, dans l'ordre, le contrôle segmenté « Que tirer ? » (« Circuits » / « Survie », 240 px minimum), un `rds-theme-switcher` réduit au mode clair, sombre ou système, et le bouton « Réglages du tirage ». Sous 768 px, `rds-header` replie ses actions derrière son bouton menu.
 - **Onglets** : l'onglet actif est la même vue que sur mobile (`circuits` ou `survie`).
   - Circuits : titre de page (surligne « Courses en 3 tours · jamais de routes », `.display` « Circuits », résumé à droite), carte du résultat en 16:9 avec le bouton `size="lg"` et la ligne de statistiques, grille « Les circuits en jeu », « Derniers circuits ».
   - Rallyes : titre de page (surligne « Mode Survie · 6 courses d'affilée », « Rallyes », mention « Même mode de tirage que les circuits, compteurs à part. »), carte à bandeau 16:6 suivi des 6 étapes sur 3 colonnes, grille « Les 14 rallyes » (`auto-fill, minmax(260px, 1fr)` : bandeau, nom, « Départ → Arrivée », version « Jeu de base » ou « Mise à jour 1.x.0 »), « Derniers rallyes ».

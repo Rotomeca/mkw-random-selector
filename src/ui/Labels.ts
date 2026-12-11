@@ -12,7 +12,7 @@ export const APP_LABELS = {
   brand: 'Tirage du circuit',
   deskTabsLabel: 'Que tirer ?',
   deskTabCourses: 'Circuits',
-  deskTabRallies: 'Rallyes',
+  deskTabRallies: 'Survie',
   themeLabel: "Mode d'affichage",
   pageKickerCourses: 'Courses en 3 tours · jamais de routes',
   pageTitleCourses: 'Circuits',
