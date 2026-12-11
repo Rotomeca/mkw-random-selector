@@ -3,7 +3,7 @@ import type { DrawController } from '../application/DrawController';
 import { DrawButton } from './DrawButton';
 import { h, setClass, setFlag, setText } from './dom';
 import { APP_LABELS } from './Labels';
-import { sceneBackground } from './sceneStyle';
+import { createStopThumb } from './StopThumb';
 import { RallyVisual } from './RallyVisual';
 import type { View } from './View';
 import type { RallyStageViewModel } from './viewModels';
@@ -79,11 +79,7 @@ export class RallyCard implements View<RallyStageViewModel> {
         h(
           'li',
           { class: 'mk-result__stop' },
-          h('span', {
-            class: 'mk-result__stop-thumb',
-            'aria-hidden': 'true',
-            ...(stop.scene ? { style: `background: ${sceneBackground(stop.scene)}` } : {}),
-          }),
+          createStopThumb(stop, 'mk-result__stop-thumb'),
           h('span', { class: 'mk-result__stop-text' }, h('span', { class: 'caption mk-result__stop-label' }, stop.label), h('span', { class: 'label' }, stop.name)),
         ),
       ),

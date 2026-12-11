@@ -180,6 +180,8 @@ export interface RallyStopViewModel {
   readonly label: string;
   readonly name: string;
   readonly scene: CourseScene | null;
+  /** Capture du circuit (chemin relatif à la base) ; `null` si le circuit est inconnu. */
+  readonly image: string | null;
 }
 
 export interface RallyAnnounceViewModel {
@@ -330,7 +332,7 @@ export class ViewModelFactory {
   private stops(rally: Rally): RallyStopViewModel[] {
     return rally.stops.map((id, index) => {
       const course = this.catalog.find(id);
-      return { label: stopLabel(index, rally.stops.length), name: course?.name ?? id, scene: course?.scene ?? null };
+      return { label: stopLabel(index, rally.stops.length), name: course?.name ?? id, scene: course?.scene ?? null, image: course?.image ?? null };
     });
   }
 
@@ -356,7 +358,11 @@ export class ViewModelFactory {
       const course = this.catalog.find(id);
       return course ? [course.scene] : [];
     });
-    const data = { id: rally.id, name: rally.name, strip: stripBackground(scenes) };
+    const images = rally.stops.flatMap((id) => {
+      const course = this.catalog.find(id);
+      return course ? [course.image] : [];
+    });
+    const data = { id: rally.id, name: rally.name, strip: stripBackground(scenes), images };
     this.visuals.set(rally.id, data);
     return data;
   }

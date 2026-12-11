@@ -1,7 +1,7 @@
 import type { AppActions } from '../application/AppActions';
 import { CourseVisual } from './CourseVisual';
 import { RallyVisual } from './RallyVisual';
-import { sceneBackground } from './sceneStyle';
+import { createStopThumb } from './StopThumb';
 import { h, setFlag, setText } from './dom';
 import { APP_LABELS } from './Labels';
 import type { View } from './View';
@@ -94,11 +94,7 @@ export class AnnounceOverlay implements View<AnnounceViewModel | null> {
         h(
           'li',
           { class: 'mk-announce__stop' },
-          h('span', {
-            class: 'mk-announce__stop-thumb',
-            'aria-hidden': 'true',
-            ...(stop.scene ? { style: `background: ${sceneBackground(stop.scene)}` } : {}),
-          }),
+          createStopThumb(stop, 'mk-announce__stop-thumb'),
           h('span', { class: 'caption mk-announce__stop-label' }, stop.label),
           h('span', { class: 'label' }, stop.name),
         ),
