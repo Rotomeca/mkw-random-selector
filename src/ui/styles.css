@@ -26,7 +26,9 @@ ul, ol { list-style: none; padding: 0; }
 }
 
 /* ───── Disposition mobile (par défaut) ───── */
-.mk-app { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+/* Mobile : l'application épouse exactement la fenêtre visible. `inset: 0` suit la vraie hauteur même quand `100dvh`
+   se trompe (barres du navigateur ou de navigation Android en PWA) : le bouton du pied d'écran ne passe plus dessous. */
+.mk-app { position: fixed; inset: 0; display: flex; flex-direction: column; overflow: hidden; }
 
 .mk-header { display: flex; align-items: center; gap: var(--ds-space-2); padding: var(--ds-space-4) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4); }
 .mk-header__text { flex: 1; min-width: 0; }
@@ -211,7 +213,7 @@ button.mk-tile { width: 100%; padding: 0; font: inherit; color: inherit; text-al
 
 /* ───── Disposition bureau (≥ 900 px) : en-tête du design system, page centrée, réglages dans un tiroir ───── */
 @media (min-width: 900px) {
-  .mk-app { display: block; height: auto; min-height: 100dvh; overflow: visible; padding-bottom: var(--ds-space-12); }
+  .mk-app { position: static; display: block; min-height: 100dvh; overflow: visible; padding-bottom: var(--ds-space-12); }
   .mk-header, .mk-tabs, .mk-footer, .mk-settings__close, .mk-settings__head, .mk-settings__display { display: none; }
   .mk-desk-header { display: block; }
 
